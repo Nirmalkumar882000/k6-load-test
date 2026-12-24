@@ -1,0 +1,29 @@
+# Environment & Secrets
+.env
+.env.local
+.env.uat
+.env.staging
+*.pem
+*.key
+
+# Node
+node_modules/
+npm-debug.log*
+
+# Generated Reports & Runtime Artifacts (keep sample reports & .gitkeep)
+reports/html/**/*.html
+reports/html/*.html
+!reports/html/sample-demo-report.html
+reports/json/*.json
+!reports/json/sample-demo-summary.json
+reports/csv/*.csv
+!reports/csv/sample-demo-summary.csv
+reports/history/*.json
+!reports/history/history.json
+reports/raw/
+tmp/
+*.log
+
+# OS
+.DS_Store
+Thumbs.db

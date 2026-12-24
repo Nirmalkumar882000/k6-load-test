@@ -1,0 +1,44 @@
+{
+  "id": "login",
+  "name": "Login API",
+  "method": "POST",
+  "baseUrl": null,
+  "endpoint": "/api/auth/login",
+  "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json"
+  },
+  "queryParams": {},
+  "payload": {
+    "email": "${TEST_EMAIL}",
+    "password": "${TEST_PASSWORD}"
+  },
+  "useUserFromCsv": true,
+  "authRequired": false,
+  "bearerToken": null,
+  "expectedStatus": [200, 201],
+  "validation": {
+    "requiredFields": ["success", "data.user"],
+    "altRequiredFields": ["accessToken", "data.accessToken", "access_token", "token"],
+    "jsonOnly": true
+  },
+  "thresholds": {
+    "p95": 1000,
+    "p99": 2000,
+    "errorRate": 1,
+    "targetRps": null,
+    "targetConcurrentUsers": null,
+    "minSuccessRatePercent": 99
+  },
+  "execution": {
+    "vus": 20,
+    "duration": "30s",
+    "rampUp": "5s",
+    "rampDown": "5s"
+  },
+  "tags": {
+    "api": "login",
+    "module": "auth",
+    "operation": "write"
+  }
+}

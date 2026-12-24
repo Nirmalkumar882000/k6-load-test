@@ -1,0 +1,2 @@
+runId,environment,apiName,testType,totalRequests,failedRequests,errorRatePct,rps,avgMs,p95Ms,p99Ms,finalResult
+sample-demo,local (demo),Authenticated User Flow (Demo),load,48200,50,0.1,803.3,215.4,520,780.4,PASS

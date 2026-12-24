@@ -1,0 +1,39 @@
+{
+  "name": "local",
+  "displayName": "Local Development",
+  "baseUrl": "http://localhost:3000",
+  "isProduction": false,
+  "requireConfirmation": false,
+  "auth": {
+    "loginEndpoint": "/api/auth/login",
+    "tokenPath": "accessToken",
+    "altTokenPaths": ["data.accessToken", "access_token", "token"],
+    "tokenType": "Bearer",
+    "refreshBeforeSeconds": 60,
+    "reuseTokenForReadOnly": true
+  },
+  "database": {
+    "host": "localhost",
+    "port": 5432,
+    "database": "kanchi_school",
+    "user": "postgres_monitor",
+    "sslMode": "disable",
+    "dockerContainer": "kanchi-postgres"
+  },
+  "docker": {
+    "enabled": true,
+    "backendContainer": "kanchi-nestjs-api",
+    "dbContainer": "kanchi-postgres"
+  },
+  "thresholds": {
+    "api": {
+      "p95Ms": 1000,
+      "p99Ms": 2000,
+      "errorRatePercent": 1.0
+    },
+    "database": {
+      "maxConnectionUtilizationPercent": 80,
+      "avgQueryTimeMs": 50
+    }
+  }
+}

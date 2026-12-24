@@ -1,0 +1,414 @@
+#!/usr/bin/env node
+/**
+ * Kanchi School Performance Test Orchestrator
+ * - Loads .env overrides
+ * - Validates safety limits & requires confirmation for high-load / stress / UAT
+ * - Starts PostgreSQL & Docker monitors during execution
+ * - Runs K6 with summary & time-series export
+ * - Automatically generates HTML, JSON, CSV, and History reports
+ */
+'use strict';
+
+const fs = require('fs');
+const path = require('path');
+const readline = require('readline');
+const { spawn, spawnSync } = require('child_process');
+const { generateReport } = require('../utils/report-generator');
+
+const ROOT_DIR = path.resolve(__dirname, '..');
+
+function loadDotEnv() {
+  const envPath = path.join(ROOT_DIR, '.env');
+  if (!fs.existsSync(envPath)) return;
+  const lines = fs.readFileSync(envPath, 'utf8').split(/\r?\n/);
+  for (const line of lines) {
+    const trimmed = line.trim();
+    if (!trimmed || trimmed.startsWith('#')) continue;
+    const eqIdx = trimmed.indexOf('=');
+    if (eqIdx <= 0) continue;
+    const key = trimmed.slice(0, eqIdx).trim();
+    const val = trimmed.slice(eqIdx + 1).trim();
+    if (process.env[key] === undefined) {
+      process.env[key] = val;
+    }
+  }
+}
+
+function parseArgs(argv) {
+  const args = {
+    type: 'smoke',
+    env: process.env.K6_ENV || 'local',
+    api: process.env.K6_API || '',
+    url: '',
+    method: 'GET',
+    auth: false,
+    yes: process.env.CONFIRM_HIGH_LOAD === 'true',
+    vus: process.env.K6_VUS || '',
+    duration: process.env.K6_DURATION || '',
+    once: false,
+    perVu: '',
+    trace: false,
+    targetRps: process.env.TARGET_RPS ? parseFloat(process.env.TARGET_RPS) : null,
+    targetVUs: process.env.TARGET_VUS ? parseInt(process.env.TARGET_VUS, 10) : null,
+  };
+  for (let i = 2; i < argv.length; i++) {
+    if (argv[i] === '--type' && argv[i + 1]) args.type = argv[++i];
+    else if (argv[i] === '--env' && argv[i + 1]) args.env = argv[++i];
+    else if (argv[i] === '--api' && argv[i + 1]) args.api = argv[++i];
+    else if (argv[i] === '--url' && argv[i + 1]) args.url = argv[++i];
+    else if (argv[i] === '--method' && argv[i + 1]) args.method = argv[++i];
+    else if (argv[i] === '--auth') args.auth = true;
+    else if (argv[i] === '--once') args.once = true;
+    else if (argv[i] === '--trace') args.trace = true;
+    else if (argv[i] === '--per-vu' && argv[i + 1]) args.perVu = argv[++i];
+    else if (argv[i] === '--vus' && argv[i + 1]) args.vus = argv[++i];
+    else if (argv[i] === '--duration' && argv[i + 1]) args.duration = argv[++i];
+    else if (argv[i] === '--target-rps' && argv[i + 1]) args.targetRps = parseFloat(argv[++i]);
+    else if (argv[i] === '--target-vus' && argv[i + 1]) args.targetVUs = parseInt(argv[++i], 10);
+    else if (argv[i] === '--yes' || argv[i] === '-y') args.yes = true;
+  }
+  return args;
+}
+
+function askConfirmation(question) {
+  return new Promise((resolve) => {
+    const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
+    rl.question(question, (ans) => {
+      rl.close();
+      resolve(ans.trim().toLowerCase() === 'y' || ans.trim().toLowerCase() === 'yes');
+    });
+  });
+}
+
+function getPeakVUs(testConfig, args, apiCfg) {
+  if (args.once) return args.vus ? parseInt(args.vus, 10) : 1;
+  if (args.vus) return parseInt(args.vus, 10);
+  if (args.type === 'simultaneous') return 100;
+  if (args.type === 'ramp') return 1000;
+  if (args.type === 'api' && apiCfg && apiCfg.execution) return apiCfg.execution.vus || 10;
+  const sc = testConfig.scenarios[args.type];
+  if (!sc) return 10;
+  if (sc.stages) return Math.max(...sc.stages.map((s) => s.target || 0));
+  return sc.vus || 10;
+}
+
+async function main() {
+  loadDotEnv();
+  const args = parseArgs(process.argv);
+  if (args.type === 'soak') args.type = 'endurance';
+  if (args.type === 'tiered') args.type = 'load';
+  if (args.type === 'burst' || args.type === 'same-time') args.type = 'simultaneous';
+
+  // Run pre-flight config validation
+  const valRes = spawnSync(process.execPath, [path.join(ROOT_DIR, 'scripts', 'validate-config.js')], {
+    stdio: 'inherit',
+  });
+  if (valRes.status !== 0) {
+    process.exit(1);
+  }
+
+  const testConfig = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, 'config', 'test-config.json'), 'utf8'));
+  const envPath = path.join(ROOT_DIR, 'config', 'environments', `${args.env}.json`);
+  if (!fs.existsSync(envPath)) {
+    console.error(`Unknown environment: ${args.env}`);
+    process.exit(1);
+  }
+  const envConfig = JSON.parse(fs.readFileSync(envPath, 'utf8'));
+
+  if (envConfig.isProduction || args.env === 'production' || args.env === 'prod') {
+    console.error('SAFETY BLOCK: Production load testing is blocked by framework policy.');
+    process.exit(1);
+  }
+
+  let apiCfg = null;
+  let channel = (args.env === 'logistic' || ['mobile-otp', 'send-otp', 'verify-otp'].includes(args.api))
+    ? 'mobile'
+    : 'website';
+
+  if (args.api === 'mobile-otp') {
+    apiCfg = {
+      id: 'mobile-otp',
+      name: 'Mobile OTP Login Flow (Send + Verify OTP)',
+      method: 'POST',
+      endpoint: '/auth/send-otp -> /auth/verify-otp',
+      execution: { vus: 5, duration: '10s' },
+      thresholds: {},
+    };
+  } else if (args.api) {
+    const candidates = [
+      path.join(ROOT_DIR, 'config', 'apis', 'website', `${args.api}.json`),
+      path.join(ROOT_DIR, 'config', 'apis', 'mobile', `${args.api}.json`),
+      path.join(ROOT_DIR, 'config', 'apis', `${args.api}.json`),
+    ];
+    const apiPath = candidates.find((p) => fs.existsSync(p));
+    if (!apiPath) {
+      console.error(`Unknown API config: ${args.api}`);
+      process.exit(1);
+    }
+    if (apiPath.includes(`${path.sep}mobile${path.sep}`)) channel = 'mobile';
+    apiCfg = JSON.parse(fs.readFileSync(apiPath, 'utf8'));
+  }
+
+  const peakVUs = getPeakVUs(testConfig, args, apiCfg);
+  const maxAllowed = (testConfig.safety && testConfig.safety.maxAllowedVUs) || 1200;
+  if (peakVUs > maxAllowed) {
+    console.error(`SAFETY BLOCK: Requested ${peakVUs} VUs exceeds maxAllowedVUs (${maxAllowed}).`);
+    process.exit(1);
+  }
+
+  const needsConfirm =
+    peakVUs > ((testConfig.safety && testConfig.safety.requireConfirmationAboveVUs) || 100) ||
+    args.type === 'stress' ||
+    envConfig.requireConfirmation;
+
+  if (needsConfirm && !args.yes) {
+    const ok = await askConfirmation(
+      `Confirm running ${args.type.toUpperCase()} test against "${args.env}" (peak ${peakVUs} VUs)? [y/N]: `
+    );
+    if (!ok) {
+      console.log('Test cancelled by user.');
+      process.exit(0);
+    }
+  }
+
+  const scriptMap = {
+    smoke: 'tests/smoke-test.js',
+    load: 'tests/load-test.js',
+    stress: 'tests/stress-test.js',
+    spike: 'tests/spike-test.js',
+    endurance: 'tests/endurance-test.js',
+    api: 'tests/api-test.js',
+    ramp: 'tests/api-test.js',
+  };
+  const useSingleApiRunner = Boolean(args.api || args.url || args.type === 'api' || args.type === 'ramp' || args.type === 'simultaneous');
+  const testScript = useSingleApiRunner ? 'tests/api-test.js' : scriptMap[args.type];
+  if (!testScript) {
+    console.error(`Unknown test type: ${args.type}`);
+    process.exit(1);
+  }
+
+  const targetSlug = args.api || (args.url ? 'custom-api' : 'all');
+  const runId = `${args.env}-${targetSlug}-${args.type}-${new Date().toISOString().replace(/[:.]/g, '-')}`;
+  const rawDir = path.join(ROOT_DIR, 'reports', 'raw');
+  fs.mkdirSync(rawDir, { recursive: true });
+
+  const summaryFile = path.join(rawDir, `${runId}-summary.json`);
+  const tsFile = path.join(rawDir, `${runId}-timeseries.json`);
+  const pgFile = path.join(rawDir, `${runId}-pg.json`);
+  const dockerFile = path.join(rawDir, `${runId}-docker.json`);
+
+  console.log(`Starting K6 ${args.type.toUpperCase()}...`);
+
+  // Start PostgreSQL monitor in background
+  const pgMonitor = spawn(
+    process.execPath,
+    [path.join(ROOT_DIR, 'database', 'postgres-monitor.js'), '--env', args.env, '--interval', '5000', '--out', pgFile],
+    { stdio: 'ignore' }
+  );
+
+  // Start Docker monitor on Windows if enabled
+  let dockerMonitor = null;
+  if (process.platform === 'win32' && envConfig.docker && envConfig.docker.enabled) {
+    dockerMonitor = spawn(
+      'powershell',
+      ['-ExecutionPolicy', 'Bypass', '-File', path.join(ROOT_DIR, 'monitoring', 'docker-monitor.ps1'), '-OutFile', dockerFile],
+      { stdio: 'ignore' }
+    );
+  }
+
+  const k6Env = Object.assign({}, process.env, {
+    K6_ENV: args.env,
+  });
+  // Route BASE_URL by channel (website vs mobile) from .env when available
+  if (channel === 'mobile' && process.env.MOBILE_BASE_URL) {
+    k6Env.BASE_URL = process.env.MOBILE_BASE_URL;
+  } else if (channel === 'website' && process.env.WEBSITE_BASE_URL && (args.env === 'local' || args.env === 'custom')) {
+    k6Env.BASE_URL = process.env.WEBSITE_BASE_URL;
+  } else if (args.env !== 'local' && args.env !== 'custom') {
+    delete k6Env.BASE_URL;
+  }
+  if (args.once) {
+    k6Env.K6_ONCE = 'true';
+    k6Env.K6_EXECUTOR = 'per-vu-iterations';
+    k6Env.K6_PER_VU_VUS = args.vus || '1';
+    k6Env.K6_PER_VU_ITERS = '1';
+  } else if (args.perVu) {
+    k6Env.K6_EXECUTOR = 'per-vu-iterations';
+    k6Env.K6_PER_VU_VUS = args.vus || String(peakVUs);
+    k6Env.K6_PER_VU_ITERS = String(args.perVu);
+  }
+  if (process.platform === 'win32') {
+    let appDataWritable = false;
+    if (k6Env.APPDATA) {
+      try {
+        const probeDir = path.join(k6Env.APPDATA, 'k6');
+        fs.mkdirSync(probeDir, { recursive: true });
+        const probeFile = path.join(probeDir, `.probe-${process.pid}`);
+        fs.writeFileSync(probeFile, '');
+        fs.unlinkSync(probeFile);
+        appDataWritable = true;
+      } catch (_) {}
+    }
+    if (!appDataWritable) {
+      const k6AppData = path.join(rawDir, '.k6-appdata');
+      fs.mkdirSync(k6AppData, { recursive: true });
+      k6Env.APPDATA = k6AppData;
+    }
+  }
+  if (args.api) k6Env.K6_API = args.api;
+  if (args.url) {
+    k6Env.K6_CUSTOM_URL = args.url;
+    k6Env.K6_CUSTOM_METHOD = args.method;
+    if (args.auth) k6Env.K6_AUTH_REQUIRED = 'true';
+  }
+  if (args.trace || args.once || peakVUs <= 10) {
+    k6Env.K6_TRACE = 'true';
+  }
+  if (args.type) k6Env.K6_TEST_TYPE = args.type;
+  if (args.vus && !args.once && !args.perVu) k6Env.K6_VUS = String(args.vus);
+  if (args.type === 'simultaneous' && !k6Env.K6_VUS) k6Env.K6_VUS = String(peakVUs);
+  if (args.duration) k6Env.K6_DURATION = String(args.duration);
+
+  const resolvedBaseUrl = (
+    k6Env.BASE_URL ||
+    (args.env === 'custom' && k6Env.CUSTOM_BASE_URL) ||
+    envConfig.baseUrl ||
+    ''
+  ).replace(/\/+$/, '');
+  const displayEndpoint = apiCfg ? apiCfg.endpoint : (args.url || '/api/*');
+  const displayUrl = /^https?:\/\//i.test(displayEndpoint)
+    ? displayEndpoint
+    : `${resolvedBaseUrl}${displayEndpoint}`;
+
+  let displayPayload = 'None (GET/No Body)';
+  if (apiCfg && apiCfg.payload) {
+    const rawPayload = JSON.parse(JSON.stringify(apiCfg.payload));
+    for (const k of Object.keys(rawPayload)) {
+      if (typeof rawPayload[k] === 'string') {
+        rawPayload[k] = rawPayload[k].replace(/\$\{([A-Z0-9_]+)\}/g, (_, key) => k6Env[key] || '');
+      }
+      if (/password|token|secret|otp/i.test(k)) {
+        rawPayload[k] = '[REDACTED]';
+      }
+    }
+    displayPayload = JSON.stringify(rawPayload);
+  }
+
+  console.log(`\n======================================================================`);
+  console.log(`  Channel   : ${channel.toUpperCase()} (${args.env})`);
+  console.log(`  Test Type : ${args.type.toUpperCase()} | Peak VUs: ${peakVUs} | Run ID: ${runId}`);
+  console.log(`  Target URL: ${(apiCfg ? apiCfg.method : (args.url ? args.method : 'MIXED'))} ${displayUrl}`);
+  console.log(`  Payload   : ${displayPayload}`);
+  console.log(`======================================================================`);
+
+  const startMs = Date.now();
+  const startTimeIso = new Date(startMs).toISOString();
+  const k6Args = ['run', path.join(ROOT_DIR, testScript), '--summary-export', summaryFile, '--out', `json=${tsFile}`];
+  const k6Res = spawnSync('k6', k6Args, { env: k6Env, encoding: 'utf8', stdio: ['inherit', 'inherit', 'pipe'] });
+  const endMs = Date.now();
+  const endTimeIso = new Date(endMs).toISOString();
+  const durationSec = (endMs - startMs) / 1000;
+
+  const errorSamples = [];
+  const traceRows = [];
+  if (k6Res.stderr) {
+    const lines = k6Res.stderr.split(/\r?\n/);
+    for (const l of lines) {
+      if (l.includes('[K6_TRACE]')) {
+        const idx = l.indexOf('[K6_TRACE]');
+        try {
+          let raw = l.slice(idx + '[K6_TRACE]'.length).trim();
+          const srcIdx = raw.lastIndexOf('" source=');
+          if (srcIdx !== -1) raw = raw.slice(0, srcIdx);
+          if (raw.includes('\\"')) raw = raw.replace(/\\"/g, '"').replace(/\\\\/g, '\\');
+          traceRows.push(JSON.parse(raw));
+        } catch (_) {}
+        continue;
+      }
+      process.stderr.write(l + '\n');
+      const idx = l.indexOf('[K6_ERR_SAMPLE]');
+      if (idx !== -1) {
+        try {
+          const jsonStr = l.slice(idx + '[K6_ERR_SAMPLE]'.length).trim();
+          const parsed = JSON.parse(jsonStr);
+          if (errorSamples.length < 10) errorSamples.push(parsed);
+        } catch (_) {}
+      }
+    }
+  }
+
+  if (traceRows.length > 0) {
+    console.log('\n=== Request & Response Trace Table ===');
+    console.table(traceRows.map((r) => ({
+      VU: r.vu,
+      Iter: r.iter,
+      Channel: r.channel || channel.toUpperCase(),
+      'Account / ID': r.account,
+      Method: r.method,
+      URL: r.url || r.endpoint,
+      Status: r.status,
+      'Time (ms)': r.durationMs,
+      Result: r.result,
+      Response: r.response,
+    })));
+    const firstFail = traceRows.find((r) => r.result === 'FAIL');
+    if (firstFail) {
+      console.log(`\n[STOPPED / FAILED AT] VU=${firstFail.vu} | Account="${firstFail.account}" | ${firstFail.method} ${firstFail.url || firstFail.endpoint} | Status=${firstFail.status} | Response="${firstFail.response}"\n`);
+    } else {
+      console.log(`\n[ALL PASSED] ${traceRows.length} traced requests succeeded.\n`);
+    }
+    const otpCounts = {};
+    for (const r of traceRows) {
+      const targetUrl = r.url || r.endpoint || '';
+      if (targetUrl.includes('send-otp') && r.status === 200) {
+        otpCounts[r.account] = (otpCounts[r.account] || 0) + 1;
+      }
+    }
+    const repeatedOtp = Object.entries(otpCounts).filter(([, c]) => c > 2);
+    if (repeatedOtp.length > 0) {
+      console.log(`[OTP NOTE] ${repeatedOtp.map(([m, c]) => `${m} (${c} HTTP 200s)`).join(', ')} — HTTP 200 means the API accepted the request, but SMS gateways/backends deduplicate or rate-limit actual SMS delivery to 1–2 OTPs per mobile number. Use --once for 1 real OTP or multi-VU with users.csv for distinct numbers.\n`);
+    }
+  }
+
+  try { pgMonitor.kill(); } catch (_) {}
+  if (dockerMonitor) {
+    try { dockerMonitor.kill(); } catch (_) {}
+  }
+
+  const scObj = testConfig.scenarios[args.type] || null;
+  const stagesInfo = scObj && scObj.stages ? scObj.stages : (apiCfg && apiCfg.execution ? [{ target: peakVUs, duration: args.duration || apiCfg.execution.duration }] : null);
+
+  if (fs.existsSync(summaryFile)) {
+    await generateReport({
+      summary: summaryFile,
+      timeseries: tsFile,
+      pg: pgFile,
+      docker: dockerFile,
+      env: args.env,
+      testType: args.type,
+      api: apiCfg ? apiCfg.name : (args.url ? `Custom API (${args.method} ${args.url})` : 'All Configured APIs'),
+      endpoint: apiCfg ? apiCfg.endpoint : (args.url || '/api/*'),
+      method: apiCfg ? apiCfg.method : (args.url ? args.method : 'MIXED'),
+      configuredVUs: peakVUs,
+      durationSec,
+      startTime: startTimeIso,
+      endTime: endTimeIso,
+      stages: stagesInfo,
+      targetRps: args.targetRps !== null ? args.targetRps : (apiCfg && apiCfg.thresholds ? apiCfg.thresholds.targetRps : null),
+      targetConcurrentUsers: args.targetVUs !== null ? args.targetVUs : (apiCfg && apiCfg.thresholds ? apiCfg.thresholds.targetConcurrentUsers : null),
+      errorSamples,
+      channel,
+      runId,
+      demo: false,
+    });
+  } else {
+    console.error('K6 did not produce a summary file; skipping report generation.');
+  }
+
+  process.exit(k6Res.status || 0);
+}
+
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});

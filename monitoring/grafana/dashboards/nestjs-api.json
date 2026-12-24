@@ -1,0 +1,33 @@
+{
+  "uid": "kanchi-nestjs-api",
+  "title": "Kanchi School - NestJS & TypeORM Pool Metrics",
+  "tags": ["nestjs", "typeorm", "kanchi"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "5s",
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "TypeORM Connection Pool",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+      "targets": [
+        { "expr": "typeorm_pool_total_connections", "legendFormat": "Total" },
+        { "expr": "typeorm_pool_idle_connections", "legendFormat": "Idle" },
+        { "expr": "typeorm_pool_waiting_requests", "legendFormat": "Waiting" },
+        { "expr": "typeorm_pool_max_connections", "legendFormat": "Max" }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "TypeORM Query & Connection Errors",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+      "targets": [
+        { "expr": "rate(typeorm_query_errors_total[30s])", "legendFormat": "Query Errors/s" },
+        { "expr": "rate(typeorm_connection_errors_total[30s])", "legendFormat": "Conn Errors/s" }
+      ]
+    }
+  ]
+}

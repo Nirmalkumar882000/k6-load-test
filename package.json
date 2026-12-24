@@ -1,0 +1,50 @@
+{
+  "name": "kanchi-performance-testing",
+  "version": "1.0.0",
+  "description": "Professional K6 API & Database Performance Testing Framework for Kanchi School (NestJS + PostgreSQL + TypeORM + Docker + Grafana)",
+  "private": true,
+  "scripts": {
+    "validate:config": "node scripts/validate-config.js",
+    "data:generate": "node scripts/generate-test-data.js",
+    "data:seed": "node scripts/seed-test-users.js",
+    "test:smoke": "node scripts/run-test.js --type smoke",
+    "test:load": "node scripts/run-test.js --type load",
+    "test:stress": "node scripts/run-test.js --type stress",
+    "test:spike": "node scripts/run-test.js --type spike",
+    "test:endurance": "node scripts/run-test.js --type endurance",
+    "test:local": "node scripts/run-test.js --env local --type smoke",
+    "test:uat": "node scripts/run-test.js --env uat --type smoke",
+    "test:staging": "node scripts/run-test.js --env staging --type smoke",
+    "test:login": "node scripts/run-test.js --api login --type api",
+    "test:login:simultaneous": "node scripts/run-test.js --api login --type simultaneous --vus 100",
+    "test:send-otp": "node scripts/run-test.js --env logistic --api send-otp --once --yes",
+    "test:verify-otp": "node scripts/run-test.js --env logistic --api verify-otp --once --yes",
+    "test:mobile-otp": "node scripts/run-test.js --env logistic --api mobile-otp --once --yes",
+    "test:mobile:simultaneous": "node scripts/run-test.js --env logistic --api send-otp --type simultaneous --vus 100",
+    "test:scale": "node scripts/run-test.js --type ramp",
+    "test:suite": "node scripts/run-api-suite.js",
+    "test:suite:login": "node scripts/run-api-suite.js --api login",
+    "test:suite:mobile-otp": "node scripts/run-api-suite.js --env logistic --api mobile-otp",
+    "test:suite:all": "node scripts/run-api-suite.js --all",
+    "report:generate": "node utils/report-generator.js",
+    "report:history": "node utils/report-generator.js --history-only",
+    "report:compare": "node scripts/compare-reports.js",
+    "monitor:pg": "node database/postgres-monitor.js --once",
+    "monitor:docker": "powershell -ExecutionPolicy Bypass -File monitoring/docker-monitor.ps1 -Once",
+    "mock:server": "node scripts/mock-server.js"
+  },
+  "keywords": [
+    "k6",
+    "performance-testing",
+    "load-testing",
+    "postgresql",
+    "nestjs",
+    "typeorm",
+    "grafana",
+    "prometheus"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

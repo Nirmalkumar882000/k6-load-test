@@ -1,0 +1,42 @@
+{
+  "id": "verify-otp",
+  "name": "Verify OTP (Mobile Login) API",
+  "method": "POST",
+  "baseUrl": null,
+  "endpoint": "/auth/verify-otp",
+  "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json"
+  },
+  "queryParams": {},
+  "payload": {
+    "mobile": "${TEST_MOBILE}",
+    "otp": "${TEST_OTP}",
+    "languageCode": "en"
+  },
+  "useUserFromCsv": true,
+  "authRequired": false,
+  "expectedStatus": [200, 201],
+  "validation": {
+    "jsonOnly": true
+  },
+  "thresholds": {
+    "p95": 1000,
+    "p99": 2000,
+    "errorRate": 1,
+    "targetRps": null,
+    "targetConcurrentUsers": null,
+    "minSuccessRatePercent": 99
+  },
+  "execution": {
+    "vus": 5,
+    "duration": "10s",
+    "rampUp": "3s",
+    "rampDown": "3s"
+  },
+  "tags": {
+    "api": "verify-otp",
+    "module": "auth-mobile",
+    "operation": "write"
+  }
+}

@@ -1,0 +1,259 @@
+{
+  "runId": "sample-demo",
+  "isDemo": true,
+  "testInfo": {
+    "projectName": "Kanchi School (DEMONSTRATION DATA)",
+    "environment": "local (demo)",
+    "apiName": "Authenticated User Flow (Demo)",
+    "endpoint": "/api/*",
+    "httpMethod": "MIXED",
+    "testType": "load",
+    "executedAt": "2026-12-24T06:52:02.757Z",
+    "durationSeconds": 60,
+    "configuredVUs": 1000,
+    "actualMaxVUs": 1000
+  },
+  "apiPerformance": {
+    "totalRequests": 48200,
+    "successfulRequests": 48150,
+    "failedRequests": 50,
+    "errorRatePercent": 0.1,
+    "rps": 803.3,
+    "avgMs": 215.4,
+    "minMs": 18.2,
+    "maxMs": 890.1,
+    "p50Ms": 185,
+    "p90Ms": 410.5,
+    "p95Ms": 520,
+    "p99Ms": 780.4
+  },
+  "errorAnalysis": {
+    "http400": 10,
+    "http401": 5,
+    "http403": 0,
+    "http404": 0,
+    "http429": 20,
+    "http500": 15,
+    "timeouts": 0,
+    "connectionFailures": 0
+  },
+  "postgresPerformance": {
+    "status": "COLLECTED",
+    "maxTotalConnections": 36,
+    "maxActiveConnections": 14,
+    "avgIdleConnections": 18,
+    "maxConnectionsLimit": 100,
+    "maxConnectionUtilizationPct": 36,
+    "maxSlowQueries": 1,
+    "avgQueryTimeMs": 14.2,
+    "maxBlockedLocks": 0,
+    "deadlocks": 0
+  },
+  "infrastructurePerformance": {
+    "status": "COLLECTED",
+    "backendMaxCpuPct": 64.5,
+    "backendMaxMemPct": 48.2,
+    "dbMaxCpuPct": 41,
+    "dbMaxMemPct": 52.8,
+    "lastNetIO": "142MB / 88MB",
+    "containerRestarts": 0
+  },
+  "timeSeries": {
+    "k6": [
+      {
+        "ts": 1798095067757,
+        "vus": 90,
+        "rps": 126,
+        "errorRatePct": 0,
+        "avgDurationMs": 120
+      },
+      {
+        "ts": 1798095072757,
+        "vus": 180,
+        "rps": 252,
+        "errorRatePct": 0,
+        "avgDurationMs": 138
+      },
+      {
+        "ts": 1798095077757,
+        "vus": 270,
+        "rps": 378,
+        "errorRatePct": 0,
+        "avgDurationMs": 156
+      },
+      {
+        "ts": 1798095082757,
+        "vus": 360,
+        "rps": 504,
+        "errorRatePct": 0,
+        "avgDurationMs": 174
+      },
+      {
+        "ts": 1798095087757,
+        "vus": 450,
+        "rps": 630,
+        "errorRatePct": 0,
+        "avgDurationMs": 192
+      },
+      {
+        "ts": 1798095092757,
+        "vus": 540,
+        "rps": 756,
+        "errorRatePct": 0,
+        "avgDurationMs": 210
+      },
+      {
+        "ts": 1798095097757,
+        "vus": 630,
+        "rps": 882,
+        "errorRatePct": 0,
+        "avgDurationMs": 228
+      },
+      {
+        "ts": 1798095102757,
+        "vus": 720,
+        "rps": 1008,
+        "errorRatePct": 0,
+        "avgDurationMs": 246
+      },
+      {
+        "ts": 1798095107757,
+        "vus": 810,
+        "rps": 1134,
+        "errorRatePct": 0,
+        "avgDurationMs": 264
+      },
+      {
+        "ts": 1798095112757,
+        "vus": 900,
+        "rps": 1260,
+        "errorRatePct": 0,
+        "avgDurationMs": 282
+      },
+      {
+        "ts": 1798095117757,
+        "vus": 990,
+        "rps": 1386,
+        "errorRatePct": 0.2,
+        "avgDurationMs": 300
+      },
+      {
+        "ts": 1798095122757,
+        "vus": 1000,
+        "rps": 1400,
+        "errorRatePct": 0.2,
+        "avgDurationMs": 318
+      }
+    ],
+    "pg": [
+      {
+        "ts": 1798095067757,
+        "total_connections": 18
+      },
+      {
+        "ts": 1798095072757,
+        "total_connections": 20
+      },
+      {
+        "ts": 1798095077757,
+        "total_connections": 21
+      },
+      {
+        "ts": 1798095082757,
+        "total_connections": 23
+      },
+      {
+        "ts": 1798095087757,
+        "total_connections": 24
+      },
+      {
+        "ts": 1798095092757,
+        "total_connections": 26
+      },
+      {
+        "ts": 1798095097757,
+        "total_connections": 27
+      },
+      {
+        "ts": 1798095102757,
+        "total_connections": 29
+      },
+      {
+        "ts": 1798095107757,
+        "total_connections": 30
+      },
+      {
+        "ts": 1798095112757,
+        "total_connections": 32
+      },
+      {
+        "ts": 1798095117757,
+        "total_connections": 33
+      },
+      {
+        "ts": 1798095122757,
+        "total_connections": 35
+      }
+    ],
+    "docker": [
+      {
+        "ts": 1798095067757,
+        "backendCpuPct": 15
+      },
+      {
+        "ts": 1798095072757,
+        "backendCpuPct": 19.5
+      },
+      {
+        "ts": 1798095077757,
+        "backendCpuPct": 24
+      },
+      {
+        "ts": 1798095082757,
+        "backendCpuPct": 28.5
+      },
+      {
+        "ts": 1798095087757,
+        "backendCpuPct": 33
+      },
+      {
+        "ts": 1798095092757,
+        "backendCpuPct": 37.5
+      },
+      {
+        "ts": 1798095097757,
+        "backendCpuPct": 42
+      },
+      {
+        "ts": 1798095102757,
+        "backendCpuPct": 46.5
+      },
+      {
+        "ts": 1798095107757,
+        "backendCpuPct": 51
+      },
+      {
+        "ts": 1798095112757,
+        "backendCpuPct": 55.5
+      },
+      {
+        "ts": 1798095117757,
+        "backendCpuPct": 60
+      },
+      {
+        "ts": 1798095122757,
+        "backendCpuPct": 64.5
+      }
+    ]
+  },
+  "evaluation": {
+    "finalResult": "PASS",
+    "apiStatus": "PASS",
+    "dbStatus": "PASS",
+    "infraStatus": "PASS",
+    "bottlenecks": [],
+    "recommendations": [
+      "All monitored API, PostgreSQL, and Infrastructure metrics are within configured thresholds."
+    ]
+  }
+}

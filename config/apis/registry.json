@@ -1,0 +1,14 @@
+{
+  "website": [
+    "login"
+  ],
+  "mobile": [
+    "send-otp",
+    "verify-otp"
+  ],
+  "apis": [
+    "login",
+    "send-otp",
+    "verify-otp"
+  ]
+}

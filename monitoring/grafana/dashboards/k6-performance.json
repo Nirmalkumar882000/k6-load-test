@@ -1,0 +1,42 @@
+{
+  "uid": "kanchi-k6-perf",
+  "title": "Kanchi School - K6 Performance Metrics",
+  "tags": ["k6", "kanchi", "performance"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "5s",
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "Virtual Users (VUs)",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+      "targets": [{ "expr": "k6_vus", "legendFormat": "Active VUs" }]
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Requests Per Second (RPS)",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+      "targets": [{ "expr": "sum(rate(k6_http_reqs_total[15s]))", "legendFormat": "RPS" }]
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "HTTP Request Duration (P95 / Avg)",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 },
+      "targets": [
+        { "expr": "histogram_quantile(0.95, sum(rate(k6_http_req_duration_seconds_bucket[30s])) by (le)) * 1000", "legendFormat": "P95 (ms)" },
+        { "expr": "avg(k6_http_req_duration_seconds) * 1000", "legendFormat": "Avg (ms)" }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "HTTP Error Rate (%)",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 },
+      "targets": [{ "expr": "sum(rate(k6_http_req_failed_total[30s])) / sum(rate(k6_http_reqs_total[30s])) * 100", "legendFormat": "Error %" }]
+    }
+  ]
+}

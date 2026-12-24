@@ -1,0 +1,86 @@
+{
+  "projectName": "Kanchi School",
+  "frameworkVersion": "1.0.0",
+  "safety": {
+    "maxAllowedVUs": 1200,
+    "maxAllowedDurationSeconds": 7200,
+    "requireConfirmationAboveVUs": 100,
+    "blockProduction": true,
+    "allowDestructiveTests": false
+  },
+  "defaults": {
+    "thinkTimeMinMs": 500,
+    "thinkTimeMaxMs": 1500,
+    "requestTimeoutMs": 15000,
+    "gracefulRampDown": "30s",
+    "gracefulStop": "30s",
+    "discardResponseBodies": false
+  },
+  "scenarios": {
+    "smoke": {
+      "description": "Validate API availability, auth flow, and response correctness with minimal load",
+      "vus": 5,
+      "duration": "30s",
+      "rampUp": "5s",
+      "rampDown": "5s",
+      "thinkTimeMinMs": 300,
+      "thinkTimeMaxMs": 800
+    },
+    "load": {
+      "description": "Gradual stepped load test from 100 up to 1,000 concurrent virtual users",
+      "stages": [
+        { "target": 100, "duration": "1m" },
+        { "target": 100, "duration": "2m" },
+        { "target": 250, "duration": "1m" },
+        { "target": 250, "duration": "2m" },
+        { "target": 500, "duration": "1m" },
+        { "target": 500, "duration": "2m" },
+        { "target": 750, "duration": "1m" },
+        { "target": 750, "duration": "2m" },
+        { "target": 1000, "duration": "2m" },
+        { "target": 1000, "duration": "5m" },
+        { "target": 0, "duration": "1m" }
+      ],
+      "thinkTimeMinMs": 800,
+      "thinkTimeMaxMs": 2000
+    },
+    "stress": {
+      "description": "Push beyond 1,000 VU capacity up to safety limit to identify bottlenecks",
+      "stages": [
+        { "target": 250, "duration": "1m" },
+        { "target": 500, "duration": "1m" },
+        { "target": 750, "duration": "1m" },
+        { "target": 1000, "duration": "2m" },
+        { "target": 1100, "duration": "2m" },
+        { "target": 1200, "duration": "2m" },
+        { "target": 0, "duration": "1m" }
+      ],
+      "abortOnErrorRatePercent": 15,
+      "thinkTimeMinMs": 500,
+      "thinkTimeMaxMs": 1000
+    },
+    "spike": {
+      "description": "Simulate sudden traffic surge and validate system recovery",
+      "stages": [
+        { "target": 50, "duration": "30s" },
+        { "target": 1000, "duration": "30s" },
+        { "target": 1000, "duration": "2m" },
+        { "target": 50, "duration": "30s" },
+        { "target": 50, "duration": "2m" },
+        { "target": 0, "duration": "30s" }
+      ],
+      "thinkTimeMinMs": 300,
+      "thinkTimeMaxMs": 800
+    },
+    "endurance": {
+      "description": "Sustained moderate-high load to detect memory leaks, connection leaks, and degradation",
+      "stages": [
+        { "target": 500, "duration": "2m" },
+        { "target": 500, "duration": "30m" },
+        { "target": 0, "duration": "2m" }
+      ],
+      "thinkTimeMinMs": 1000,
+      "thinkTimeMaxMs": 2500
+    }
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "name": "staging",
+  "displayName": "Staging Server",
+  "baseUrl": "https://staging-api.kanchischool.example.com",
+  "isProduction": false,
+  "requireConfirmation": true,
+  "auth": {
+    "loginEndpoint": "/api/auth/login",
+    "tokenPath": "accessToken",
+    "altTokenPaths": ["data.accessToken", "access_token", "token"],
+    "tokenType": "Bearer",
+    "refreshBeforeSeconds": 60,
+    "reuseTokenForReadOnly": true
+  },
+  "database": {
+    "host": "staging-db.kanchischool.internal",
+    "port": 5432,
+    "database": "kanchi_school_staging",
+    "user": "postgres_monitor",
+    "sslMode": "require",
+    "dockerContainer": "kanchi-postgres-staging"
+  },
+  "docker": {
+    "enabled": true,
+    "backendContainer": "kanchi-nestjs-api-staging",
+    "dbContainer": "kanchi-postgres-staging"
+  },
+  "thresholds": {
+    "api": {
+      "p95Ms": 1000,
+      "p99Ms": 2000,
+      "errorRatePercent": 1.0
+    },
+    "database": {
+      "maxConnectionUtilizationPercent": 80,
+      "avgQueryTimeMs": 50
+    }
+  }
+}
