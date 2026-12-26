@@ -250,15 +250,21 @@ export function executeApiRequest(apiConfig, envConfig, userCredentials, overrid
       try { payloadData = JSON.parse(body); } catch (_) {}
     }
     const accountId =
-      (payloadData && (payloadData.email || payloadData.mobile || payloadData.username)) ||
-      (userCredentials && (userCredentials.email || userCredentials.mobile || userCredentials.username)) ||
+      (payloadData && (payloadData.phone || payloadData.mobile || payloadData.email || payloadData.username)) ||
+      (userCredentials && (userCredentials.mobile || userCredentials.email || userCredentials.username)) ||
       '-';
 
     let respSummary = res.error ? sanitizeMessage(res.error) : '';
     if (!respSummary && typeof res.body === 'string') {
       try {
         const parsed = JSON.parse(res.body);
-        respSummary = sanitizeMessage(parsed.message || (parsed.success !== undefined ? `success=${parsed.success}` : 'OK'));
+        const errObj = parsed.error && typeof parsed.error === 'object' ? parsed.error : null;
+        const msg =
+          parsed.message ||
+          (errObj && (errObj.message || errObj.code)) ||
+          (typeof parsed.error === 'string' ? parsed.error : null) ||
+          (parsed.success !== undefined ? `success=${parsed.success}` : 'OK');
+        respSummary = sanitizeMessage(msg);
       } catch (_) {
         respSummary = sanitizeMessage(res.body);
       }

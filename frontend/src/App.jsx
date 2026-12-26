@@ -44,6 +44,7 @@ export default function App() {
   const [activeReport, setActiveReport] = useState(null);
   const [running, setRunning] = useState(false);
   const [logs, setLogs] = useState([]);
+  const [completedRunId, setCompletedRunId] = useState(null);
 
   const NAV_SECTIONS = [
     {
@@ -118,13 +119,14 @@ export default function App() {
       await loadHistory();
       if (d.latestRun?.runId) {
         await loadReportById(d.latestRun.runId);
-        setTab('results');
+        setCompletedRunId(d.latestRun.runId);
       }
     });
     return () => es.close();
   }, []);
 
   const handleRunTest = async (payload) => {
+    setCompletedRunId(null);
     setLogs([]);
     setRunning(true);
     const res = await fetch('/api/tests/run', {
@@ -169,11 +171,9 @@ export default function App() {
       )}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-50 md:static ${
-          mobileMenuOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'
-        } ${
-          sidebarCollapsed ? 'md:w-20' : 'w-68'
-        } bg-[#0b0f24]/95 backdrop-blur-xl text-slate-100 flex flex-col justify-between border-r border-indigo-500/20 transition-all duration-200 shrink-0 print:hidden`}
+        className={`fixed inset-y-0 left-0 z-50 md:static ${mobileMenuOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'
+          } ${sidebarCollapsed ? 'md:w-20' : 'w-68'
+          } bg-[#0b0f24]/95 backdrop-blur-xl text-slate-100 flex flex-col justify-between border-r border-indigo-500/20 transition-all duration-200 shrink-0 print:hidden`}
       >
         <div>
           <div className="h-16 px-4 flex items-center justify-between border-b border-white/10">
@@ -222,11 +222,10 @@ export default function App() {
                           setMobileMenuOpen(false);
                         }}
                         title={item.label}
-                        className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition ${
-                          active
-                            ? 'bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 text-white shadow-lg shadow-indigo-600/30'
-                            : 'text-slate-300 hover:bg-white/10 hover:text-white'
-                        }`}
+                        className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition ${active
+                          ? 'bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 text-white shadow-lg shadow-indigo-600/30'
+                          : 'text-slate-300 hover:bg-white/10 hover:text-white'
+                          }`}
                       >
                         <Icon className="w-4 h-4 shrink-0" />
                         {!sidebarCollapsed && <span className="truncate">{item.label}</span>}
@@ -284,11 +283,10 @@ export default function App() {
             <LanguageSwitcher />
 
             <div
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border ${
-                running
-                  ? 'bg-amber-500/10 text-amber-600 dark:text-amber-300 border-amber-500/30'
-                  : 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30'
-              }`}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border ${running
+                ? 'bg-amber-500/10 text-amber-600 dark:text-amber-300 border-amber-500/30'
+                : 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30'
+                }`}
             >
               <span className={`w-2 h-2 rounded-full ${running ? 'bg-amber-400 animate-ping' : 'bg-emerald-400'}`} />
               <span className="hidden lg:inline">{running ? t('header.testRunning') : t('header.engineReady')}</span>

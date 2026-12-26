@@ -290,6 +290,10 @@ async function main() {
   if (args.type) k6Env.K6_TEST_TYPE = args.type;
   if (args.vus && !args.once && !args.perVu) k6Env.K6_VUS = String(args.vus);
   if (args.type === 'simultaneous' && !k6Env.K6_VUS) k6Env.K6_VUS = String(peakVUs);
+  k6Env.K6_TOTAL_VUS = String(peakVUs);
+  if (args.type === 'simultaneous' || args.perVu || args.once) {
+    k6Env.K6_NO_DUPLICATE = 'true';
+  }
   if (args.duration) k6Env.K6_DURATION = String(args.duration);
 
   const resolvedBaseUrl = (
@@ -373,7 +377,15 @@ async function main() {
     '--summary-trend-stats', 'avg,min,med,max,p(90),p(95),p(99)',
     '--out', `json=${tsFile}`,
   ];
-  const k6Res = spawnSync('k6', k6Args, { env: k6Env, encoding: 'utf8', stdio: ['inherit', 'inherit', 'pipe'] });
+  const k6Res = spawnSync('k6', k6Args, {
+    env: k6Env,
+    encoding: 'utf8',
+    maxBuffer: 50 * 1024 * 1024,
+    stdio: ['inherit', 'inherit', 'pipe'],
+  });
+  if (k6Res.error) {
+    console.error(`[K6 SPAWN ERROR] ${k6Res.error.code || ''} ${k6Res.error.message}`);
+  }
   const endMs = Date.now();
   const endTimeIso = new Date(endMs).toISOString();
   const durationSec = (endMs - startMs) / 1000;
@@ -402,7 +414,11 @@ async function main() {
           const srcIdx = raw.lastIndexOf('" source=');
           if (srcIdx !== -1) raw = raw.slice(0, srcIdx);
           if (raw.includes('\\"')) raw = raw.replace(/\\"/g, '"').replace(/\\\\/g, '\\');
-          traceRows.push(JSON.parse(raw));
+          const parsedTrace = JSON.parse(raw);
+          traceRows.push(parsedTrace);
+          if (traceRows.length <= 200) {
+            console.log(`[K6_TRACE] ${JSON.stringify(parsedTrace)}`);
+          }
         } catch (_) {}
         continue;
       }
@@ -419,8 +435,9 @@ async function main() {
   }
 
   if (traceRows.length > 0) {
-    console.log('\n=== Request & Response Trace Table ===');
-    console.table(traceRows.map((r) => ({
+    const previewRows = traceRows.slice(0, 150);
+    console.log(`\n=== Request & Response Trace Table (showing ${previewRows.length} of ${traceRows.length} captured traces) ===`);
+    console.table(previewRows.map((r) => ({
       VU: r.vu,
       Iter: r.iter,
       Channel: r.channel || channel.toUpperCase(),

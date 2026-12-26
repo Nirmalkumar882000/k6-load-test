@@ -54,22 +54,34 @@ function createEmptyStep(idx) {
   };
 }
 
+const STORAGE_KEY = 'k6_runner_form_v1';
+
+function loadSavedForm() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch {
+    return {};
+  }
+}
+
 export function ApiRunnerPage({ running, logs, onRunTest, onStopTest }) {
   const { t } = useTranslation();
-  const [channel, setChannel] = useState('website');
-  const [runnerMode, setRunnerMode] = useState('dynamic-single'); // 'dynamic-single' | 'dynamic-flow'
-  const [scenarioName, setScenarioName] = useState('Dynamic Multi-Step Flow');
+  const [saved] = useState(() => loadSavedForm());
+  const [channel, setChannel] = useState(saved.channel || 'website');
+  const [runnerMode, setRunnerMode] = useState(saved.runnerMode || 'dynamic-single'); // 'dynamic-single' | 'dynamic-flow'
+  const [scenarioName, setScenarioName] = useState(saved.scenarioName || 'Dynamic Multi-Step Flow');
 
-  const [method, setMethod] = useState('POST');
-  const [url, setUrl] = useState('');
-  const [authMode, setAuthMode] = useState('none');
+  const [method, setMethod] = useState(saved.method || 'POST');
+  const [url, setUrl] = useState(saved.url || '');
+  const [authMode, setAuthMode] = useState(saved.authMode || 'none');
   const [bearerToken, setBearerToken] = useState('');
   const [cookieHeader, setCookieHeader] = useState('');
-  const [expectedStatusStr, setExpectedStatusStr] = useState('200,201');
-  const [headersJson, setHeadersJson] = useState('{\n  "Content-Type": "application/json"\n}');
-  const [payloadJson, setPayloadJson] = useState('{\n  "email": "{{csv.email}}",\n  "password": "{{csv.password}}"\n}');
+  const [expectedStatusStr, setExpectedStatusStr] = useState(saved.expectedStatusStr || '200,201');
+  const [headersJson, setHeadersJson] = useState(saved.headersJson || '{\n  "Content-Type": "application/json"\n}');
+  const [payloadJson, setPayloadJson] = useState(saved.payloadJson || '{\n  "email": "{{csv.email}}",\n  "password": "{{csv.password}}"\n}');
 
-  const [steps, setSteps] = useState([
+  const [steps, setSteps] = useState(saved.steps || [
     {
       name: 'Step 1: Auth / Login',
       method: 'POST',
@@ -94,11 +106,11 @@ export function ApiRunnerPage({ running, logs, onRunTest, onStopTest }) {
     },
   ]);
 
-  const [testType, setTestType] = useState('smoke');
-  const [executionMode, setExecutionMode] = useState('once');
-  const [vus, setVus] = useState(10);
-  const [duration, setDuration] = useState('15s');
-  const [iterationsPerVu, setIterationsPerVu] = useState(1);
+  const [testType, setTestType] = useState(saved.testType || 'smoke');
+  const [executionMode, setExecutionMode] = useState(saved.executionMode || 'once');
+  const [vus, setVus] = useState(saved.vus ?? 10);
+  const [duration, setDuration] = useState(saved.duration || '15s');
+  const [iterationsPerVu, setIterationsPerVu] = useState(saved.iterationsPerVu ?? 1);
 
   const [targetRps, setTargetRps] = useState('50');
   const [targetVUs, setTargetVUs] = useState('10');
@@ -224,7 +236,7 @@ export function ApiRunnerPage({ running, logs, onRunTest, onStopTest }) {
   const formatJsonField = (text, setter) => {
     try {
       setter(JSON.stringify(JSON.parse(text), null, 2));
-    } catch (_) {}
+    } catch (_) { }
   };
 
   // Returns an error message for invalid JSON, or null if the text is empty or valid.
@@ -509,9 +521,8 @@ export function ApiRunnerPage({ running, logs, onRunTest, onStopTest }) {
                     type="button"
                     key={m.id}
                     onClick={() => setRunnerMode(m.id)}
-                    className={`px-3 py-1 rounded-md text-xs font-semibold transition ${
-                      runnerMode === m.id ? 'bg-slate-900 dark:bg-indigo-600 text-white shadow' : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
-                    }`}
+                    className={`px-3 py-1 rounded-md text-xs font-semibold transition ${runnerMode === m.id ? 'bg-slate-900 dark:bg-indigo-600 text-white shadow' : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                      }`}
                   >
                     {m.label}
                   </button>
@@ -523,9 +534,8 @@ export function ApiRunnerPage({ running, logs, onRunTest, onStopTest }) {
                     type="button"
                     key={ch}
                     onClick={() => handleChannelChange(ch)}
-                    className={`px-3 py-1 rounded-md text-xs font-semibold uppercase transition ${
-                      channel === ch ? 'bg-blue-600 text-white shadow' : 'text-slate-600 hover:text-slate-900'
-                    }`}
+                    className={`px-3 py-1 rounded-md text-xs font-semibold uppercase transition ${channel === ch ? 'bg-blue-600 text-white shadow' : 'text-slate-600 hover:text-slate-900'
+                      }`}
                   >
                     {ch}
                   </button>
@@ -854,11 +864,10 @@ export function ApiRunnerPage({ running, logs, onRunTest, onStopTest }) {
                               value={isBodyless ? '' : st.payloadText}
                               onChange={(e) => updateStep(idx, 'payloadText', e.target.value)}
                               placeholder={isBodyless ? `${st.method} requests do not send a JSON body` : '{\n  "email": "{{csv.email}}",\n  "password": "{{csv.password}}"\n}'}
-                              className={`w-full text-xs font-mono rounded-xl px-3 py-2 border focus:outline-none focus:ring-2 focus:ring-indigo-500 leading-relaxed ${
-                                isBodyless
-                                  ? 'bg-slate-100 dark:bg-[#0B1020]/40 text-slate-400 dark:text-slate-600 border-slate-200 dark:border-white/5 cursor-not-allowed'
-                                  : 'bg-white dark:bg-[#0B1020] text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 border-slate-300 dark:border-white/10'
-                              }`}
+                              className={`w-full text-xs font-mono rounded-xl px-3 py-2 border focus:outline-none focus:ring-2 focus:ring-indigo-500 leading-relaxed ${isBodyless
+                                ? 'bg-slate-100 dark:bg-[#0B1020]/40 text-slate-400 dark:text-slate-600 border-slate-200 dark:border-white/5 cursor-not-allowed'
+                                : 'bg-white dark:bg-[#0B1020] text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 border-slate-300 dark:border-white/10'
+                                }`}
                             />
                           </div>
                           <div>
@@ -901,7 +910,14 @@ export function ApiRunnerPage({ running, logs, onRunTest, onStopTest }) {
             <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">{t('runner.testScenario')}</label>
             <select
               value={testType}
-              onChange={(e) => setTestType(e.target.value)}
+              onChange={(e) => {
+                const nextType = e.target.value;
+                setTestType(nextType);
+                if (nextType === 'simultaneous') {
+                  setExecutionMode('per-vu');
+                  setIterationsPerVu(1);
+                }
+              }}
               className="w-full rounded-lg border px-3 py-2 text-sm font-medium"
             >
               <option value="smoke">{t('runner.typeSmoke')}</option>
@@ -1048,9 +1064,8 @@ export function ApiRunnerPage({ running, logs, onRunTest, onStopTest }) {
           <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
             <h3 className="text-sm font-semibold text-slate-700">Run Summary</h3>
             <span
-              className={`px-2.5 py-1 rounded-full text-[11px] font-bold ${
-                summary.slaPass ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'
-              }`}
+              className={`px-2.5 py-1 rounded-full text-[11px] font-bold ${summary.slaPass ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'
+                }`}
             >
               {summary.slaPass ? 'SLA PASS' : 'SLA FAIL'}
             </span>
@@ -1102,18 +1117,16 @@ export function ApiRunnerPage({ running, logs, onRunTest, onStopTest }) {
               <button
                 type="button"
                 onClick={() => setTerminalTab('console')}
-                className={`px-2.5 py-1 rounded text-[11px] font-semibold transition ${
-                  terminalTab === 'console' ? 'bg-blue-600 text-white' : 'text-slate-400 hover:text-white'
-                }`}
+                className={`px-2.5 py-1 rounded text-[11px] font-semibold transition ${terminalTab === 'console' ? 'bg-blue-600 text-white' : 'text-slate-400 hover:text-white'
+                  }`}
               >
                 {t('runner.rawStream', { count: visibleLogs.length })}
               </button>
               <button
                 type="button"
                 onClick={() => setTerminalTab('trace')}
-                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded text-[11px] font-semibold transition ${
-                  terminalTab === 'trace' ? 'bg-blue-600 text-white' : 'text-slate-400 hover:text-white'
-                }`}
+                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded text-[11px] font-semibold transition ${terminalTab === 'trace' ? 'bg-blue-600 text-white' : 'text-slate-400 hover:text-white'
+                  }`}
               >
                 <Table className="w-3 h-3" /> {t('runner.traceTable', { count: parsedTraces.length })}
               </button>

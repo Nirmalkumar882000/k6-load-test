@@ -45,10 +45,15 @@ export const testUsers = new SharedArray('testUsers', function () {
 });
 
 /**
- * Deterministically selects a test user for a given VU so 1,000 VUs map
- * cleanly across 1,000+ distinct test accounts.
+ * Deterministically selects a test user for a given VU & iteration.
+ * When noDuplicate=true, each CSV row is used at most once across all VUs/iterations
+ * and returns null once all rows have been consumed (preventing duplicate OTP/login sends).
  */
-export function getUserForVU(vuId, iteration = 0) {
-  const idx = (vuId - 1 + iteration * 0) % testUsers.length;
-  return testUsers[idx >= 0 ? idx : 0];
+export function getUserForVU(vuId, iteration = 0, totalVUs = 1, noDuplicate = false) {
+  const stride = Math.max(1, Number(totalVUs) || 1);
+  const linearIdx = Math.max(0, (vuId - 1) + iteration * stride);
+  if (noDuplicate && linearIdx >= testUsers.length) {
+    return null;
+  }
+  return testUsers[linearIdx % testUsers.length];
 }

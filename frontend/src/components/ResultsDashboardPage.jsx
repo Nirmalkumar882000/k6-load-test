@@ -15,6 +15,7 @@ import {
 } from 'recharts';
 import {
   Printer,
+  Download,
   AlertTriangle,
   CheckCircle2,
   Box,
@@ -123,11 +124,11 @@ export function ResultsDashboardPage({ report, darkMode = true }) {
   const translatedVerdict = t(`status.${String(v.overallResult || '').toUpperCase()}`, { defaultValue: v.overallResult });
 
   return (
-    <div className="space-y-6">
+    <div className="print-report-root space-y-6">
       <motion.div
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
-        className="relative overflow-hidden bg-gradient-to-r from-[#131130] via-[#231d5b] to-[#3b1578] text-white rounded-2xl p-6 shadow-xl border border-indigo-400/20 flex items-center justify-between gap-6"
+        className="print-hero relative overflow-hidden bg-gradient-to-r from-[#131130] via-[#231d5b] to-[#3b1578] text-white rounded-2xl p-6 shadow-xl border border-indigo-400/20 flex items-center justify-between gap-6"
       >
         <div className="min-w-0 flex-1 space-y-2">
           <div className="flex flex-wrap items-center gap-2">
@@ -144,10 +145,45 @@ export function ResultsDashboardPage({ report, darkMode = true }) {
           </p>
           <div className="pt-2 flex flex-wrap items-center gap-3 print:hidden">
             <button
-              onClick={() => window.print()}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white text-slate-900 text-xs font-bold hover:bg-indigo-50 shadow-md transition"
+              onClick={() => {
+                const prevTitle = document.title;
+                document.title = `K6-Performance-Report-${report.runId || 'latest'}`;
+                window.print();
+                setTimeout(() => { document.title = prevTitle; }, 500);
+              }}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white text-slate-900 text-xs font-bold hover:bg-indigo-50 shadow-md transition cursor-pointer"
             >
               <Printer className="w-3.5 h-3.5" /> {t('results.exportPdf')}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                const esc = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
+                const lines = [
+                  ['Section', 'Metric / Account', 'Expected / Details', 'Actual / Value', 'Status'].map(esc).join(','),
+                  ['Summary', 'Run ID', '', report.runId, v.overallResult].map(esc).join(','),
+                  ['Summary', 'Endpoint', '', `${ti.httpMethod || ''} ${ti.endpoint || ti.apiName || ''}`, ''].map(esc).join(','),
+                  ['Summary', 'Configured / Peak Active VUs', ti.configuredVUs ?? 0, cc.peakActiveVUs ?? 0, v.concurrencyStatus].map(esc).join(','),
+                  ['Summary', 'Unique Users Tested', '', us.uniqueUsersTested ?? 0, us.credentialMode].map(esc).join(','),
+                  ['Summary', 'Users Passed / Failed', '', `${us.usersPassed ?? 0} / ${us.usersFailed ?? 0}`, ''].map(esc).join(','),
+                  ['Summary', 'Total / Success / Failed Requests', '', `${tp.totalRequests ?? 0} / ${tp.successfulRequests ?? 0} / ${tp.failedRequests ?? 0}`, v.errorRateStatus].map(esc).join(','),
+                  ['Summary', 'Actual / Successful RPS', tg.targetRps ?? 'N/A', `${tp.actualRps ?? 0} / ${tp.successfulRps ?? 0}`, v.throughputStatus].map(esc).join(','),
+                  ['Summary', 'Avg / P95 / P99 / Max (ms)', `${report.thresholds?.api?.avgMs ?? 500} / ${report.thresholds?.api?.p95Ms ?? 1000}`, `${rt.avgMs ?? 0} / ${rt.p95Ms ?? 0} / ${rt.p99Ms ?? 0} / ${rt.maxMs ?? 0}`, v.responseTimeStatus].map(esc).join(','),
+                  ...(us.users || []).map((u) =>
+                    ['UserStatus', u.account, `VU-${u.vu} | Reqs:${u.requestsSent} | Pass:${u.successCount} | Fail:${u.failCount} | HTTP:${u.lastStatus}`, `${u.avgDurationMs} ms | ${u.errorDetails}`, u.loginStatus].map(esc).join(',')
+                  ),
+                ];
+                const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `K6-Report-${report.runId || 'latest'}.csv`;
+                a.click();
+                URL.revokeObjectURL(url);
+              }}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/25 text-xs font-bold shadow-md transition cursor-pointer"
+            >
+              <Download className="w-3.5 h-3.5" /> Export CSV
             </button>
           </div>
         </div>
@@ -334,7 +370,7 @@ export function ResultsDashboardPage({ report, darkMode = true }) {
               </div>
             </div>
 
-            <div className="overflow-x-auto max-h-72 overflow-y-auto rounded-xl border border-slate-200/70 dark:border-white/10">
+            <div className="print-expand overflow-x-auto max-h-72 overflow-y-auto rounded-xl border border-slate-200/70 dark:border-white/10">
               <table className="w-full text-left text-xs">
                 <thead className="bg-slate-100/90 dark:bg-slate-900/90 text-slate-600 dark:text-slate-400 uppercase sticky top-0">
                   <tr>
@@ -689,7 +725,7 @@ export function ResultsDashboardPage({ report, darkMode = true }) {
       {k6Series.length > 0 && (
         <div className="glass-card rounded-2xl p-6 space-y-3">
           <h3 className="text-base font-bold text-slate-900 dark:text-white">{t('results.secondBySecondTitle')}</h3>
-          <div className="overflow-x-auto max-h-72 overflow-y-auto rounded-xl border border-slate-200/70 dark:border-white/10">
+          <div className="print-expand overflow-x-auto max-h-72 overflow-y-auto rounded-xl border border-slate-200/70 dark:border-white/10">
             <table className="w-full text-left text-xs">
               <thead className="bg-slate-100/90 dark:bg-slate-900/90 text-slate-600 dark:text-slate-400 uppercase sticky top-0">
                 <tr>
