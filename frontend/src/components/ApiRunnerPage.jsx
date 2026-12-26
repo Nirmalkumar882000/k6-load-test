@@ -718,21 +718,21 @@ export function ApiRunnerPage({ running, logs, onRunTest, onStopTest }) {
               {exampleForUrl && (
                 <div>
                   <div className="flex items-center justify-between mb-1">
-                    <span className="text-xs font-semibold text-slate-600">Example</span>
+                    <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">Example</span>
                     {exampleForUrl.payload !== null && (
                       <button
                         type="button"
                         onClick={() => setPayloadJson(JSON.stringify(exampleForUrl.payload, null, 2))}
-                        className="text-[11px] text-blue-600 hover:underline"
+                        className="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
                       >
                         Use example
                       </button>
                     )}
                   </div>
                   {exampleForUrl.payload === null ? (
-                    <p className="text-xs text-slate-500">This endpoint takes no request body.</p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">This endpoint takes no request body.</p>
                   ) : (
-                    <pre className="w-full max-h-60 overflow-auto rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-mono text-slate-800 whitespace-pre">
+                    <pre className="w-full max-h-60 overflow-auto rounded-xl border border-slate-300 dark:border-white/10 bg-slate-50 dark:bg-[#0B1020] px-3 py-2 text-xs font-mono text-slate-800 dark:text-slate-200 whitespace-pre">
                       {JSON.stringify(exampleForUrl.payload, null, 2)}
                     </pre>
                   )}

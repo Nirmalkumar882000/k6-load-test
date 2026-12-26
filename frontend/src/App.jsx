@@ -171,7 +171,7 @@ export default function App() {
       )}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-50 md:static ${mobileMenuOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'
+        className={`fixed inset-y-0 left-0 z-50 md:sticky md:top-0 md:h-screen overflow-y-auto ${mobileMenuOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'
           } ${sidebarCollapsed ? 'md:w-20' : 'w-68'
           } bg-[#0b0f24]/95 backdrop-blur-xl text-slate-100 flex flex-col justify-between border-r border-indigo-500/20 transition-all duration-200 shrink-0 print:hidden`}
       >

@@ -219,7 +219,17 @@ export function buildK6Options(testType, envConfig, apiConfig) {
   }
 
   if (scenario.stages) {
-    options.stages = scenario.stages;
+    const maxStageTarget = Math.max(...scenario.stages.map((s) => s.target || 0), 1);
+    const customVUs = __ENV.K6_VUS ? parseInt(__ENV.K6_VUS, 10) : null;
+    if (customVUs && customVUs > 0 && customVUs !== maxStageTarget) {
+      const ratio = customVUs / maxStageTarget;
+      options.stages = scenario.stages.map((s) => ({
+        target: s.target === 0 ? 0 : Math.max(1, Math.round(s.target * ratio)),
+        duration: s.duration,
+      }));
+    } else {
+      options.stages = scenario.stages;
+    }
   } else {
     options.vus = __ENV.K6_VUS ? parseInt(__ENV.K6_VUS, 10) : scenario.vus;
     options.duration = __ENV.K6_DURATION || scenario.duration;

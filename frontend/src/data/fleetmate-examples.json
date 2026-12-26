@@ -1,4 +1,4 @@
-{
+﻿{
   "POST /api/v1/ai-chat/ask": {
     "payload": {
       "message": "example",

@@ -70,6 +70,7 @@ export default function () {
   const noDuplicate = __ENV.K6_NO_DUPLICATE === 'true';
   const user = getUserForVU(__VU, __ITER, totalVUs, noDuplicate);
   if (!user) {
+    sleep(0.5);
     return;
   }
   const vars = {
