@@ -39,9 +39,23 @@ function listReports() {
 }
 
 function getReportById(runId) {
-  const jsonPath = path.join(ROOT_DIR, 'reports', 'json', `${runId}.json`);
-  const report = safeReadJson(jsonPath);
-  return enrichReportWithFastSlow(report);
+  // Newer runs: the history entry stores the JSON path (reports/<testType>/<apiName>/<runId>.json).
+  const history = safeReadJson(path.join(ROOT_DIR, 'reports', 'history', 'history.json')) || { runs: [] };
+  const entry = (history.runs || []).find((r) => r.runId === runId);
+  const candidates = [];
+  if (entry && entry.jsonReport) {
+    candidates.push(path.isAbsolute(entry.jsonReport) ? entry.jsonReport : path.join(ROOT_DIR, entry.jsonReport));
+  }
+  // Older runs were written flat to reports/json/<runId>.json (plain run IDs only, no path parts).
+  if (/^[\w.-]+$/.test(runId)) {
+    candidates.push(path.join(ROOT_DIR, 'reports', 'json', `${runId}.json`));
+  }
+
+  for (const jsonPath of candidates) {
+    const report = safeReadJson(jsonPath);
+    if (report) return enrichReportWithFastSlow(report);
+  }
+  return null;
 }
 
 module.exports = {

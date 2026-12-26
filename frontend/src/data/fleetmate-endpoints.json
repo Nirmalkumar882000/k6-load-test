@@ -1,0 +1,1820 @@
+[
+  {
+    "module": "activity-logs",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/activity-logs/:entityType/:entityId",
+    "permission": "activity:read"
+  },
+  {
+    "module": "ai-chat",
+    "method": "POST",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/ai-chat/ask",
+    "permission": null
+  },
+  {
+    "module": "ai-chat",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/ai-chat/exports/:exportId/csv",
+    "permission": null
+  },
+  {
+    "module": "ai-chat",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/ai-chat/usage",
+    "permission": null
+  },
+  {
+    "module": "attendance",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/attendance",
+    "permission": "run:read"
+  },
+  {
+    "module": "attendance",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/attendance/overloaded",
+    "permission": "run:read"
+  },
+  {
+    "module": "auth",
+    "method": "POST",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/auth/handoff/preview",
+    "permission": null
+  },
+  {
+    "module": "auth",
+    "method": "POST",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/auth/link/request",
+    "permission": null
+  },
+  {
+    "module": "auth",
+    "method": "POST",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/auth/link/verify",
+    "permission": null
+  },
+  {
+    "module": "auth",
+    "method": "POST",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/auth/logout",
+    "permission": null
+  },
+  {
+    "module": "auth",
+    "method": "POST",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/auth/logout-all",
+    "permission": null
+  },
+  {
+    "module": "auth",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/auth/me",
+    "permission": null
+  },
+  {
+    "module": "auth",
+    "method": "PATCH",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/auth/me",
+    "permission": null
+  },
+  {
+    "module": "auth",
+    "method": "POST",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/auth/me/erase",
+    "permission": null
+  },
+  {
+    "module": "auth",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/auth/me/export",
+    "permission": null
+  },
+  {
+    "module": "auth",
+    "method": "POST",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/auth/otp/request",
+    "permission": null
+  },
+  {
+    "module": "auth",
+    "method": "POST",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/auth/otp/verify",
+    "permission": null
+  },
+  {
+    "module": "auth",
+    "method": "POST",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/auth/register",
+    "permission": null
+  },
+  {
+    "module": "auth",
+    "method": "POST",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/auth/register/name-available",
+    "permission": null
+  },
+  {
+    "module": "auth",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/auth/sessions",
+    "permission": null
+  },
+  {
+    "module": "auth",
+    "method": "DELETE",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/auth/sessions/:id",
+    "permission": null
+  },
+  {
+    "module": "auth",
+    "method": "POST",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/auth/sso/exchange",
+    "permission": null
+  },
+  {
+    "module": "auth",
+    "method": "POST",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/auth/token/refresh",
+    "permission": null
+  },
+  {
+    "module": "cities",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/cities",
+    "permission": null
+  },
+  {
+    "module": "cleaners",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/cleaners",
+    "permission": "cleaner:read"
+  },
+  {
+    "module": "cleaners",
+    "method": "POST",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/cleaners",
+    "permission": "cleaner:write"
+  },
+  {
+    "module": "cleaners",
+    "method": "PATCH",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/cleaners/:id/payment",
+    "permission": "cleaner:write"
+  },
+  {
+    "module": "conductors",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/conductors",
+    "permission": "run:read"
+  },
+  {
+    "module": "conductors",
+    "method": "POST",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/conductors",
+    "permission": "run:manage"
+  },
+  {
+    "module": "conductors",
+    "method": "PATCH",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/conductors/:id/payment",
+    "permission": "run:manage"
+  },
+  {
+    "module": "dashboard",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/dashboard/compliance",
+    "permission": null
+  },
+  {
+    "module": "dashboard",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/dashboard/fleet-status",
+    "permission": null
+  },
+  {
+    "module": "dashboard",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/dashboard/recent-trips",
+    "permission": null
+  },
+  {
+    "module": "dashboard",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/dashboard/stats",
+    "permission": null
+  },
+  {
+    "module": "dashboard",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/dashboard/vehicle-health",
+    "permission": null
+  },
+  {
+    "module": "dashboard-layout",
+    "method": "DELETE",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/dashboard-layout",
+    "permission": "\"dashboard:read,dashboard:write\""
+  },
+  {
+    "module": "dashboard-layout",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/dashboard-layout",
+    "permission": "dashboard:read"
+  },
+  {
+    "module": "dashboard-layout",
+    "method": "PUT",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/dashboard-layout",
+    "permission": "\"dashboard:read,dashboard:write\""
+  },
+  {
+    "module": "delivery-plans",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/delivery-plans",
+    "permission": "trip:read"
+  },
+  {
+    "module": "delivery-plans",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/delivery-plans/:id",
+    "permission": "trip:read"
+  },
+  {
+    "module": "delivery-plans",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/delivery-plans/:id/stops/:stopId/proofs",
+    "permission": "trip:read"
+  },
+  {
+    "module": "delivery-plans",
+    "method": "PATCH",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/delivery-plans/:id/trip",
+    "permission": "trip:write"
+  },
+  {
+    "module": "delivery-plans",
+    "method": "POST",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/delivery-plans/:id/trip",
+    "permission": "trip:write"
+  },
+  {
+    "module": "drivers",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/drivers",
+    "permission": "driver:read"
+  },
+  {
+    "module": "drivers",
+    "method": "POST",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/drivers",
+    "permission": "driver:write"
+  },
+  {
+    "module": "drivers",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/drivers/:id",
+    "permission": "driver:read"
+  },
+  {
+    "module": "drivers",
+    "method": "PATCH",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/drivers/:id/payment",
+    "permission": "driver:write"
+  },
+  {
+    "module": "drivers",
+    "method": "POST",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/drivers/:id/verify",
+    "permission": "driver:verify"
+  },
+  {
+    "module": "drivers",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/drivers/license-check",
+    "permission": "driver:verify"
+  },
+  {
+    "module": "expenses",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/expenses",
+    "permission": "expense:read"
+  },
+  {
+    "module": "expenses",
+    "method": "POST",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/expenses",
+    "permission": "expense:write"
+  },
+  {
+    "module": "expenses",
+    "method": "DELETE",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/expenses/:id",
+    "permission": "expense:delete"
+  },
+  {
+    "module": "expenses",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/expenses/:id",
+    "permission": "expense:read"
+  },
+  {
+    "module": "expenses",
+    "method": "PATCH",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/expenses/:id",
+    "permission": "expense:write"
+  },
+  {
+    "module": "expenses",
+    "method": "POST",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/expenses/:id/cancel",
+    "permission": "expense:delete"
+  },
+  {
+    "module": "expenses",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/expenses/duplicate-check",
+    "permission": "expense:read"
+  },
+  {
+    "module": "fuel-entries",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/fuel-entries",
+    "permission": "fuel:read"
+  },
+  {
+    "module": "fuel-entries",
+    "method": "POST",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/fuel-entries",
+    "permission": "fuel:write"
+  },
+  {
+    "module": "fuel-entries",
+    "method": "DELETE",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/fuel-entries/:id",
+    "permission": "fuel:delete"
+  },
+  {
+    "module": "fuel-entries",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/fuel-entries/:id",
+    "permission": "fuel:read"
+  },
+  {
+    "module": "fuel-entries",
+    "method": "PATCH",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/fuel-entries/:id",
+    "permission": "fuel:write"
+  },
+  {
+    "module": "fuel-entries",
+    "method": "POST",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/fuel-entries/:id/cancel",
+    "permission": "fuel:delete"
+  },
+  {
+    "module": "fuel-entries",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/fuel-entries/duplicate-check",
+    "permission": "fuel:read"
+  },
+  {
+    "module": "fuel-entries",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/fuel-entries/mileage-report/:vehicleId",
+    "permission": "fuel:read"
+  },
+  {
+    "module": "fuel-entries",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/fuel-entries/odometer-context",
+    "permission": "fuel:read"
+  },
+  {
+    "module": "integrations",
+    "method": "DELETE",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/integrations/kattuman",
+    "permission": "organization:manage"
+  },
+  {
+    "module": "integrations",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/integrations/kattuman",
+    "permission": "organization:manage"
+  },
+  {
+    "module": "integrations",
+    "method": "DELETE",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/integrations/kattuman/:id",
+    "permission": "organization:manage"
+  },
+  {
+    "module": "integrations",
+    "method": "POST",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/integrations/kattuman/:id/reconnect",
+    "permission": "organization:manage"
+  },
+  {
+    "module": "integrations",
+    "method": "POST",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/integrations/kattuman/:id/sync",
+    "permission": "integration:sync"
+  },
+  {
+    "module": "integrations",
+    "method": "POST",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/integrations/kattuman/access-events",
+    "permission": null
+  },
+  {
+    "module": "integrations",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/integrations/kattuman/banks",
+    "permission": null
+  },
+  {
+    "module": "integrations",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/integrations/kattuman/branches",
+    "permission": "organization:manage"
+  },
+  {
+    "module": "integrations",
+    "method": "POST",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/integrations/kattuman/connect",
+    "permission": "organization:manage"
+  },
+  {
+    "module": "integrations",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/integrations/kattuman/linked",
+    "permission": null
+  },
+  {
+    "module": "integrations",
+    "method": "POST",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/integrations/kattuman/reconnect",
+    "permission": "organization:manage"
+  },
+  {
+    "module": "integrations",
+    "method": "POST",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/integrations/kattuman/sync",
+    "permission": "integration:sync"
+  },
+  {
+    "module": "integrations",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/integrations/kattuman/sync-runs",
+    "permission": "organization:manage"
+  },
+  {
+    "module": "integrations",
+    "method": "POST",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/integrations/vanigam/handoff",
+    "permission": null
+  },
+  {
+    "module": "integrations",
+    "method": "POST",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/integrations/vanigam/imports/:importId/apply",
+    "permission": "trip:write"
+  },
+  {
+    "module": "invoices",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/invoices",
+    "permission": "invoice:read"
+  },
+  {
+    "module": "invoices",
+    "method": "POST",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/invoices",
+    "permission": "invoice:write"
+  },
+  {
+    "module": "invoices",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/invoices/:id",
+    "permission": "invoice:read"
+  },
+  {
+    "module": "invoices",
+    "method": "PATCH",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/invoices/:id",
+    "permission": "invoice:write"
+  },
+  {
+    "module": "invoices",
+    "method": "POST",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/invoices/:id/cancel",
+    "permission": "invoice:write"
+  },
+  {
+    "module": "invoices",
+    "method": "POST",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/invoices/:id/pdf",
+    "permission": "invoice:read"
+  },
+  {
+    "module": "invoices",
+    "method": "POST",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/invoices/design-preview",
+    "permission": "invoice:manage"
+  },
+  {
+    "module": "invoices",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/invoices/settings",
+    "permission": "invoice:read"
+  },
+  {
+    "module": "invoices",
+    "method": "PUT",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/invoices/settings",
+    "permission": "invoice:manage"
+  },
+  {
+    "module": "my-children",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/my-children",
+    "permission": null
+  },
+  {
+    "module": "my-children",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/my-children/:studentId/admin-details",
+    "permission": null
+  },
+  {
+    "module": "my-children",
+    "method": "POST",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/my-children/:studentId/boarding-scan",
+    "permission": null
+  },
+  {
+    "module": "my-children",
+    "method": "POST",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/my-children/:studentId/feedback",
+    "permission": null
+  },
+  {
+    "module": "my-children",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/my-children/:studentId/fees",
+    "permission": null
+  },
+  {
+    "module": "my-children",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/my-children/:studentId/history",
+    "permission": null
+  },
+  {
+    "module": "my-children",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/my-children/:studentId/leaves",
+    "permission": null
+  },
+  {
+    "module": "my-children",
+    "method": "POST",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/my-children/:studentId/leaves",
+    "permission": null
+  },
+  {
+    "module": "my-children",
+    "method": "DELETE",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/my-children/:studentId/leaves/:id",
+    "permission": null
+  },
+  {
+    "module": "my-children",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/my-children/:studentId/live",
+    "permission": null
+  },
+  {
+    "module": "my-children",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/my-children/:studentId/messages",
+    "permission": null
+  },
+  {
+    "module": "my-children",
+    "method": "POST",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/my-children/:studentId/messages",
+    "permission": null
+  },
+  {
+    "module": "my-children",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/my-children/:studentId/nearby-trips",
+    "permission": null
+  },
+  {
+    "module": "my-children",
+    "method": "POST",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/my-children/:studentId/runs/:runId/arrival",
+    "permission": null
+  },
+  {
+    "module": "my-children",
+    "method": "POST",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/my-children/:studentId/runs/:runId/board",
+    "permission": null
+  },
+  {
+    "module": "my-children",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/my-children/:studentId/temporary-boarding",
+    "permission": null
+  },
+  {
+    "module": "my-children",
+    "method": "POST",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/my-children/:studentId/temporary-boarding",
+    "permission": null
+  },
+  {
+    "module": "my-children",
+    "method": "POST",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/my-children/:studentId/temporary-boarding/:id/cancel",
+    "permission": null
+  },
+  {
+    "module": "my-children",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/my-children/fee-restriction",
+    "permission": null
+  },
+  {
+    "module": "my-children",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/my-children/notifications",
+    "permission": null
+  },
+  {
+    "module": "organizations",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/organizations",
+    "permission": null
+  },
+  {
+    "module": "organizations",
+    "method": "POST",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/organizations",
+    "permission": null
+  },
+  {
+    "module": "organizations",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/organizations/:id",
+    "permission": null
+  },
+  {
+    "module": "organizations",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/organizations/:id/provisioning",
+    "permission": null
+  },
+  {
+    "module": "organizations",
+    "method": "POST",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/organizations/:id/provisioning/retry",
+    "permission": null
+  },
+  {
+    "module": "organizations",
+    "method": "PATCH",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/organizations/fleet-profile",
+    "permission": null
+  },
+  {
+    "module": "organizations",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/organizations/invitations",
+    "permission": null
+  },
+  {
+    "module": "organizations",
+    "method": "POST",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/organizations/invitations",
+    "permission": null
+  },
+  {
+    "module": "organizations",
+    "method": "DELETE",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/organizations/invitations/:id",
+    "permission": null
+  },
+  {
+    "module": "organizations",
+    "method": "POST",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/organizations/invitations/accept",
+    "permission": null
+  },
+  {
+    "module": "organizations",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/organizations/invitations/check",
+    "permission": null
+  },
+  {
+    "module": "organizations",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/organizations/invitations/mine",
+    "permission": null
+  },
+  {
+    "module": "organizations",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/organizations/logo",
+    "permission": null
+  },
+  {
+    "module": "organizations",
+    "method": "PUT",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/organizations/logo",
+    "permission": null
+  },
+  {
+    "module": "organizations",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/organizations/members",
+    "permission": null
+  },
+  {
+    "module": "organizations",
+    "method": "POST",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/organizations/members",
+    "permission": null
+  },
+  {
+    "module": "organizations",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/organizations/members/:id/activity",
+    "permission": null
+  },
+  {
+    "module": "organizations",
+    "method": "PATCH",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/organizations/members/:id/portal-access",
+    "permission": null
+  },
+  {
+    "module": "organizations",
+    "method": "PATCH",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/organizations/members/:id/role",
+    "permission": null
+  },
+  {
+    "module": "organizations",
+    "method": "PATCH",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/organizations/members/:id/status",
+    "permission": null
+  },
+  {
+    "module": "organizations",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/organizations/members/activity",
+    "permission": null
+  },
+  {
+    "module": "organizations",
+    "method": "PATCH",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/organizations/name",
+    "permission": null
+  },
+  {
+    "module": "organizations",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/organizations/name-available",
+    "permission": null
+  },
+  {
+    "module": "organizations",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/organizations/roles",
+    "permission": null
+  },
+  {
+    "module": "organizations",
+    "method": "POST",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/organizations/roles",
+    "permission": null
+  },
+  {
+    "module": "organizations",
+    "method": "DELETE",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/organizations/roles/:id",
+    "permission": null
+  },
+  {
+    "module": "organizations",
+    "method": "PATCH",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/organizations/roles/:id",
+    "permission": null
+  },
+  {
+    "module": "organizations",
+    "method": "DELETE",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/organizations/roles/system/:role",
+    "permission": null
+  },
+  {
+    "module": "organizations",
+    "method": "PUT",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/organizations/roles/system/:role",
+    "permission": null
+  },
+  {
+    "module": "organizations",
+    "method": "POST",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/organizations/switch",
+    "permission": null
+  },
+  {
+    "module": "parent-feedback",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/parent-feedback",
+    "permission": "run:read"
+  },
+  {
+    "module": "pnl",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/pnl/compare",
+    "permission": null
+  },
+  {
+    "module": "pnl",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/pnl/summary",
+    "permission": null
+  },
+  {
+    "module": "pnl",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/pnl/trend",
+    "permission": null
+  },
+  {
+    "module": "pnl",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/pnl/vehicle-scorecard",
+    "permission": null
+  },
+  {
+    "module": "pnl",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/pnl/year-to-date",
+    "permission": null
+  },
+  {
+    "module": "pricing",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/pricing/catalogue",
+    "permission": "organization:manage"
+  },
+  {
+    "module": "pricing",
+    "method": "POST",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/pricing/subscription-payments",
+    "permission": "organization:manage"
+  },
+  {
+    "module": "pricing",
+    "method": "POST",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/pricing/subscription-payments/:id/verify",
+    "permission": "organization:manage"
+  },
+  {
+    "module": "pricing",
+    "method": "POST",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/pricing/subscription-payments/sync",
+    "permission": "organization:manage"
+  },
+  {
+    "module": "pricing",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/pricing/subscription-status",
+    "permission": null
+  },
+  {
+    "module": "route-schedules",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/route-schedules",
+    "permission": "route:read"
+  },
+  {
+    "module": "route-schedules",
+    "method": "POST",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/route-schedules",
+    "permission": "route:write"
+  },
+  {
+    "module": "route-schedules",
+    "method": "PATCH",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/route-schedules/:id",
+    "permission": "route:write"
+  },
+  {
+    "module": "route-schedules",
+    "method": "PUT",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/route-schedules/:id/exceptions/:date",
+    "permission": "route:write"
+  },
+  {
+    "module": "routes",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/routes",
+    "permission": "route:read"
+  },
+  {
+    "module": "routes",
+    "method": "POST",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/routes",
+    "permission": "route:write"
+  },
+  {
+    "module": "routes",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/routes/:id",
+    "permission": "route:read"
+  },
+  {
+    "module": "routes",
+    "method": "PATCH",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/routes/:id",
+    "permission": "route:write"
+  },
+  {
+    "module": "routes",
+    "method": "PUT",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/routes/:id/stops",
+    "permission": "route:write"
+  },
+  {
+    "module": "run-incidents",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/run-incidents",
+    "permission": "run:read"
+  },
+  {
+    "module": "run-incidents",
+    "method": "POST",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/run-incidents/:id/resolve",
+    "permission": "run:manage"
+  },
+  {
+    "module": "run-incidents",
+    "method": "POST",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/run-incidents/acknowledge",
+    "permission": "run:read"
+  },
+  {
+    "module": "run-incidents",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/run-incidents/alerts",
+    "permission": "run:read"
+  },
+  {
+    "module": "school-calendar",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/school-calendar",
+    "permission": "route:read"
+  },
+  {
+    "module": "school-calendar",
+    "method": "PUT",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/school-calendar",
+    "permission": "route:write"
+  },
+  {
+    "module": "school-permissions",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/school-permissions",
+    "permission": "route:read"
+  },
+  {
+    "module": "school-permissions",
+    "method": "POST",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/school-permissions",
+    "permission": "route:write"
+  },
+  {
+    "module": "school-permissions",
+    "method": "DELETE",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/school-permissions/:id",
+    "permission": "route:write"
+  },
+  {
+    "module": "school-permissions",
+    "method": "PATCH",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/school-permissions/:id",
+    "permission": "route:write"
+  },
+  {
+    "module": "school-runs",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/school-runs",
+    "permission": "run:read"
+  },
+  {
+    "module": "school-runs",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/school-runs/:id",
+    "permission": "run:read"
+  },
+  {
+    "module": "school-runs",
+    "method": "POST",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/school-runs/:id/arrived-school",
+    "permission": "run:attend"
+  },
+  {
+    "module": "school-runs",
+    "method": "PATCH",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/school-runs/:id/assignment",
+    "permission": "run:manage"
+  },
+  {
+    "module": "school-runs",
+    "method": "POST",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/school-runs/:id/attendance",
+    "permission": null
+  },
+  {
+    "module": "school-runs",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/school-runs/:id/availability",
+    "permission": "run:manage"
+  },
+  {
+    "module": "school-runs",
+    "method": "POST",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/school-runs/:id/cancel",
+    "permission": "run:manage"
+  },
+  {
+    "module": "school-runs",
+    "method": "POST",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/school-runs/:id/conductor/end",
+    "permission": "run:attend"
+  },
+  {
+    "module": "school-runs",
+    "method": "POST",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/school-runs/:id/conductor/locations",
+    "permission": "run:attend"
+  },
+  {
+    "module": "school-runs",
+    "method": "POST",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/school-runs/:id/conductor/start",
+    "permission": "run:attend"
+  },
+  {
+    "module": "school-runs",
+    "method": "POST",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/school-runs/:id/end",
+    "permission": "run:drive"
+  },
+  {
+    "module": "school-runs",
+    "method": "POST",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/school-runs/:id/incidents",
+    "permission": "run:attend"
+  },
+  {
+    "module": "school-runs",
+    "method": "POST",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/school-runs/:id/locations",
+    "permission": "run:drive"
+  },
+  {
+    "module": "school-runs",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/school-runs/:id/manifest",
+    "permission": null
+  },
+  {
+    "module": "school-runs",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/school-runs/:id/messages",
+    "permission": null
+  },
+  {
+    "module": "school-runs",
+    "method": "POST",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/school-runs/:id/messages",
+    "permission": "run:attend"
+  },
+  {
+    "module": "school-runs",
+    "method": "POST",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/school-runs/:id/missing",
+    "permission": "run:attend"
+  },
+  {
+    "module": "school-runs",
+    "method": "POST",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/school-runs/:id/sos",
+    "permission": "run:drive"
+  },
+  {
+    "module": "school-runs",
+    "method": "POST",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/school-runs/:id/start",
+    "permission": "run:drive"
+  },
+  {
+    "module": "school-runs",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/school-runs/:id/tracking",
+    "permission": "run:read"
+  },
+  {
+    "module": "school-runs",
+    "method": "POST",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/school-runs/:id/transfer",
+    "permission": "run:manage"
+  },
+  {
+    "module": "school-runs",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/school-runs/live",
+    "permission": "run:read"
+  },
+  {
+    "module": "school-runs",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/school-runs/mine",
+    "permission": "run:drive"
+  },
+  {
+    "module": "school-runs",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/school-runs/mine/conductor",
+    "permission": "run:attend"
+  },
+  {
+    "module": "school-settings",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/school-settings",
+    "permission": "route:read"
+  },
+  {
+    "module": "school-settings",
+    "method": "PUT",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/school-settings",
+    "permission": "route:write"
+  },
+  {
+    "module": "schools",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/schools",
+    "permission": "route:read"
+  },
+  {
+    "module": "schools",
+    "method": "POST",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/schools",
+    "permission": "route:write"
+  },
+  {
+    "module": "schools",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/schools/:id",
+    "permission": "route:read"
+  },
+  {
+    "module": "schools",
+    "method": "PATCH",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/schools/:id",
+    "permission": "route:write"
+  },
+  {
+    "module": "schools",
+    "method": "POST",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/schools/:id/fee-payments",
+    "permission": "expense:write"
+  },
+  {
+    "module": "schools",
+    "method": "POST",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/schools/:id/fee-payments/:paymentId/cancel",
+    "permission": "expense:delete"
+  },
+  {
+    "module": "schools",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/schools/:id/fee-plan",
+    "permission": "expense:read"
+  },
+  {
+    "module": "schools",
+    "method": "PUT",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/schools/:id/fee-plan",
+    "permission": "expense:write"
+  },
+  {
+    "module": "schools",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/schools/:id/fee-students",
+    "permission": "expense:read"
+  },
+  {
+    "module": "schools",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/schools/:id/payments",
+    "permission": "expense:read"
+  },
+  {
+    "module": "schools",
+    "method": "POST",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/schools/:id/payments",
+    "permission": "expense:write"
+  },
+  {
+    "module": "schools",
+    "method": "POST",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/schools/:id/payments/:paymentId/cancel",
+    "permission": "expense:delete"
+  },
+  {
+    "module": "schools",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/schools/:id/students/:studentId/fees",
+    "permission": "expense:read"
+  },
+  {
+    "module": "staff",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/staff/attendance",
+    "permission": "attendance:read"
+  },
+  {
+    "module": "staff",
+    "method": "PUT",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/staff/attendance",
+    "permission": "attendance:manage"
+  },
+  {
+    "module": "staff",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/staff/leaves",
+    "permission": "attendance:read"
+  },
+  {
+    "module": "staff",
+    "method": "POST",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/staff/leaves",
+    "permission": "attendance:manage"
+  },
+  {
+    "module": "staff",
+    "method": "POST",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/staff/leaves/:id/cancel",
+    "permission": "attendance:manage"
+  },
+  {
+    "module": "staff",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/staff/payments",
+    "permission": "salary:read"
+  },
+  {
+    "module": "staff",
+    "method": "POST",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/staff/payments",
+    "permission": "salary:manage"
+  },
+  {
+    "module": "staff",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/staff/roster",
+    "permission": "attendance:read"
+  },
+  {
+    "module": "staff",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/staff/salaries",
+    "permission": "salary:read"
+  },
+  {
+    "module": "staff",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/staff/settlements",
+    "permission": "salary:read"
+  },
+  {
+    "module": "staff",
+    "method": "POST",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/staff/settlements",
+    "permission": "salary:manage"
+  },
+  {
+    "module": "student-leaves",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/student-leaves",
+    "permission": "run:read"
+  },
+  {
+    "module": "student-leaves",
+    "method": "POST",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/student-leaves",
+    "permission": "run:manage"
+  },
+  {
+    "module": "students",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/students",
+    "permission": "student:read"
+  },
+  {
+    "module": "students",
+    "method": "POST",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/students",
+    "permission": "student:write"
+  },
+  {
+    "module": "students",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/students/:id",
+    "permission": "student:read"
+  },
+  {
+    "module": "students",
+    "method": "PATCH",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/students/:id",
+    "permission": "student:write"
+  },
+  {
+    "module": "students",
+    "method": "PUT",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/students/:id/assignments",
+    "permission": "student:write"
+  },
+  {
+    "module": "students",
+    "method": "PUT",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/students/:id/guardians",
+    "permission": "student:write"
+  },
+  {
+    "module": "students",
+    "method": "POST",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/students/:id/guardians/:guardianId/app-access",
+    "permission": "student:write"
+  },
+  {
+    "module": "students",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/students/filter-options",
+    "permission": "student:read"
+  },
+  {
+    "module": "students",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/students/guardians",
+    "permission": "student:read"
+  },
+  {
+    "module": "students",
+    "method": "POST",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/students/import",
+    "permission": "student:write"
+  },
+  {
+    "module": "temporary-boarding",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/temporary-boarding",
+    "permission": "run:read"
+  },
+  {
+    "module": "temporary-boarding",
+    "method": "POST",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/temporary-boarding/:id/decision",
+    "permission": null
+  },
+  {
+    "module": "temporary-boarding",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/temporary-boarding/mine/driver",
+    "permission": "run:drive"
+  },
+  {
+    "module": "transport-notices",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/transport-notices",
+    "permission": "run:read"
+  },
+  {
+    "module": "transport-notices",
+    "method": "POST",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/transport-notices",
+    "permission": "run:manage"
+  },
+  {
+    "module": "transport-notices",
+    "method": "DELETE",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/transport-notices/:id",
+    "permission": "run:manage"
+  },
+  {
+    "module": "transport-notices",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/transport-notices/mine/conductor",
+    "permission": null
+  },
+  {
+    "module": "transport-notices",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/transport-notices/mine/parent",
+    "permission": "child:follow"
+  },
+  {
+    "module": "trips",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/trips",
+    "permission": "trip:read"
+  },
+  {
+    "module": "trips",
+    "method": "POST",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/trips",
+    "permission": "trip:write"
+  },
+  {
+    "module": "trips",
+    "method": "DELETE",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/trips/:id",
+    "permission": "trip:delete"
+  },
+  {
+    "module": "trips",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/trips/:id",
+    "permission": "trip:read"
+  },
+  {
+    "module": "trips",
+    "method": "PATCH",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/trips/:id",
+    "permission": "trip:write"
+  },
+  {
+    "module": "trips",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/trips/:id/cargo",
+    "permission": "trip:read"
+  },
+  {
+    "module": "trips",
+    "method": "PUT",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/trips/:id/cargo",
+    "permission": "trip:write"
+  },
+  {
+    "module": "trips",
+    "method": "POST",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/trips/:id/cargo/bookings",
+    "permission": "trip:write"
+  },
+  {
+    "module": "trips",
+    "method": "DELETE",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/trips/:id/cargo/bookings/:rowId",
+    "permission": "trip:write"
+  },
+  {
+    "module": "trips",
+    "method": "PATCH",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/trips/:id/cargo/bookings/:rowId",
+    "permission": "trip:write"
+  },
+  {
+    "module": "trips",
+    "method": "POST",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/trips/:id/cargo/items",
+    "permission": "trip:write"
+  },
+  {
+    "module": "trips",
+    "method": "DELETE",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/trips/:id/cargo/items/:rowId",
+    "permission": "trip:write"
+  },
+  {
+    "module": "trips",
+    "method": "PATCH",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/trips/:id/cargo/items/:rowId",
+    "permission": "trip:write"
+  },
+  {
+    "module": "trips",
+    "method": "POST",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/trips/:id/complete",
+    "permission": "trip:drive"
+  },
+  {
+    "module": "trips",
+    "method": "POST",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/trips/:id/locations",
+    "permission": "trip:drive"
+  },
+  {
+    "module": "trips",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/trips/:id/photos",
+    "permission": "trip:read"
+  },
+  {
+    "module": "trips",
+    "method": "POST",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/trips/:id/photos",
+    "permission": "trip:drive"
+  },
+  {
+    "module": "trips",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/trips/:id/signatures",
+    "permission": "trip:read"
+  },
+  {
+    "module": "trips",
+    "method": "POST",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/trips/:id/start",
+    "permission": "trip:drive"
+  },
+  {
+    "module": "trips",
+    "method": "POST",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/trips/:id/stops/:stopId/deliver",
+    "permission": "trip:drive"
+  },
+  {
+    "module": "trips",
+    "method": "POST",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/trips/:id/stops/:stopId/proofs",
+    "permission": "trip:drive"
+  },
+  {
+    "module": "trips",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/trips/:id/tracking",
+    "permission": "trip:read"
+  },
+  {
+    "module": "trips",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/trips/availability",
+    "permission": "trip:read"
+  },
+  {
+    "module": "trips",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/trips/bill-number-check",
+    "permission": "trip:write"
+  },
+  {
+    "module": "trips",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/trips/board",
+    "permission": "trip:read"
+  },
+  {
+    "module": "trips",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/trips/business-types",
+    "permission": "trip:read"
+  },
+  {
+    "module": "trips",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/trips/mine",
+    "permission": "trip:drive"
+  },
+  {
+    "module": "trips",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/trips/mine/:id",
+    "permission": "trip:drive"
+  },
+  {
+    "module": "uploads",
+    "method": "POST",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/uploads/confirm",
+    "permission": "document:write"
+  },
+  {
+    "module": "uploads",
+    "method": "POST",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/uploads/presign",
+    "permission": "document:write"
+  },
+  {
+    "module": "uploads",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/uploads/presigned-download",
+    "permission": "document:read"
+  },
+  {
+    "module": "vehicles",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/vehicles",
+    "permission": "vehicle:read"
+  },
+  {
+    "module": "vehicles",
+    "method": "POST",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/vehicles",
+    "permission": "vehicle:write"
+  },
+  {
+    "module": "vehicles",
+    "method": "DELETE",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/vehicles/:vehicleId",
+    "permission": "vehicle:delete"
+  },
+  {
+    "module": "vehicles",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/vehicles/:vehicleId",
+    "permission": "vehicle:read"
+  },
+  {
+    "module": "vehicles",
+    "method": "PATCH",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/vehicles/:vehicleId",
+    "permission": "vehicle:write"
+  },
+  {
+    "module": "vehicles",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/vehicles/:vehicleId/batta-config",
+    "permission": "vehicle:read"
+  },
+  {
+    "module": "vehicles",
+    "method": "PUT",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/vehicles/:vehicleId/batta-config",
+    "permission": "vehicle:configure"
+  },
+  {
+    "module": "vehicles",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/vehicles/:vehicleId/documents",
+    "permission": "vehicle:read"
+  },
+  {
+    "module": "vehicles",
+    "method": "POST",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/vehicles/:vehicleId/documents",
+    "permission": "vehicle:write"
+  },
+  {
+    "module": "vehicles",
+    "method": "DELETE",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/vehicles/:vehicleId/documents/:documentId",
+    "permission": "vehicle:delete"
+  },
+  {
+    "module": "vehicles",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/vehicles/:vehicleId/documents/:documentId",
+    "permission": "vehicle:read"
+  },
+  {
+    "module": "vehicles",
+    "method": "PATCH",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/vehicles/:vehicleId/documents/:documentId",
+    "permission": "vehicle:write"
+  },
+  {
+    "module": "vehicles",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/vehicles/:vehicleId/lease-profile",
+    "permission": "vehicle:read"
+  },
+  {
+    "module": "vehicles",
+    "method": "PUT",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/vehicles/:vehicleId/lease-profile",
+    "permission": "vehicle:configure"
+  },
+  {
+    "module": "vehicles",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/vehicles/:vehicleId/loan-profile",
+    "permission": "vehicle:read"
+  },
+  {
+    "module": "vehicles",
+    "method": "PUT",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/vehicles/:vehicleId/loan-profile",
+    "permission": "vehicle:configure"
+  },
+  {
+    "module": "vehicles",
+    "method": "POST",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/vehicles/:vehicleId/photos",
+    "permission": "vehicle:write"
+  },
+  {
+    "module": "vehicles",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/vehicles/fleet-allowance",
+    "permission": "vehicle:read"
+  },
+  {
+    "module": "vehicles",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/vehicles/fleet-documents",
+    "permission": "vehicle:read"
+  },
+  {
+    "module": "vehicles",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/vehicles/fleet-leases",
+    "permission": "vehicle:read"
+  },
+  {
+    "module": "vehicles",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/vehicles/fleet-loans",
+    "permission": "vehicle:read"
+  },
+  {
+    "module": "vehicles",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/vehicles/identity-check",
+    "permission": "vehicle:write"
+  },
+  {
+    "module": "vehicles",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/vehicles/master-data/all",
+    "permission": "vehicle:read"
+  },
+  {
+    "module": "vehicles",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/vehicles/master-data/makes",
+    "permission": "vehicle:read"
+  },
+  {
+    "module": "vehicles",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/vehicles/master-data/models",
+    "permission": "vehicle:read"
+  },
+  {
+    "module": "vehicles",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/vehicles/overview",
+    "permission": "vehicle:read"
+  },
+  {
+    "module": "vendors",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/vendors",
+    "permission": "vendor:read"
+  },
+  {
+    "module": "vendors",
+    "method": "POST",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/vendors",
+    "permission": "vendor:write"
+  },
+  {
+    "module": "vendors",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/vendors/:id",
+    "permission": "vendor:read"
+  },
+  {
+    "module": "vendors",
+    "method": "PATCH",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/vendors/:id",
+    "permission": "vendor:write"
+  },
+  {
+    "module": "vendors",
+    "method": "GET",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/vendors/:id/ledger",
+    "permission": "vendor:read"
+  },
+  {
+    "module": "vendors",
+    "method": "POST",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/vendors/:id/payments",
+    "permission": "vendor:manage"
+  },
+  {
+    "module": "vendors",
+    "method": "POST",
+    "url": "https://api.skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/vendors/:id/payments/:paymentId/cancel",
+    "permission": "vendor:manage"
+  }
+]

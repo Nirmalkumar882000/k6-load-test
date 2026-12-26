@@ -1,5 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import fleetmateEndpoints from '../data/fleetmate-endpoints.json';
+import fleetmateExamples from '../data/fleetmate-examples.json';
+import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import {
   Play,
   Square,
@@ -14,6 +17,18 @@ import {
   Check,
   Table,
 } from 'lucide-react';
+
+// FleetMate endpoint catalogue (generated from fleetmate-api-dev.csv)
+const FLEETMATE_ENDPOINTS = fleetmateEndpoints;
+
+// Same key format as the generator: METHOD /api/v1/path with path params normalised to ":p".
+function fleetmateKey(method, rawUrl) {
+  const p = String(rawUrl || '')
+    .replace(/^https?:\/\/[^/]+/, '')
+    .split('?')[0]
+    .replace(/:[A-Za-z_]\w*/g, ':p');
+  return `${String(method || '').toUpperCase()} ${p}`;
+}
 
 const TEST_TYPES = [
   { id: 'smoke', label: 'Smoke Test (1-5 VUs)' },
@@ -89,9 +104,42 @@ export function ApiRunnerPage({ running, logs, onRunTest, onStopTest }) {
   const [targetVUs, setTargetVUs] = useState('10');
   const [expectedAvgMs, setExpectedAvgMs] = useState('500');
   const [expectedP95Ms, setExpectedP95Ms] = useState('1000');
+  const [expectedErrorPct, setExpectedErrorPct] = useState('1');
+  const [requiredFieldsText, setRequiredFieldsText] = useState('');
+  const [lastRunPayload, setLastRunPayload] = useState(null); // used by "Run again"
 
   const [terminalTab, setTerminalTab] = useState('console'); // 'console' | 'trace'
   const [copiedLogs, setCopiedLogs] = useState(false);
+  const [savedPresets, setSavedPresets] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem('k6-api-runner-presets') || '[]');
+    } catch (_) {
+      return [];
+    }
+  });
+  const [selectedPresetName, setSelectedPresetName] = useState('');
+  const [usePicker, setUsePicker] = useState(false); // false = type the URL, true = pick from the list
+  const [endpointSearch, setEndpointSearch] = useState('');
+  const [selectedEndpointIndex, setSelectedEndpointIndex] = useState('');
+
+  const exampleForUrl = url.trim() ? fleetmateExamples[fleetmateKey(method, url)] || null : null;
+
+  const endpointSearchTerm = endpointSearch.trim().toLowerCase();
+  const filteredEndpoints = FLEETMATE_ENDPOINTS.map((item, idx) => ({ item, idx })).filter(
+    ({ item }) => !endpointSearchTerm || `${item.module} ${item.method} ${item.url}`.toLowerCase().includes(endpointSearchTerm)
+  );
+  const endpointGroups = filteredEndpoints.reduce((acc, entry) => {
+    (acc[entry.item.module] ||= []).push(entry);
+    return acc;
+  }, {});
+
+  const handleEndpointPick = (value) => {
+    setSelectedEndpointIndex(value);
+    const item = FLEETMATE_ENDPOINTS[Number(value)];
+    if (!item) return;
+    setMethod(item.method);
+    setUrl(item.url);
+  };
   const [localCleared, setLocalCleared] = useState(false);
   const logEndRef = useRef(null);
 
@@ -122,6 +170,34 @@ export function ApiRunnerPage({ running, logs, onRunTest, onStopTest }) {
     })
     .filter(Boolean);
 
+  // Time each trace row was first seen, so the live graph can show requests/sec over time.
+  const [traceArrivals, setTraceArrivals] = useState([]);
+  useEffect(() => {
+    setTraceArrivals((prev) => {
+      const n = parsedTraces.length;
+      if (n === prev.length) return prev;
+      if (n < prev.length) return prev.slice(0, n);
+      return [...prev, ...Array.from({ length: n - prev.length }, () => Date.now())];
+    });
+  }, [parsedTraces.length]);
+
+  // One point per second: requests in that second and their average latency.
+  const liveSeries = (() => {
+    if (!parsedTraces.length || traceArrivals.length === 0) return [];
+    const start = traceArrivals[0];
+    const buckets = new Map();
+    parsedTraces.forEach((row, i) => {
+      const sec = Math.floor(((traceArrivals[i] ?? start) - start) / 1000);
+      const b = buckets.get(sec) || { sec, count: 0, totalMs: 0 };
+      b.count += 1;
+      b.totalMs += Number(row.durationMs) || 0;
+      buckets.set(sec, b);
+    });
+    return [...buckets.values()]
+      .sort((a, b) => a.sec - b.sec)
+      .map((b) => ({ second: `${b.sec}s`, rps: b.count, avgMs: Math.round(b.totalMs / b.count) }));
+  })();
+
   const applyQuickPreset = (preset) => {
     if (preset === 'quick-1') {
       setTestType('smoke');
@@ -151,6 +227,110 @@ export function ApiRunnerPage({ running, logs, onRunTest, onStopTest }) {
     } catch (_) {}
   };
 
+  // Returns an error message for invalid JSON, or null if the text is empty or valid.
+  const getJsonError = (text) => {
+    if (!String(text || '').trim()) return null;
+    try {
+      JSON.parse(text);
+      return null;
+    } catch (err) {
+      return `Invalid JSON: ${err.message}`;
+    }
+  };
+
+  const headersError = runnerMode === 'dynamic-single' ? getJsonError(headersJson) : null;
+  const payloadError =
+    runnerMode === 'dynamic-single' && method !== 'GET' && method !== 'DELETE' ? getJsonError(payloadJson) : null;
+  const hasJsonErrors = Boolean(headersError || payloadError);
+
+  // Run summary computed from the parsed K6 trace rows.
+  const summary = (() => {
+    const rows = parsedTraces;
+    if (!rows.length) return null;
+    const durations = rows.map((r) => Number(r.durationMs)).filter((n) => !Number.isNaN(n)).sort((a, b) => a - b);
+    const total = rows.length;
+    const failed = rows.filter((r) => r.result !== 'PASS').length;
+    const avg = durations.length ? durations.reduce((s, n) => s + n, 0) / durations.length : 0;
+    const p95 = durations.length ? durations[Math.min(durations.length - 1, Math.ceil(0.95 * durations.length) - 1)] : 0;
+    const avgLimit = Number(expectedAvgMs);
+    const p95Limit = Number(expectedP95Ms);
+    const errorLimit = Number(expectedErrorPct);
+    const errorPct = (failed / total) * 100;
+    const slaPass = avg <= avgLimit && p95 <= p95Limit && errorPct <= errorLimit;
+    return {
+      total,
+      failed,
+      errorRate: (failed / total) * 100,
+      avg: Math.round(avg),
+      p95: Math.round(p95),
+      avgLimit,
+      p95Limit,
+      errorLimit,
+      slaPass,
+    };
+  })();
+
+  // Saved presets: store the single-URL builder config and the load settings in localStorage.
+  const persistPresets = (next) => {
+    setSavedPresets(next);
+    localStorage.setItem('k6-api-runner-presets', JSON.stringify(next));
+  };
+
+  const handleSavePreset = () => {
+    const name = window.prompt('Preset name?', selectedPresetName || '');
+    if (!name || !name.trim()) return;
+    const preset = {
+      name: name.trim(),
+      config: { runnerMode, channel, method, url, authMode, expectedStatusStr, headersJson, payloadJson, testType, executionMode, vus, duration, targetRps, targetVUs, expectedAvgMs, expectedP95Ms },
+    };
+    const next = [...savedPresets.filter((p) => p.name !== preset.name), preset];
+    persistPresets(next);
+    setSelectedPresetName(preset.name);
+  };
+
+  const handleLoadPreset = (name) => {
+    setSelectedPresetName(name);
+    const preset = savedPresets.find((p) => p.name === name);
+    if (!preset) return;
+    const c = preset.config;
+    if (c.runnerMode !== undefined) setRunnerMode(c.runnerMode);
+    if (c.channel !== undefined) setChannel(c.channel);
+    if (c.method !== undefined) setMethod(c.method);
+    if (c.url !== undefined) setUrl(c.url);
+    if (c.authMode !== undefined) setAuthMode(c.authMode);
+    if (c.expectedStatusStr !== undefined) setExpectedStatusStr(c.expectedStatusStr);
+    if (c.headersJson !== undefined) setHeadersJson(c.headersJson);
+    if (c.payloadJson !== undefined) setPayloadJson(c.payloadJson);
+    if (c.testType !== undefined) setTestType(c.testType);
+    if (c.executionMode !== undefined) setExecutionMode(c.executionMode);
+    if (c.vus !== undefined) setVus(c.vus);
+    if (c.duration !== undefined) setDuration(c.duration);
+    if (c.targetRps !== undefined) setTargetRps(c.targetRps);
+    if (c.targetVUs !== undefined) setTargetVUs(c.targetVUs);
+    if (c.expectedAvgMs !== undefined) setExpectedAvgMs(c.expectedAvgMs);
+    if (c.expectedP95Ms !== undefined) setExpectedP95Ms(c.expectedP95Ms);
+  };
+
+  const handleDeletePreset = () => {
+    if (!selectedPresetName) return;
+    persistPresets(savedPresets.filter((p) => p.name !== selectedPresetName));
+    setSelectedPresetName('');
+  };
+
+  // Export the parsed trace rows as a CSV file.
+  const handleExportCsv = () => {
+    if (!parsedTraces.length) return;
+    const cols = ['vu', 'channel', 'account', 'method', 'url', 'status', 'durationMs', 'result', 'response'];
+    const escape = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const lines = [cols.join(','), ...parsedTraces.map((r) => cols.map((c) => escape(r[c])).join(','))];
+    const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = `k6-trace-${new Date().toISOString().replace(/[:.]/g, '-')}.csv`;
+    link.click();
+    URL.revokeObjectURL(link.href);
+  };
+
   const handleCopyLogs = async () => {
     if (!visibleLogs.length) return;
     await navigator.clipboard.writeText(visibleLogs.join('\n'));
@@ -161,6 +341,13 @@ export function ApiRunnerPage({ running, logs, onRunTest, onStopTest }) {
   const handleChannelChange = (ch) => {
     setChannel(ch);
   };
+
+  // "data.token, data.user.id" -> ["data.token", "data.user.id"]; these fields must exist in the JSON response.
+  const parseFieldList = (str) =>
+    String(str || '')
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
 
   const parseStatuses = (str) =>
     String(str || '200,201')
@@ -194,6 +381,7 @@ export function ApiRunnerPage({ running, logs, onRunTest, onStopTest }) {
             bearerToken: authMode === 'bearer' ? bearerToken.trim() : null,
             cookieHeader: authMode === 'cookie' ? cookieHeader.trim() : null,
             expectedStatus: parseStatuses(expectedStatusStr),
+            requiredFields: parseFieldList(requiredFieldsText),
           },
         ];
       } else {
@@ -215,7 +403,7 @@ export function ApiRunnerPage({ running, logs, onRunTest, onStopTest }) {
         }));
       }
 
-      onRunTest({
+      const runPayload = {
         channel,
         env,
         testType,
@@ -235,12 +423,14 @@ export function ApiRunnerPage({ running, logs, onRunTest, onStopTest }) {
           thresholds: {
             p95: Number(expectedP95Ms) || 1000,
             p99: 2000,
-            errorRate: 1,
+            errorRate: Number(expectedErrorPct) || 0,
           },
           execution: { vus: Number(vus), duration },
           steps: dynamicSteps,
         },
-      });
+      };
+      setLastRunPayload(runPayload);
+      onRunTest(runPayload);
     } catch (err) {
       alert(`Invalid JSON in Headers, Payload, or Extract Vars: ${err.message}`);
     }
@@ -273,6 +463,33 @@ export function ApiRunnerPage({ running, logs, onRunTest, onStopTest }) {
             </button>
           ))}
         </div>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-2 rounded-xl border border-slate-800 bg-slate-900/70 px-4 py-3 text-sm">
+        <span className="text-xs font-semibold text-slate-300">Saved presets:</span>
+        <select
+          value={selectedPresetName}
+          onChange={(e) => handleLoadPreset(e.target.value)}
+          className="rounded-lg border border-slate-700 bg-slate-800 px-2 py-1 text-xs text-slate-100"
+        >
+          <option value="">— Select —</option>
+          {savedPresets.map((p) => (
+            <option key={p.name} value={p.name}>
+              {p.name}
+            </option>
+          ))}
+        </select>
+        <button type="button" onClick={handleSavePreset} className="rounded-lg bg-blue-600 px-3 py-1 text-xs font-semibold text-white hover:bg-blue-700">
+          Save current
+        </button>
+        <button
+          type="button"
+          onClick={handleDeletePreset}
+          disabled={!selectedPresetName}
+          className="rounded-lg bg-slate-700 px-3 py-1 text-xs font-semibold text-slate-100 hover:bg-slate-600 disabled:opacity-40"
+        >
+          Delete
+        </button>
       </div>
 
       <form onSubmit={handleStart} className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -360,12 +577,63 @@ export function ApiRunnerPage({ running, logs, onRunTest, onStopTest }) {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1">Target URL / Endpoint</label>
+                <div className="flex items-center justify-between mb-1">
+                  <label className="block text-xs font-semibold text-slate-600">Target URL / Endpoint</label>
+                  <label className="inline-flex items-center gap-2 text-sm font-semibold text-slate-200 cursor-pointer">
+                    <input type="checkbox" className="h-4 w-4" checked={usePicker} onChange={(e) => setUsePicker(e.target.checked)} />
+                    Pick from FleetMate list
+                  </label>
+                </div>
+                {usePicker && (
+                  <div className="mb-2 space-y-2">
+                    <input
+                      type="text"
+                      value={endpointSearch}
+                      onChange={(e) => setEndpointSearch(e.target.value)}
+                      placeholder="Search by module, method or URL…"
+                      className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm"
+                    />
+                    <select
+                      value={selectedEndpointIndex}
+                      onChange={(e) => handleEndpointPick(e.target.value)}
+                      className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs font-mono"
+                    >
+                      <option value="">— Select an endpoint ({filteredEndpoints.length}) —</option>
+                      {Object.entries(endpointGroups).map(([mod, entries]) => (
+                        <optgroup key={mod} label={mod}>
+                          {entries.map(({ item, idx }) => (
+                            <option key={idx} value={idx}>
+                              {item.method} {item.url.replace(/^https?:\/\/[^/]+/, '')}
+                            </option>
+                          ))}
+                        </optgroup>
+                      ))}
+                    </select>
+                    {selectedEndpointIndex !== '' && FLEETMATE_ENDPOINTS[Number(selectedEndpointIndex)]?.permission && (
+                      <p className="text-[11px] text-slate-500">
+                        Permission: <code>{FLEETMATE_ENDPOINTS[Number(selectedEndpointIndex)].permission}</code>
+                      </p>
+                    )}
+                  </div>
+                )}
                 <input
                   type="text"
                   value={url}
                   onChange={(e) => setUrl(e.target.value)}
                   placeholder="https://api.example.com/api/users"
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-mono"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-600 mb-1">
+                  Required response fields <span className="font-normal text-slate-400">(comma-separated, e.g. data.token)</span>
+                </label>
+                <input
+                  type="text"
+                  value={requiredFieldsText}
+                  onChange={(e) => setRequiredFieldsText(e.target.value)}
+                  placeholder="data.token, data.user.id"
                   className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-mono"
                 />
               </div>
@@ -416,8 +684,9 @@ export function ApiRunnerPage({ running, logs, onRunTest, onStopTest }) {
                     rows={4}
                     value={headersJson}
                     onChange={(e) => setHeadersJson(e.target.value)}
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs font-mono"
+                    className={`w-full rounded-lg border px-3 py-2 text-xs font-mono ${headersError ? 'border-rose-400' : 'border-slate-300'}`}
                   />
+                  {headersError && <p className="mt-1 text-[11px] text-rose-600">{headersError}</p>}
                 </div>
                 <div>
                   <div className="flex items-center justify-between mb-1">
@@ -430,10 +699,35 @@ export function ApiRunnerPage({ running, logs, onRunTest, onStopTest }) {
                     rows={4}
                     value={payloadJson}
                     onChange={(e) => setPayloadJson(e.target.value)}
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs font-mono"
+                    className={`w-full rounded-lg border px-3 py-2 text-xs font-mono ${payloadError ? 'border-rose-400' : 'border-slate-300'}`}
                   />
+                  {payloadError && <p className="mt-1 text-[11px] text-rose-600">{payloadError}</p>}
                 </div>
               </div>
+
+              {exampleForUrl && (
+                <div>
+                  <div className="flex items-center justify-between mb-1">
+                    <span className="text-xs font-semibold text-slate-600">Example</span>
+                    {exampleForUrl.payload !== null && (
+                      <button
+                        type="button"
+                        onClick={() => setPayloadJson(JSON.stringify(exampleForUrl.payload, null, 2))}
+                        className="text-[11px] text-blue-600 hover:underline"
+                      >
+                        Use example
+                      </button>
+                    )}
+                  </div>
+                  {exampleForUrl.payload === null ? (
+                    <p className="text-xs text-slate-500">This endpoint takes no request body.</p>
+                  ) : (
+                    <pre className="w-full max-h-60 overflow-auto rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-mono text-slate-800 whitespace-pre">
+                      {JSON.stringify(exampleForUrl.payload, null, 2)}
+                    </pre>
+                  )}
+                </div>
+              )}
             </>
           ) : (
             /* Multi-Step Dynamic Scenario Flow */
@@ -686,6 +980,10 @@ export function ApiRunnerPage({ running, logs, onRunTest, onStopTest }) {
               <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">{t('runner.maxP95')}</label>
               <input type="number" value={expectedP95Ms} onChange={(e) => setExpectedP95Ms(e.target.value)} className="w-full rounded-lg border px-3 py-2 text-sm" />
             </div>
+            <div>
+              <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Max error rate (%)</label>
+              <input type="number" min={0} step="0.1" value={expectedErrorPct} onChange={(e) => setExpectedErrorPct(e.target.value)} className="w-full rounded-lg border px-3 py-2 text-sm" />
+            </div>
           </div>
 
           {Number(vus) > 100 && (
@@ -698,10 +996,19 @@ export function ApiRunnerPage({ running, logs, onRunTest, onStopTest }) {
           <div className="pt-2 flex gap-2">
             <button
               type="submit"
-              disabled={running}
+              disabled={running || hasJsonErrors}
               className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-purple-600 px-4 py-2.5 text-sm font-semibold text-white hover:from-blue-500 hover:to-purple-500 disabled:opacity-50 shadow-md shadow-indigo-500/25"
             >
               <Play className="w-4 h-4" /> {running ? t('runner.running') : t('runner.startTest')}
+            </button>
+            <button
+              type="button"
+              onClick={() => lastRunPayload && onRunTest(lastRunPayload)}
+              disabled={running || !lastRunPayload}
+              title={lastRunPayload ? 'Repeat the last test with the same settings' : 'Run a test first'}
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40"
+            >
+              Run again
             </button>
             {running && (
               <button
@@ -715,6 +1022,69 @@ export function ApiRunnerPage({ running, logs, onRunTest, onStopTest }) {
           </div>
         </div>
       </form>
+
+      {liveSeries.length > 0 && (
+        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+          <h3 className="text-sm font-semibold text-slate-700 mb-2">Live performance</h3>
+          <div className="h-64">
+            <ResponsiveContainer width="100%" height="100%">
+              <LineChart data={liveSeries} margin={{ top: 8, right: 16, bottom: 0, left: 0 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                <XAxis dataKey="second" tick={{ fontSize: 11 }} />
+                <YAxis yAxisId="left" tick={{ fontSize: 11 }} />
+                <YAxis yAxisId="right" orientation="right" tick={{ fontSize: 11 }} />
+                <Tooltip />
+                <Legend />
+                <Line yAxisId="left" type="monotone" dataKey="avgMs" name="Avg latency (ms)" stroke="#2563eb" dot={false} />
+                <Line yAxisId="right" type="monotone" dataKey="rps" name="Requests / sec" stroke="#9333ea" dot={false} />
+              </LineChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+      )}
+
+      {summary && (
+        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
+            <h3 className="text-sm font-semibold text-slate-700">Run Summary</h3>
+            <span
+              className={`px-2.5 py-1 rounded-full text-[11px] font-bold ${
+                summary.slaPass ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'
+              }`}
+            >
+              {summary.slaPass ? 'SLA PASS' : 'SLA FAIL'}
+            </span>
+          </div>
+          <div className="grid grid-cols-2 md:grid-cols-5 gap-3 text-sm">
+            <div>
+              <div className="text-[11px] text-slate-500">Requests</div>
+              <div className="font-semibold text-slate-800">{summary.total}</div>
+            </div>
+            <div>
+              <div className="text-[11px] text-slate-500">Avg latency</div>
+              <div className={`font-semibold ${summary.avg <= summary.avgLimit ? 'text-emerald-600' : 'text-rose-600'}`}>
+                {summary.avg} ms <span className="text-[10px] text-slate-400">/ max {summary.avgLimit}</span>
+              </div>
+            </div>
+            <div>
+              <div className="text-[11px] text-slate-500">P95 latency</div>
+              <div className={`font-semibold ${summary.p95 <= summary.p95Limit ? 'text-emerald-600' : 'text-rose-600'}`}>
+                {summary.p95} ms <span className="text-[10px] text-slate-400">/ max {summary.p95Limit}</span>
+              </div>
+            </div>
+            <div>
+              <div className="text-[11px] text-slate-500">Error rate</div>
+              <div className={`font-semibold ${summary.failed ? 'text-rose-600' : 'text-emerald-600'}`}>
+                {summary.errorRate.toFixed(1)}% <span className="text-[10px] text-slate-400">/ max {summary.errorLimit}% ({summary.failed} failed)</span>
+              </div>
+            </div>
+            <div>
+              <div className="text-[11px] text-slate-500">Channel</div>
+              <div className="font-semibold text-slate-800">{channel === 'mobile' ? 'Mobile' : 'Website'}</div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Unique Interactive Terminal & Live Trace Output */}
       <div className="bg-slate-950 rounded-2xl border border-slate-800/90 shadow-xl overflow-hidden">
@@ -761,6 +1131,14 @@ export function ApiRunnerPage({ running, logs, onRunTest, onStopTest }) {
             </button>
             <button
               type="button"
+              onClick={handleExportCsv}
+              disabled={!parsedTraces.length}
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[11px] font-medium text-slate-300 disabled:opacity-40"
+            >
+              Export CSV
+            </button>
+            <button
+              type="button"
               onClick={() => setLocalCleared(true)}
               className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[11px] font-medium text-slate-300"
             >
@@ -768,6 +1146,15 @@ export function ApiRunnerPage({ running, logs, onRunTest, onStopTest }) {
             </button>
           </div>
         </div>
+
+        {running && (
+          <div className="px-4 pt-2">
+            <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
+              <div className="h-full w-1/3 rounded-full bg-gradient-to-r from-blue-500 to-purple-500 animate-pulse" />
+            </div>
+            <div className="mt-1 text-[10px] text-slate-400">Test running… {parsedTraces.length} requests so far</div>
+          </div>
+        )}
 
         {terminalTab === 'console' ? (
           <div className="h-72 p-4 overflow-y-auto text-xs font-mono leading-relaxed space-y-0.5">

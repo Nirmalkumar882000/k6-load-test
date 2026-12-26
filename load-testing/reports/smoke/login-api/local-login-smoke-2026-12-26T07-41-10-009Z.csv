@@ -1,0 +1,2 @@
+runId,environment,apiName,testType,totalRequests,successfulRequests,failedRequests,errorRatePct,actualRps,successfulRps,p95Ms,p99Ms,overallResult
+local-login-smoke-2026-12-26T07-41-10-009Z,local,LOGIN API,smoke,200,0,200,100,6.54,0,306,320.92,FAIL

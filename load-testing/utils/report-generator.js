@@ -12,6 +12,45 @@ const readline = require('readline');
 
 const ROOT_DIR = path.resolve(__dirname, '..');
 
+// Turns a test type or API name into a safe folder name, e.g. "Login API / v2" -> "login-api-v2".
+function slugForPath(value, fallback) {
+  const slug = String(value || '')
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+  return slug || fallback;
+}
+
+// Finds Edge or Chrome so the HTML report can be printed to PDF without extra npm packages.
+function findBrowserBinary() {
+  const candidates =
+    process.platform === 'win32'
+      ? [
+          'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
+          'C:/Program Files/Microsoft/Edge/Application/msedge.exe',
+          'C:/Program Files/Google/Chrome/Application/chrome.exe',
+          'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe',
+        ]
+      : ['/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser', '/usr/bin/microsoft-edge'];
+  return candidates.find((p) => fs.existsSync(p)) || null;
+}
+
+function renderPdf(htmlPath, pdfPath) {
+  const bin = findBrowserBinary();
+  if (!bin) return { ok: false, reason: 'Edge or Chrome not found' };
+  const fileUrl = 'file:///' + htmlPath.replace(/\\/g, '/');
+  const res = require('child_process').spawnSync(
+    bin,
+    ['--headless=new', '--disable-gpu', '--no-pdf-header-footer', `--print-to-pdf=${pdfPath}`, fileUrl],
+    { timeout: 120000, encoding: 'utf8' }
+  );
+  if (res.status !== 0 || !fs.existsSync(pdfPath)) {
+    return { ok: false, reason: String(res.stderr || 'PDF render failed').slice(0, 200) };
+  }
+  return { ok: true };
+}
+
 function parseArgs(argv) {
   const args = {
     summary: null,
@@ -840,6 +879,7 @@ function buildHtml(r) {
       <strong>Most Frequent Error:</strong> ${st.mostFrequentError} — ${st.mostFrequentCause}<br/>
       ${st.http429 > 0 ? `<strong>Rate-Limiting Investigation:</strong> ${st.http429} requests received HTTP 429. This reflects an enforced rate limit rather than raw CPU/DB exhaustion.` : ''}
     </div>
+    ${r.failedRequests && r.failedRequests.length ? `<h4 style="margin:14px 0 6px;">Failed Requests (first ${r.failedRequests.length})</h4><table><thead><tr><th>VU</th><th>Account</th><th>Method</th><th>URL</th><th>Status</th><th>Time</th><th>Response</th></tr></thead><tbody>${r.failedRequests.map((f) => `<tr><td>${f.vu}</td><td>${f.account}</td><td>${f.method}</td><td style="font-family:monospace;font-size:12px;">${f.url}</td><td>${f.status}</td><td>${f.durationMs} ms</td><td><code style="font-size:11px;word-break:break-all;">${f.response}</code></td></tr>`).join('')}</tbody></table>` : ''}
     ${r.errorSamples && r.errorSamples.length ? `<h4 style="margin:14px 0 6px;">Sanitized Error Response Samples</h4><ul>${r.errorSamples.map((e) => `<li><strong>HTTP ${e.status}:</strong> <code>${e.message}</code></li>`).join('')}</ul>` : ''}
     ${r.responseSamples && r.responseSamples.length ? `<h4 style="margin:14px 0 6px;">API Request & Response Samples (Sanitized)</h4><table><thead><tr><th>Method</th><th>URL</th><th>Request Payload</th><th>Status</th><th>Time</th><th>Result</th><th>Response Body</th></tr></thead><tbody>${r.responseSamples.map((s) => `<tr><td>${s.method}</td><td style="font-family:monospace;font-size:12px;">${s.url}</td><td><code style="font-size:11px;word-break:break-all;">${s.reqPayload || '-'}</code></td><td>${s.status}</td><td>${s.durationMs} ms</td><td>${badge(s.result)}</td><td><code style="font-size:11px;word-break:break-all;">${s.body}</code></td></tr>`).join('')}</tbody></table>` : ''}
   </div>
@@ -1033,6 +1073,7 @@ async function generateReport(args) {
     userSummary: buildUserSummary(args.traceRows, totalReqs),
     errorSamples: args.errorSamples || [],
     responseSamples: args.responseSamples || [],
+    failedRequests: (Array.isArray(args.traceRows) ? args.traceRows : []).filter((x) => x.result === 'FAIL').slice(0, 25),
     testInfo: {
       projectName: 'K6 Load Testing',
       environment: args.env,
@@ -1137,17 +1178,26 @@ async function generateReport(args) {
   report.verdict = analyzeBottlenecksAndVerdict(report, thresholds);
 
   const channelDir = args.channel === 'mobile' ? 'mobile' : 'website';
-  const htmlPath = path.join(ROOT_DIR, 'reports', 'html', channelDir, `${report.runId}.html`);
+  // Layout: reports/<testType>/<apiName>/<runId>.{html,json,csv}
+  const runDir = path.join(
+    ROOT_DIR,
+    'reports',
+    slugForPath(report.testInfo.testType, 'test'),
+    slugForPath(report.testInfo.apiName, 'api')
+  );
+  const htmlPath = path.join(runDir, `${report.runId}.html`);
+  const jsonPath = path.join(runDir, `${report.runId}.json`);
+  const csvPath = path.join(runDir, `${report.runId}.csv`);
   const latestHtmlPath = path.join(ROOT_DIR, 'reports', 'html', channelDir, 'latest-report.html');
-  const jsonPath = path.join(ROOT_DIR, 'reports', 'json', `${report.runId}.json`);
-  const csvPath = path.join(ROOT_DIR, 'reports', 'csv', `${report.runId}.csv`);
 
-  fs.mkdirSync(path.dirname(htmlPath), { recursive: true });
-  fs.mkdirSync(path.dirname(jsonPath), { recursive: true });
-  fs.mkdirSync(path.dirname(csvPath), { recursive: true });
+  fs.mkdirSync(runDir, { recursive: true });
+  fs.mkdirSync(path.dirname(latestHtmlPath), { recursive: true });
 
   const htmlContent = buildHtml(report);
   fs.writeFileSync(htmlPath, htmlContent, 'utf8');
+  const pdfPath = htmlPath.replace(/\.html$/, '.pdf');
+  const pdfResult = renderPdf(htmlPath, pdfPath);
+  if (!pdfResult.ok) console.warn(`PDF not created (${pdfResult.reason}); HTML, JSON and CSV are still saved.`);
   fs.writeFileSync(latestHtmlPath, htmlContent, 'utf8');
   fs.writeFileSync(jsonPath, JSON.stringify(report, null, 2), 'utf8');
 

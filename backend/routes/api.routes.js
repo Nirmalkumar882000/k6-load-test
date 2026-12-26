@@ -8,10 +8,42 @@ const dbController = require('../controllers/database.controller');
 const testRunnerController = require('../controllers/test-runner.controller');
 const reportController = require('../controllers/report.controller');
 const { dispatchMultiDbRoute } = require('../modules/database/routes/multi-db.routes');
+const reportFiles = require('../services/report-files.service');
+const fs = require('fs');
+const path = require('path');
 
 async function dispatchApiRoute(req, res, pathname) {
   if (pathname.startsWith('/api/multidb/')) {
     return dispatchMultiDbRoute(req, res, pathname);
+  }
+  if (req.method === 'GET' && pathname === '/api/report-files') {
+    return sendJson(res, 200, reportFiles.listReportTree());
+  }
+  if (req.method === 'DELETE' && pathname === '/api/report-files/folder') {
+    const rel = new URL(req.url, 'http://localhost').searchParams.get('path');
+    const result = reportFiles.deleteFolder(rel);
+    return sendJson(res, result.ok ? 200 : 400, result);
+  }
+  if (req.method === 'DELETE' && pathname === '/api/report-files') {
+    const rel = new URL(req.url, 'http://localhost').searchParams.get('path');
+    const only = new URL(req.url, 'http://localhost').searchParams.get('only') === '1';
+    const result = reportFiles.deleteRun(rel, only);
+    return sendJson(res, result.ok ? 200 : 404, result);
+  }
+  if (req.method === 'GET' && pathname === '/api/report-files/file') {
+    const rel = new URL(req.url, 'http://localhost').searchParams.get('path');
+    const full = reportFiles.resolveReportFile(rel);
+    if (!full) return sendJson(res, 404, { error: 'Report file not found' });
+    const download = new URL(req.url, 'http://localhost').searchParams.get('download') === '1';
+    // CSV/JSON open as plain text when viewed in the browser, so they display instead of downloading.
+    const viewType = !download && /\.(csv|json)$/i.test(full) ? 'text/plain; charset=utf-8' : reportFiles.contentTypeFor(full);
+    res.writeHead(200, {
+      'Content-Type': viewType,
+      'Content-Disposition': `${download ? 'attachment' : 'inline'}; filename="${path.basename(full)}"`,
+      'X-Content-Type-Options': 'nosniff',
+    });
+    fs.createReadStream(full).pipe(res);
+    return true;
   }
   if (req.method === 'GET' && pathname === '/api/health') {
     return sendJson(res, 200, { ok: true, activeRun: getActiveStatus() });

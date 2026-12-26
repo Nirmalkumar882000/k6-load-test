@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import {
   Activity,
   Database,
+  FolderOpen,
   History,
   PlayCircle,
   RefreshCw,
@@ -24,6 +25,7 @@ import { ApiRunnerPage } from './components/ApiRunnerPage.jsx';
 import { ResultsDashboardPage } from './components/ResultsDashboardPage.jsx';
 import { DatabaseSeedPage } from './components/DatabaseSeedPage.jsx';
 import { HistoryPage } from './components/HistoryPage.jsx';
+import { ReportsBrowserPage } from './components/ReportsBrowserPage.jsx';
 import { LanguageSwitcher } from './components/LanguageSwitcher.jsx';
 
 export default function App() {
@@ -53,6 +55,7 @@ export default function App() {
       items: [
         { id: 'results', label: t('nav.results'), icon: Activity },
         { id: 'history', label: t('nav.history'), icon: History },
+        { id: 'reports', label: 'Reports', icon: FolderOpen },
       ],
     },
     {
@@ -348,6 +351,7 @@ export default function App() {
               )}
               {tab === 'results' && <ResultsDashboardPage report={activeReport} darkMode={darkMode} />}
               {tab === 'database' && <DatabaseSeedPage configs={configs} onRefreshConfigs={loadConfigs} />}
+              {tab === 'reports' && <ReportsBrowserPage />}
               {tab === 'history' && (
                 <HistoryPage
                   runs={runs}

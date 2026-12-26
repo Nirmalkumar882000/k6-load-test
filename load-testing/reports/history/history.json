@@ -801,6 +801,22 @@
       "finalResult": "FAIL",
       "htmlReport": "C:\\personal\\k6\\load-testing\\reports\\html\\mobile\\logistic-dynamic-smoke-2026-12-26T06-29-29-926Z.html",
       "jsonReport": "C:\\personal\\k6\\load-testing\\reports\\json\\logistic-dynamic-smoke-2026-12-26T06-29-29-926Z.json"
+    },
+    {
+      "runId": "local-login-smoke-2026-12-26T07-41-10-009Z",
+      "channel": "website",
+      "executedAt": "2026-12-26T07:41:42.092Z",
+      "environment": "local",
+      "apiName": "LOGIN API",
+      "testType": "smoke",
+      "totalRequests": 200,
+      "errorRatePercent": 100,
+      "rps": 6.54,
+      "avgMs": 246.23,
+      "p95Ms": 306,
+      "finalResult": "FAIL",
+      "htmlReport": "D:\\k6-load-test\\load-testing\\reports\\smoke\\login-api\\local-login-smoke-2026-12-26T07-41-10-009Z.html",
+      "jsonReport": "D:\\k6-load-test\\load-testing\\reports\\smoke\\login-api\\local-login-smoke-2026-12-26T07-41-10-009Z.json"
     }
   ]
 }

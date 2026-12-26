@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Kanchi School — Unified Test History Dashboard</title>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f1f5f9; color: #0f172a; margin: 0; padding: 24px; }
+  .wrap { max-width: 1320px; margin: 0 auto; }
+  .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px 24px; margin-bottom: 18px; }
+  h1 { margin: 0 0 6px; font-size: 22px; }
+  .muted { color: #475569; font-size: 13px; margin: 0; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-top: 14px; }
+  .kv { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 12px; }
+  .kv .k { font-size: 11px; text-transform: uppercase; color: #475569; }
+  .kv .v { font-size: 18px; font-weight: 700; margin-top: 2px; }
+  .filters { display: flex; gap: 8px; margin-bottom: 12px; }
+  .btn { border: 1px solid #cbd5e1; background: #fff; padding: 6px 14px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 13px; }
+  .btn.active { background: #1d4ed8; color: #fff; border-color: #1d4ed8; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid #e2e8f0; }
+  th { background: #f8fafc; font-size: 11px; text-transform: uppercase; color: #475569; }
+  .badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+  .b-pass { background: #dcfce7; color: #166534; }
+  .b-fail { background: #fee2e2; color: #991b1b; }
+  .b-warn { background: #fef3c7; color: #92400e; }
+  .b-nc { background: #e2e8f0; color: #475569; }
+  a { color: #1d4ed8; font-weight: 600; text-decoration: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <h1>Unified Performance Test History Dashboard</h1>
+    <p class="muted">All Website & Mobile test runs in one place (newest first)</p>
+    <div class="grid">
+      <div class="kv"><div class="k">Total Runs</div><div class="v">37</div></div>
+      <div class="kv"><div class="k">Website Runs</div><div class="v">27</div></div>
+      <div class="kv"><div class="k">Mobile Runs</div><div class="v">10</div></div>
+      <div class="kv"><div class="k">Last Updated</div><div class="v" style="font-size:13px;">2026-12-24T11:09:18.203Z</div></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="filters">
+      <button class="btn active" onclick="filterRows('all', this)">All (37)</button>
+      <button class="btn" onclick="filterRows('website', this)">Website (27)</button>
+      <button class="btn" onclick="filterRows('mobile', this)">Mobile (10)</button>
+    </div>
+    <table>
+      <thead><tr><th>Run ID</th><th>Channel</th><th>Env</th><th>API</th><th>Type</th><th>Reqs</th><th>Fail %</th><th>RPS</th><th>Avg</th><th>P95</th><th>Verdict</th><th>Report</th></tr></thead>
+      <tbody><tr data-channel="website">
+      <td><strong>local-login-simultaneous-2026-12-24T10-14-34-550Z</strong></td>
+      <td>WEBSITE</td>
+      <td>local</td>
+      <td>Login API</td>
+      <td>SIMULTANEOUS</td>
+      <td>10</td>
+      <td>0%</td>
+      <td>17.13</td>
+      <td>29.05 ms</td>
+      <td>36.93 ms</td>
+      <td><span class="badge b-warn">WARNING</span></td>
+      <td><a href="C:/personal/k6/reports/html/website/local-login-simultaneous-2026-12-24T10-14-34-550Z.html" target="_blank">Open Report</a></td>
+    </tr><tr data-channel="mobile">
+      <td><strong>logistic-send-otp-smoke-2026-12-24T10-03-44-435Z</strong></td>
+      <td>MOBILE</td>
+      <td>logistic</td>
+      <td>Send OTP API</td>
+      <td>SMOKE</td>
+      <td>1</td>
+      <td>0%</td>
+      <td>0.6</td>
+      <td>558.42 ms</td>
+      <td>558.42 ms</td>
+      <td><span class="badge b-warn">WARNING</span></td>
+      <td><a href="C:/personal/k6/reports/html/mobile/logistic-send-otp-smoke-2026-12-24T10-03-44-435Z.html" target="_blank">Open Report</a></td>
+    </tr><tr data-channel="website">
+      <td><strong>local-login-smoke-2026-12-24T10-02-29-610Z</strong></td>
+      <td>WEBSITE</td>
+      <td>local</td>
+      <td>Login API</td>
+      <td>SMOKE</td>
+      <td>1</td>
+      <td>100%</td>
+      <td>0.62</td>
+      <td>373.49 ms</td>
+      <td>373.49 ms</td>
+      <td><span class="badge b-fail">FAIL</span></td>
+      <td><a href="C:/personal/k6/reports/html/website/local-login-smoke-2026-12-24T10-02-29-610Z.html" target="_blank">Open Report</a></td>
+    </tr><tr data-channel="website">
+      <td><strong>local-login-smoke-2026-12-24T10-01-58-318Z</strong></td>
+      <td>WEBSITE</td>
+      <td>local</td>
+      <td>Login API</td>
+      <td>SMOKE</td>
+      <td>1</td>
+      <td>100%</td>
+      <td>0.7</td>
+      <td>191.89 ms</td>
+      <td>191.89 ms</td>
+      <td><span class="badge b-fail">FAIL</span></td>
+      <td><a href="C:/personal/k6/reports/html/website/local-login-smoke-2026-12-24T10-01-58-318Z.html" target="_blank">Open Report</a></td>
+    </tr><tr data-channel="mobile">
+      <td><strong>logistic-mobile-otp-smoke-2026-12-24T09-59-28-634Z</strong></td>
+      <td>MOBILE</td>
+      <td>logistic</td>
+      <td>Mobile OTP Login Flow (Send + Verify OTP)</td>
+      <td>SMOKE</td>
+      <td>176</td>
+      <td>85.8%</td>
+      <td>5.55</td>
+      <td>358.07 ms</td>
+      <td>554.2 ms</td>
+      <td><span class="badge b-fail">FAIL</span></td>
+      <td><a href="C:/personal/k6/reports/html/mobile/logistic-mobile-otp-smoke-2026-12-24T09-59-28-634Z.html" target="_blank">Open Report</a></td>
+    </tr><tr data-channel="website">
+      <td><strong>local-login-api-2026-12-24T09-54-30-862Z</strong></td>
+      <td>WEBSITE</td>
+      <td>local</td>
+      <td>Login API</td>
+      <td>API</td>
+      <td>975</td>
+      <td>98.97%</td>
+      <td>24.13</td>
+      <td>216.23 ms</td>
+      <td>316.77 ms</td>
+      <td><span class="badge b-fail">FAIL</span></td>
+      <td><a href="C:/personal/k6/reports/html/website/local-login-api-2026-12-24T09-54-30-862Z.html" target="_blank">Open Report</a></td>
+    </tr><tr data-channel="website">
+      <td><strong>local-login-smoke-2026-12-24T09-52-08-728Z</strong></td>
+      <td>WEBSITE</td>
+      <td>local</td>
+      <td>Login API</td>
+      <td>SMOKE</td>
+      <td>1</td>
+      <td>0%</td>
+      <td>0.72</td>
+      <td>353.64 ms</td>
+      <td>353.64 ms</td>
+      <td><span class="badge b-warn">WARNING</span></td>
+      <td><a href="C:/personal/k6/reports/html/website/local-login-smoke-2026-12-24T09-52-08-728Z.html" target="_blank">Open Report</a></td>
+    </tr><tr data-channel="mobile">
+      <td><strong>logistic-send-otp-api-2026-12-24T09-47-59-463Z</strong></td>
+      <td>MOBILE</td>
+      <td>logistic</td>
+      <td>Send OTP API</td>
+      <td>API</td>
+      <td>71</td>
+      <td>0%</td>
+      <td>4.42</td>
+      <td>425.21 ms</td>
+      <td>519.1 ms</td>
+      <td><span class="badge b-warn">WARNING</span></td>
+      <td><a href="C:/personal/k6/reports/html/mobile/logistic-send-otp-api-2026-12-24T09-47-59-463Z.html" target="_blank">Open Report</a></td>
+    </tr><tr data-channel="website">
+      <td><strong>local-login-smoke-2026-12-24T09-38-30-787Z</strong></td>
+      <td>WEBSITE</td>
+      <td>local</td>
+      <td>Login API</td>
+      <td>SMOKE</td>
+      <td>2</td>
+      <td>0%</td>
+      <td>1.38</td>
+      <td>347.89 ms</td>
+      <td>364.68 ms</td>
+      <td><span class="badge b-warn">WARNING</span></td>
+      <td><a href="C:/personal/k6/reports/html/website/local-login-smoke-2026-12-24T09-38-30-787Z.html" target="_blank">Open Report</a></td>
+    </tr><tr data-channel="website">
+      <td><strong>local-login-smoke-2026-12-24T09-37-56-381Z</strong></td>
+      <td>WEBSITE</td>
+      <td>local</td>
+      <td>Login API</td>
+      <td>SMOKE</td>
+      <td>2</td>
+      <td>0%</td>
+      <td>1.23</td>
+      <td>417.49 ms</td>
+      <td>435.63 ms</td>
+      <td><span class="badge b-warn">WARNING</span></td>
+      <td><a href="C:/personal/k6/reports/html/website/local-login-smoke-2026-12-24T09-37-56-381Z.html" target="_blank">Open Report</a></td>
+    </tr><tr data-channel="mobile">
+      <td><strong>logistic-send-otp-smoke-2026-12-24T09-32-38-913Z</strong></td>
+      <td>MOBILE</td>
+      <td>logistic</td>
+      <td>Send OTP API</td>
+      <td>SMOKE</td>
+      <td>1</td>
+      <td>100%</td>
+      <td>0.81</td>
+      <td>189.49 ms</td>
+      <td>189.49 ms</td>
+      <td><span class="badge b-fail">FAIL</span></td>
+      <td><a href="C:/personal/k6/reports/html/mobile/logistic-send-otp-smoke-2026-12-24T09-32-38-913Z.html" target="_blank">Open Report</a></td>
+    </tr><tr data-channel="mobile">
+      <td><strong>logistic-send-otp-api-2026-12-24T09-07-34-844Z</strong></td>
+      <td>MOBILE</td>
+      <td>logistic</td>
+      <td>Send OTP API</td>
+      <td>API</td>
+      <td>71</td>
+      <td>0%</td>
+      <td>4.37</td>
+      <td>437.87 ms</td>
+      <td>528.58 ms</td>
+      <td><span class="badge b-warn">WARNING</span></td>
+      <td><a href="C:/personal/k6/reports/html/mobile/logistic-send-otp-api-2026-12-24T09-07-34-844Z.html" target="_blank">Open Report</a></td>
+    </tr><tr data-channel="mobile">
+      <td><strong>logistic-send-otp-api-2026-12-24T09-01-34-086Z</strong></td>
+      <td>MOBILE</td>
+      <td>logistic</td>
+      <td>Send OTP API</td>
+      <td>API</td>
+      <td>3</td>
+      <td>100%</td>
+      <td>1.12</td>
+      <td>207.37 ms</td>
+      <td>212.61 ms</td>
+      <td><span class="badge b-fail">FAIL</span></td>
+      <td><a href="C:/personal/k6/reports/html/mobile/logistic-send-otp-api-2026-12-24T09-01-34-086Z.html" target="_blank">Open Report</a></td>
+    </tr><tr data-channel="website">
+      <td><strong>local-all-smoke-2026-12-24T09-01-20-716Z</strong></td>
+      <td>WEBSITE</td>
+      <td>local</td>
+      <td>All Configured APIs</td>
+      <td>SMOKE</td>
+      <td>21</td>
+      <td>0%</td>
+      <td>6.88</td>
+      <td>2.83 ms</td>
+      <td>13.64 ms</td>
+      <td><span class="badge b-warn">WARNING</span></td>
+      <td><a href="C:/personal/k6/reports/html/website/local-all-smoke-2026-12-24T09-01-20-716Z.html" target="_blank">Open Report</a></td>
+    </tr><tr data-channel="mobile">
+      <td><strong>logistic-mobile-otp-smoke-2026-12-24T08-55-59-308Z</strong></td>
+      <td>MOBILE</td>
+      <td>logistic</td>
+      <td>Mobile OTP Login Flow (Send + Verify OTP)</td>
+      <td>SMOKE</td>
+      <td>204</td>
+      <td>97.55%</td>
+      <td>6.61</td>
+      <td>234.73 ms</td>
+      <td>331.46 ms</td>
+      <td><span class="badge b-fail">FAIL</span></td>
+      <td><a href="C:/personal/k6/reports/html/logistic-mobile-otp-smoke-2026-12-24T08-55-59-308Z.html" target="_blank">Open Report</a></td>
+    </tr><tr data-channel="mobile">
+      <td><strong>logistic-send-otp-api-2026-12-24T08-53-48-742Z</strong></td>
+      <td>MOBILE</td>
+      <td>logistic</td>
+      <td>Send OTP API</td>
+      <td>API</td>
+      <td>70</td>
+      <td>0%</td>
+      <td>4.37</td>
+      <td>448.93 ms</td>
+      <td>538.92 ms</td>
+      <td><span class="badge b-warn">WARNING</span></td>
+      <td><a href="C:/personal/k6/reports/html/logistic-send-otp-api-2026-12-24T08-53-48-742Z.html" target="_blank">Open Report</a></td>
+    </tr><tr data-channel="mobile">
+      <td><strong>logistic-send-otp-api-2026-12-24T08-51-57-118Z</strong></td>
+      <td>MOBILE</td>
+      <td>logistic</td>
+      <td>Send OTP API</td>
+      <td>API</td>
+      <td>68</td>
+      <td>0%</td>
+      <td>4.03</td>
+      <td>462.01 ms</td>
+      <td>519.98 ms</td>
+      <td><span class="badge b-warn">WARNING</span></td>
+      <td><a href="C:/personal/k6/reports/html/logistic-send-otp-api-2026-12-24T08-51-57-118Z.html" target="_blank">Open Report</a></td>
+    </tr><tr data-channel="mobile">
+      <td><strong>logistic-mobile-otp-smoke-2026-12-24T08-49-17-515Z</strong></td>
+      <td>MOBILE</td>
+      <td>logistic</td>
+      <td>Mobile OTP Login Flow (Send + Verify OTP)</td>
+      <td>SMOKE</td>
+      <td>4</td>
+      <td>50%</td>
+      <td>0.91</td>
+      <td>457.17 ms</td>
+      <td>522.47 ms</td>
+      <td><span class="badge b-fail">FAIL</span></td>
+      <td><a href="C:/personal/k6/reports/html/logistic-mobile-otp-smoke-2026-12-24T08-49-17-515Z.html" target="_blank">Open Report</a></td>
+    </tr><tr data-channel="website">
+      <td><strong>local-login-smoke-2026-12-24T08-48-36-537Z</strong></td>
+      <td>WEBSITE</td>
+      <td>local</td>
+      <td>Login API</td>
+      <td>SMOKE</td>
+      <td>196</td>
+      <td>100%</td>
+      <td>6.4</td>
+      <td>257.22 ms</td>
+      <td>320.35 ms</td>
+      <td><span class="badge b-fail">FAIL</span></td>
+      <td><a href="C:/personal/k6/reports/html/local-login-smoke-2026-12-24T08-48-36-537Z.html" target="_blank">Open Report</a></td>
+    </tr><tr data-channel="website">
+      <td><strong>local-login-smoke-2026-12-24T08-41-21-192Z</strong></td>
+      <td>WEBSITE</td>
+      <td>local</td>
+      <td>Login API</td>
+      <td>SMOKE</td>
+      <td>206</td>
+      <td>100%</td>
+      <td>6.74</td>
+      <td>221.67 ms</td>
+      <td>305.05 ms</td>
+      <td><span class="badge b-fail">FAIL</span></td>
+      <td><a href="C:/personal/k6/reports/html/local-login-smoke-2026-12-24T08-41-21-192Z.html" target="_blank">Open Report</a></td>
+    </tr><tr data-channel="website">
+      <td><strong>local-login-smoke-2026-12-24T08-19-31-051Z</strong></td>
+      <td>WEBSITE</td>
+      <td>local</td>
+      <td>Login API</td>
+      <td>SMOKE</td>
+      <td>181</td>
+      <td>94.48%</td>
+      <td>5.89</td>
+      <td>321.67 ms</td>
+      <td>455.16 ms</td>
+      <td><span class="badge b-fail">FAIL</span></td>
+      <td><a href="C:/personal/k6/reports/html/local-login-smoke-2026-12-24T08-19-31-051Z.html" target="_blank">Open Report</a></td>
+    </tr><tr data-channel="website">
+      <td><strong>local-login-endurance-2026-12-24T08-16-04-215Z</strong></td>
+      <td>WEBSITE</td>
+      <td>local</td>
+      <td>Login API</td>
+      <td>ENDURANCE</td>
+      <td>8</td>
+      <td>0%</td>
+      <td>3.93</td>
+      <td>1.63 ms</td>
+      <td>2.07 ms</td>
+      <td><span class="badge b-warn">WARNING</span></td>
+      <td><a href="C:/personal/k6/reports/html/local-login-endurance-2026-12-24T08-16-04-215Z.html" target="_blank">Open Report</a></td>
+    </tr><tr data-channel="website">
+      <td><strong>local-login-spike-2026-12-24T08-16-01-623Z</strong></td>
+      <td>WEBSITE</td>
+      <td>local</td>
+      <td>Login API</td>
+      <td>SPIKE</td>
+      <td>8</td>
+      <td>0%</td>
+      <td>3.93</td>
+      <td>1.91 ms</td>
+      <td>2.92 ms</td>
+      <td><span class="badge b-warn">WARNING</span></td>
+      <td><a href="C:/personal/k6/reports/html/local-login-spike-2026-12-24T08-16-01-623Z.html" target="_blank">Open Report</a></td>
+    </tr><tr data-channel="website">
+      <td><strong>local-login-stress-2026-12-24T08-15-58-968Z</strong></td>
+      <td>WEBSITE</td>
+      <td>local</td>
+      <td>Login API</td>
+      <td>STRESS</td>
+      <td>8</td>
+      <td>0%</td>
+      <td>3.92</td>
+      <td>1.88 ms</td>
+      <td>2.51 ms</td>
+      <td><span class="badge b-warn">WARNING</span></td>
+      <td><a href="C:/personal/k6/reports/html/local-login-stress-2026-12-24T08-15-58-968Z.html" target="_blank">Open Report</a></td>
+    </tr><tr data-channel="website">
+      <td><strong>local-login-load-2026-12-24T08-15-56-333Z</strong></td>
+      <td>WEBSITE</td>
+      <td>local</td>
+      <td>Login API</td>
+      <td>LOAD</td>
+      <td>8</td>
+      <td>0%</td>
+      <td>3.91</td>
+      <td>3.52 ms</td>
+      <td>7.65 ms</td>
+      <td><span class="badge b-warn">WARNING</span></td>
+      <td><a href="C:/personal/k6/reports/html/local-login-load-2026-12-24T08-15-56-333Z.html" target="_blank">Open Report</a></td>
+    </tr><tr data-channel="website">
+      <td><strong>local-login-smoke-2026-12-24T08-15-53-739Z</strong></td>
+      <td>WEBSITE</td>
+      <td>local</td>
+      <td>Login API</td>
+      <td>SMOKE</td>
+      <td>8</td>
+      <td>0%</td>
+      <td>3.91</td>
+      <td>4.59 ms</td>
+      <td>11.24 ms</td>
+      <td><span class="badge b-warn">WARNING</span></td>
+      <td><a href="C:/personal/k6/reports/html/local-login-smoke-2026-12-24T08-15-53-739Z.html" target="_blank">Open Report</a></td>
+    </tr><tr data-channel="website">
+      <td><strong>local-smoke-2026-12-24T08-09-47-982Z</strong></td>
+      <td>WEBSITE</td>
+      <td>local</td>
+      <td>All Configured APIs</td>
+      <td>SMOKE</td>
+      <td>72</td>
+      <td>0%</td>
+      <td>11.78</td>
+      <td>2.54 ms</td>
+      <td>14.05 ms</td>
+      <td><span class="badge b-warn">WARNING</span></td>
+      <td><a href="C:/personal/k6/reports/html/local-smoke-2026-12-24T08-09-47-982Z.html" target="_blank">Open Report</a></td>
+    </tr><tr data-channel="website">
+      <td><strong>local-login-2026-12-24T07-52-35-992Z</strong></td>
+      <td>WEBSITE</td>
+      <td>local</td>
+      <td>Login API</td>
+      <td>RAMP</td>
+      <td>171642</td>
+      <td>99.99%</td>
+      <td>418.33</td>
+      <td>530.98 ms</td>
+      <td>1482.15 ms</td>
+      <td><span class="badge b-fail">FAIL</span></td>
+      <td><a href="C:/personal/k6/reports/html/local-login-2026-12-24T07-52-35-992Z.html" target="_blank">Open Report</a></td>
+    </tr><tr data-channel="website">
+      <td><strong>local-api-2026-12-24T07-52-12-559Z</strong></td>
+      <td>WEBSITE</td>
+      <td>local</td>
+      <td>Custom API (POST https://agent-dev.skandavelwebtech.com/api/auth/login)</td>
+      <td>API</td>
+      <td>10</td>
+      <td>100%</td>
+      <td>4.28</td>
+      <td>248.47 ms</td>
+      <td>307.76 ms</td>
+      <td><span class="badge b-fail">FAIL</span></td>
+      <td><a href="C:/personal/k6/reports/html/local-api-2026-12-24T07-52-12-559Z.html" target="_blank">Open Report</a></td>
+    </tr><tr data-channel="website">
+      <td><strong>local-login-2026-12-24T07-41-14-105Z</strong></td>
+      <td>WEBSITE</td>
+      <td>local</td>
+      <td>Login API</td>
+      <td>API</td>
+      <td>944</td>
+      <td>99.89%</td>
+      <td>23.34</td>
+      <td>238.99 ms</td>
+      <td>319.1 ms</td>
+      <td><span class="badge b-fail">FAIL</span></td>
+      <td><a href="C:/personal/k6/reports/html/local-login-2026-12-24T07-41-14-105Z.html" target="_blank">Open Report</a></td>
+    </tr><tr data-channel="website">
+      <td><strong>local-login-2026-12-24T07-40-32-244Z</strong></td>
+      <td>WEBSITE</td>
+      <td>local</td>
+      <td>Login API</td>
+      <td>API</td>
+      <td>4</td>
+      <td>0%</td>
+      <td>1.07</td>
+      <td>310.72 ms</td>
+      <td>316.49 ms</td>
+      <td><span class="badge b-warn">INCOMPLETE</span></td>
+      <td><a href="C:/personal/k6/reports/html/local-login-2026-12-24T07-40-32-244Z.html" target="_blank">Open Report</a></td>
+    </tr><tr data-channel="website">
+      <td><strong>local-login-2026-12-24T07-39-26-713Z</strong></td>
+      <td>WEBSITE</td>
+      <td>local</td>
+      <td>Login API</td>
+      <td>API</td>
+      <td>4</td>
+      <td>0%</td>
+      <td>1.05</td>
+      <td>327.49 ms</td>
+      <td>345.14 ms</td>
+      <td><span class="badge b-warn">INCOMPLETE</span></td>
+      <td><a href="C:/personal/k6/reports/html/local-login-2026-12-24T07-39-26-713Z.html" target="_blank">Open Report</a></td>
+    </tr><tr data-channel="website">
+      <td><strong>local-login-2026-12-24T07-37-08-603Z</strong></td>
+      <td>WEBSITE</td>
+      <td>local</td>
+      <td>Login API</td>
+      <td>API</td>
+      <td>2</td>
+      <td>100%</td>
+      <td>0.83</td>
+      <td>326.84 ms</td>
+      <td>344.56 ms</td>
+      <td><span class="badge b-fail">FAIL</span></td>
+      <td><a href="C:/personal/k6/reports/html/local-login-2026-12-24T07-37-08-603Z.html" target="_blank">Open Report</a></td>
+    </tr><tr data-channel="website">
+      <td><strong>local-login-2026-12-24T07-36-33-585Z</strong></td>
+      <td>WEBSITE</td>
+      <td>local</td>
+      <td>Login API</td>
+      <td>API</td>
+      <td>4</td>
+      <td>100%</td>
+      <td>1.88</td>
+      <td>0 ms</td>
+      <td>0 ms</td>
+      <td><span class="badge b-fail">FAIL</span></td>
+      <td><a href="C:/personal/k6/reports/html/local-login-2026-12-24T07-36-33-585Z.html" target="_blank">Open Report</a></td>
+    </tr><tr data-channel="website">
+      <td><strong>local-smoke-2026-12-24T06-53-35-023Z</strong></td>
+      <td>WEBSITE</td>
+      <td>local</td>
+      <td>All Configured APIs</td>
+      <td>SMOKE</td>
+      <td>40</td>
+      <td>0%</td>
+      <td>7.43</td>
+      <td>2.52 ms</td>
+      <td>13.51 ms</td>
+      <td><span class="badge b-warn">INCOMPLETE</span></td>
+      <td><a href="C:/personal/k6/reports/html/local-smoke-2026-12-24T06-53-35-023Z.html" target="_blank">Open Report</a></td>
+    </tr><tr data-channel="website">
+      <td><strong>local-login-2026-12-24T06-53-02-390Z</strong></td>
+      <td>WEBSITE</td>
+      <td>local</td>
+      <td>Login API</td>
+      <td>API</td>
+      <td>12</td>
+      <td>0%</td>
+      <td>3.91</td>
+      <td>2.71 ms</td>
+      <td>5.21 ms</td>
+      <td><span class="badge b-warn">INCOMPLETE</span></td>
+      <td><a href="C:/personal/k6/reports/html/local-login-2026-12-24T06-53-02-390Z.html" target="_blank">Open Report</a></td>
+    </tr><tr data-channel="website">
+      <td><strong>local-smoke-2026-12-24T06-52-55-911Z</strong></td>
+      <td>WEBSITE</td>
+      <td>local</td>
+      <td>All Configured APIs</td>
+      <td>SMOKE</td>
+      <td>46</td>
+      <td>15.22%</td>
+      <td>7.86</td>
+      <td>3.11 ms</td>
+      <td>15.38 ms</td>
+      <td><span class="badge b-fail">FAIL</span></td>
+      <td><a href="C:/personal/k6/reports/html/local-smoke-2026-12-24T06-52-55-911Z.html" target="_blank">Open Report</a></td>
+    </tr></tbody>
+    </table>
+  </div>
+</div>
+<script>
+function filterRows(ch, btn) {
+  document.querySelectorAll('.btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('tbody tr[data-channel]').forEach(tr => {
+    tr.style.display = (ch === 'all' || tr.dataset.channel === ch) ? '' : 'none';
+  });
+}
+</script>
+</body>
+</html>

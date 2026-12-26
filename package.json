@@ -36,8 +36,12 @@
     "report:history": "node load-testing/utils/report-generator.js --history-only",
     "report:compare": "node load-testing/scripts/compare-reports.js",
     "monitor:pg": "node load-testing/database/postgres-monitor.js --once",
-    "monitor:docker": "powershell -ExecutionPolicy Bypass -File load-testing/monitoring/docker-monitor.ps1 -Once",
-    "mock:server": "node load-testing/scripts/mock-server.js"
+    "monitor:docker": "node load-testing/scripts/monitor-docker.js --once",
+    "mock:server": "node load-testing/scripts/mock-server.js",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test:unit": "node --test backend/tests/*.test.js backend/modules/database/tests/*.test.js"
   },
   "keywords": [
     "k6",
@@ -58,5 +62,13 @@
     "mongodb": "^7.10.1",
     "mysql2": "^3.27.0",
     "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "esbuild": "^0.24.2",
+    "eslint": "^9.39.5",
+    "globals": "^17.15.1",
+    "prettier": "^3.10.3",
+    "zod": "^3.25.76"
   }
 }

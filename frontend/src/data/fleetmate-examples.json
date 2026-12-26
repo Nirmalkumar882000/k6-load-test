@@ -1,0 +1,1532 @@
+{
+  "POST /api/v1/ai-chat/ask": {
+    "payload": {
+      "message": "example",
+      "conversationId": "00000000-0000-4000-8000-000000000000"
+    }
+  },
+  "POST /api/v1/auth/otp/request": {
+    "payload": {
+      "channel": "sms",
+      "phone": "9876543210",
+      "handoffCode": "example"
+    }
+  },
+  "POST /api/v1/auth/handoff/preview": {
+    "payload": {
+      "handoffCode": "example"
+    }
+  },
+  "POST /api/v1/auth/otp/verify": {
+    "payload": {
+      "challengeId": "00000000-0000-4000-8000-000000000000",
+      "code": "example",
+      "deviceId": "00000000-0000-4000-8000-000000000000",
+      "platform": "unknown",
+      "preferredOrganizationId": "00000000-0000-4000-8000-000000000000",
+      "handoffCode": "example"
+    }
+  },
+  "POST /api/v1/auth/sso/exchange": {
+    "payload": {
+      "code": "example"
+    }
+  },
+  "POST /api/v1/auth/register": {
+    "payload": {
+      "registrationToken": "example",
+      "firstName": "example",
+      "lastName": "example",
+      "location": "example",
+      "postcode": "example",
+      "organizationName": "example",
+      "email": "user@example.com",
+      "logoDataUrl": "https://example.com",
+      "contactPhone": "9876543210",
+      "contactEmail": "user@example.com",
+      "city": "example",
+      "registeredAddress": "example",
+      "entityType": "proprietorship",
+      "gstNumber": "example",
+      "businessModel": "contract_logistics",
+      "fleetSize": "1_5",
+      "vehicleTypes": [
+        "TRUCK"
+      ],
+      "branchType": "single_location",
+      "productKind": "fleet",
+      "deviceId": "00000000-0000-4000-8000-000000000000",
+      "platform": "unknown"
+    }
+  },
+  "POST /api/v1/auth/register/name-available": {
+    "payload": {
+      "registrationToken": "example",
+      "organizationName": "example"
+    }
+  },
+  "POST /api/v1/auth/token/refresh": {
+    "payload": {
+      "refreshToken": "example",
+      "deviceId": "00000000-0000-4000-8000-000000000000",
+      "platform": "unknown"
+    }
+  },
+  "POST /api/v1/auth/logout": {
+    "payload": {
+      "refreshToken": "example"
+    }
+  },
+  "PATCH /api/v1/auth/me": {
+    "payload": {
+      "name": "example",
+      "email": "user@example.com",
+      "preferredLanguage": "en"
+    }
+  },
+  "POST /api/v1/auth/me/erase": {
+    "payload": {
+      "confirm": "ERASE MY ACCOUNT"
+    }
+  },
+  "POST /api/v1/auth/link/request": {
+    "payload": {
+      "phone": "9876543210"
+    }
+  },
+  "POST /api/v1/auth/link/verify": {
+    "payload": {
+      "code": "example"
+    }
+  },
+  "POST /api/v1/cleaners": {
+    "payload": {
+      "name": "example",
+      "mobile": "9876543210",
+      "address": "example",
+      "paymentType": "monthly",
+      "monthlySalaryPaise": 0,
+      "battaRatePaise": 0
+    }
+  },
+  "PATCH /api/v1/cleaners/:p/payment": {
+    "payload": {
+      "paymentType": "monthly",
+      "monthlySalaryPaise": 0,
+      "battaRatePaise": 0
+    }
+  },
+  "POST /api/v1/conductors": {
+    "payload": {
+      "name": "example",
+      "mobile": "9876543210",
+      "address": "example",
+      "paymentType": "monthly",
+      "monthlySalaryPaise": 0,
+      "battaRatePaise": 0
+    }
+  },
+  "PATCH /api/v1/conductors/:p/payment": {
+    "payload": {
+      "paymentType": "monthly",
+      "monthlySalaryPaise": 0,
+      "battaRatePaise": 0
+    }
+  },
+  "POST /api/v1/delivery-plans/:p/trip": {
+    "payload": {
+      "vehicleId": "00000000-0000-4000-8000-000000000000",
+      "driverId": "00000000-0000-4000-8000-000000000000",
+      "cleanerId": "00000000-0000-4000-8000-000000000000",
+      "tripDate": "2026-01-01",
+      "driverBaseSalary": 0,
+      "driverBatta": 0,
+      "driverExtraPayments": [
+        {
+          "label": "example",
+          "amountPaise": 0
+        }
+      ],
+      "cleanerBaseSalary": 0,
+      "cleanerBatta": 0,
+      "cleanerExtraPayments": [
+        {
+          "label": "example",
+          "amountPaise": 0
+        }
+      ],
+      "cleanerTotalSalaryBatta": 0,
+      "notes": "example",
+      "loadingChargesPaise": 0,
+      "driverTotalSalaryBatta": 0
+    }
+  },
+  "PATCH /api/v1/delivery-plans/:p/trip": {
+    "payload": {
+      "vehicleId": "00000000-0000-4000-8000-000000000000",
+      "driverId": "00000000-0000-4000-8000-000000000000",
+      "cleanerId": "00000000-0000-4000-8000-000000000000",
+      "tripDate": "2026-01-01",
+      "driverBaseSalary": 0,
+      "driverBatta": 0,
+      "driverExtraPayments": [
+        {
+          "label": "example",
+          "amountPaise": 0
+        }
+      ],
+      "cleanerBaseSalary": 0,
+      "cleanerBatta": 0,
+      "cleanerExtraPayments": [
+        {
+          "label": "example",
+          "amountPaise": 0
+        }
+      ],
+      "cleanerTotalSalaryBatta": 0,
+      "notes": "example",
+      "loadingChargesPaise": 0,
+      "driverTotalSalaryBatta": 0
+    }
+  },
+  "POST /api/v1/fuel-entries": {
+    "payload": {
+      "vehicleId": "00000000-0000-4000-8000-000000000000",
+      "tripId": "00000000-0000-4000-8000-000000000000",
+      "driverId": "00000000-0000-4000-8000-000000000000",
+      "entryDate": "2026-01-01",
+      "ratePerLitrePaise": 0,
+      "quantityLitres": 0,
+      "amountPaise": 0,
+      "vendorName": "example",
+      "paymentMode": "CASH",
+      "vendorId": "00000000-0000-4000-8000-000000000000",
+      "bankId": "00000000-0000-4000-8000-000000000000",
+      "bankName": "example",
+      "odometerKm": 0,
+      "isFullTank": true,
+      "billPhotoUrl": "https://example.com",
+      "notes": "example",
+      "status": "recorded"
+    }
+  },
+  "PATCH /api/v1/fuel-entries/:p": {
+    "payload": {
+      "tripId": "00000000-0000-4000-8000-000000000000",
+      "driverId": "00000000-0000-4000-8000-000000000000",
+      "ratePerLitrePaise": 0,
+      "quantityLitres": 0,
+      "amountPaise": 0,
+      "vendorName": "example",
+      "paymentMode": "CASH",
+      "vendorId": "00000000-0000-4000-8000-000000000000",
+      "bankId": "00000000-0000-4000-8000-000000000000",
+      "bankName": "example",
+      "odometerKm": 0,
+      "isFullTank": true,
+      "billPhotoUrl": "https://example.com",
+      "notes": "example",
+      "status": "draft"
+    }
+  },
+  "POST /api/v1/drivers": {
+    "payload": {
+      "name": "example",
+      "mobile": "9876543210",
+      "licenseNumber": "example",
+      "licenseExpiryDate": "2026-01-01",
+      "address": "example",
+      "paymentType": "monthly",
+      "monthlySalaryPaise": 0,
+      "battaRatePaise": 0
+    }
+  },
+  "PATCH /api/v1/drivers/:p/payment": {
+    "payload": {
+      "paymentType": "monthly",
+      "monthlySalaryPaise": 0,
+      "battaRatePaise": 0
+    }
+  },
+  "POST /api/v1/drivers/:p/verify": {
+    "payload": {
+      "licenseNumber": "example",
+      "licenseExpiryDate": "2026-01-01",
+      "licenseType": "LMV",
+      "licenseIssueDate": "2026-01-01",
+      "experienceYears": 0
+    }
+  },
+  "POST /api/v1/expenses": {
+    "payload": {
+      "vehicleId": "00000000-0000-4000-8000-000000000000",
+      "expenseDate": "2026-01-01",
+      "category": "SERVICE",
+      "description": "example",
+      "billAmountPaise": 0,
+      "loanInstallmentNumber": 1,
+      "leasePaymentNumber": 1,
+      "vendorName": "example",
+      "billNumber": "example",
+      "paymentMode": "CASH",
+      "vendorId": "00000000-0000-4000-8000-000000000000",
+      "bankId": "00000000-0000-4000-8000-000000000000",
+      "bankName": "example",
+      "billPhotoUrl": "https://example.com",
+      "notes": "example",
+      "nextServiceDueDate": "2026-01-01",
+      "warrantyMonths": 1,
+      "warrantyCovers": "example",
+      "warrantyExpiryDate": "2026-01-01",
+      "status": "recorded"
+    }
+  },
+  "PATCH /api/v1/expenses/:p": {
+    "payload": {
+      "vehicleId": "00000000-0000-4000-8000-000000000000",
+      "expenseDate": "2026-01-01",
+      "category": "SERVICE",
+      "description": "example",
+      "billAmountPaise": 0,
+      "loanInstallmentNumber": 1,
+      "leasePaymentNumber": 1,
+      "vendorName": "example",
+      "billNumber": "example",
+      "paymentMode": "CASH",
+      "vendorId": "00000000-0000-4000-8000-000000000000",
+      "bankId": "00000000-0000-4000-8000-000000000000",
+      "bankName": "example",
+      "billPhotoUrl": "https://example.com",
+      "notes": "example",
+      "nextServiceDueDate": "2026-01-01",
+      "warrantyMonths": 1,
+      "warrantyCovers": "example",
+      "warrantyExpiryDate": "2026-01-01",
+      "status": "recorded"
+    }
+  },
+  "POST /api/v1/integrations/kattuman/connect": {
+    "payload": {
+      "handoffCode": "example"
+    }
+  },
+  "PUT /api/v1/invoices/settings": {
+    "payload": {
+      "logoUrl": null,
+      "primaryColor": "example",
+      "accentColor": "example",
+      "layout": "classic",
+      "design": {
+        "fontFamily": "helvetica",
+        "baseFontSize": 8,
+        "textColor": "example",
+        "headerAlign": "left",
+        "logoSize": "small",
+        "tableStyle": "filled",
+        "totalsStyle": "box",
+        "showTripDetails": false,
+        "showCargo": false,
+        "showAmountInWords": false,
+        "plainTitle": "example"
+      },
+      "title": "example",
+      "businessName": "example",
+      "businessAddress": "example",
+      "businessGstin": "example",
+      "businessPhone": "9876543210",
+      "businessEmail": "user@example.com",
+      "footerNote": "example",
+      "terms": "example",
+      "bankDetails": "example",
+      "signatureLabel": "example",
+      "numberPrefix": "example",
+      "defaultGstRateBps": 0,
+      "showGst": false,
+      "showBank": false,
+      "showTerms": false,
+      "showSignature": false,
+      "labels": {
+        "billTo": "example",
+        "description": "example",
+        "quantity": "example",
+        "rate": "example",
+        "amount": "example",
+        "total": "example"
+      }
+    }
+  },
+  "POST /api/v1/invoices/design-preview": {
+    "payload": {
+      "template": {
+        "logoUrl": null,
+        "primaryColor": "example",
+        "accentColor": "example",
+        "layout": "classic",
+        "design": {
+          "fontFamily": "helvetica",
+          "baseFontSize": 8,
+          "textColor": "example",
+          "headerAlign": "left",
+          "logoSize": "small",
+          "tableStyle": "filled",
+          "totalsStyle": "box",
+          "showTripDetails": false,
+          "showCargo": false,
+          "showAmountInWords": false,
+          "plainTitle": "example"
+        },
+        "title": "example",
+        "businessName": "example",
+        "businessAddress": "example",
+        "businessGstin": "example",
+        "businessPhone": "9876543210",
+        "businessEmail": "user@example.com",
+        "footerNote": "example",
+        "terms": "example",
+        "bankDetails": "example",
+        "signatureLabel": "example",
+        "numberPrefix": "example",
+        "defaultGstRateBps": 0,
+        "showGst": false,
+        "showBank": false,
+        "showTerms": false,
+        "showSignature": false,
+        "labels": {
+          "billTo": "example",
+          "description": "example",
+          "quantity": "example",
+          "rate": "example",
+          "amount": "example",
+          "total": "example"
+        }
+      },
+      "withGst": false
+    }
+  },
+  "POST /api/v1/invoices": {
+    "payload": {
+      "tripId": "00000000-0000-4000-8000-000000000000",
+      "issueDate": "2026-01-01",
+      "dueDate": null,
+      "customerName": "example",
+      "customerAddress": "example",
+      "customerState": "example",
+      "customerGstin": "example",
+      "customerPhone": "9876543210",
+      "customerEmail": "user@example.com",
+      "hsnSac": null,
+      "items": [
+        {
+          "description": "example",
+          "quantity": 0,
+          "ratePaise": 0
+        }
+      ],
+      "taxMode": "none",
+      "gstRateBps": 0,
+      "notes": "example"
+    }
+  },
+  "PATCH /api/v1/invoices/:p": {
+    "payload": {
+      "issueDate": "2026-01-01",
+      "dueDate": null,
+      "customerName": "example",
+      "customerAddress": "example",
+      "customerState": "example",
+      "customerGstin": "example",
+      "customerPhone": "9876543210",
+      "customerEmail": "user@example.com",
+      "hsnSac": null,
+      "items": [
+        {
+          "description": "example",
+          "quantity": 0,
+          "ratePaise": 0
+        }
+      ],
+      "taxMode": "none",
+      "gstRateBps": 0,
+      "notes": "example"
+    }
+  },
+  "POST /api/v1/organizations/roles": {
+    "payload": {
+      "name": "example",
+      "description": "example",
+      "permissions": [
+        "dashboard:read"
+      ]
+    }
+  },
+  "PUT /api/v1/organizations/roles/system/:p": {
+    "payload": {
+      "permissions": [
+        "dashboard:read"
+      ]
+    }
+  },
+  "PATCH /api/v1/organizations/roles/:p": {
+    "payload": {
+      "name": "example",
+      "description": "example",
+      "permissions": [
+        "dashboard:read"
+      ]
+    }
+  },
+  "PATCH /api/v1/organizations/fleet-profile": {
+    "payload": {
+      "fleetSize": "1_5"
+    }
+  },
+  "PATCH /api/v1/organizations/name": {
+    "payload": {
+      "organizationName": "example"
+    }
+  },
+  "PUT /api/v1/organizations/logo": {
+    "payload": {
+      "logoDataUrl": "https://example.com"
+    }
+  },
+  "PATCH /api/v1/organizations/members/:p/role": {
+    "payload": {
+      "role": "owner",
+      "customRoleId": "00000000-0000-4000-8000-000000000000",
+      "permissions": [
+        "dashboard:read"
+      ]
+    }
+  },
+  "PATCH /api/v1/organizations/members/:p/status": {
+    "payload": {
+      "status": "active"
+    }
+  },
+  "PATCH /api/v1/organizations/members/:p/portal-access": {
+    "payload": {
+      "portalAccess": false
+    }
+  },
+  "POST /api/v1/organizations/members": {
+    "payload": {
+      "phone": "9876543210",
+      "role": "owner",
+      "customRoleId": "00000000-0000-4000-8000-000000000000",
+      "fullName": "example",
+      "baseSalaryPaise": 0,
+      "paymentType": "monthly",
+      "battaRatePaise": 0,
+      "mobileAppAccess": false
+    }
+  },
+  "POST /api/v1/organizations/invitations": {
+    "payload": {
+      "channel": "sms",
+      "phone": "9876543210",
+      "role": "owner",
+      "customRoleId": "00000000-0000-4000-8000-000000000000",
+      "permissions": [
+        "dashboard:read"
+      ],
+      "fullName": "example",
+      "baseSalaryPaise": 0,
+      "paymentType": "monthly",
+      "battaRatePaise": 0
+    }
+  },
+  "POST /api/v1/organizations": {
+    "payload": {
+      "organizationName": "example",
+      "logoDataUrl": "https://example.com",
+      "contactPhone": "9876543210",
+      "contactEmail": "user@example.com",
+      "city": "example",
+      "registeredAddress": "example",
+      "entityType": "proprietorship",
+      "gstNumber": "example",
+      "businessModel": "contract_logistics",
+      "fleetSize": "1_5",
+      "vehicleTypes": [
+        "TRUCK"
+      ],
+      "branchType": "single_location",
+      "productKind": "fleet",
+      "deviceId": "00000000-0000-4000-8000-000000000000",
+      "platform": "unknown"
+    }
+  },
+  "POST /api/v1/organizations/switch": {
+    "payload": {
+      "organizationId": "00000000-0000-4000-8000-000000000000",
+      "deviceId": "00000000-0000-4000-8000-000000000000",
+      "platform": "unknown"
+    }
+  },
+  "POST /api/v1/organizations/invitations/accept": {
+    "payload": {
+      "invitationId": "00000000-0000-4000-8000-000000000000",
+      "deviceId": "00000000-0000-4000-8000-000000000000",
+      "platform": "unknown"
+    }
+  },
+  "POST /api/v1/pricing/subscription-payments": {
+    "payload": {
+      "vehicleCount": 1,
+      "durationValue": 1,
+      "durationUnit": "months",
+      "smsPackId": "00000000-0000-4000-8000-000000000000"
+    }
+  },
+  "POST /api/v1/pricing/subscription-payments/:p/verify": {
+    "payload": {
+      "razorpayPaymentId": "00000000-0000-4000-8000-000000000000",
+      "razorpaySignature": "example"
+    }
+  },
+  "POST /api/v1/schools": {
+    "payload": {
+      "name": "example",
+      "code": "example",
+      "address": "example",
+      "latitude": -90,
+      "longitude": -180,
+      "city": "example",
+      "contactName": "example",
+      "contactPhone": "9876543210"
+    }
+  },
+  "PATCH /api/v1/schools/:p": {
+    "payload": {
+      "name": "example",
+      "code": "example",
+      "address": "example",
+      "latitude": -90,
+      "longitude": -180,
+      "city": "example",
+      "contactName": "example",
+      "contactPhone": "9876543210",
+      "status": "active"
+    }
+  },
+  "POST /api/v1/schools/:p/payments": {
+    "payload": {
+      "paidOn": "example",
+      "amountPaise": 0,
+      "paymentMode": "CASH",
+      "note": "example"
+    }
+  },
+  "PUT /api/v1/schools/:p/fee-plan": {
+    "payload": {
+      "frequency": "monthly",
+      "amountPaise": 0,
+      "firstDueDate": "2026-01-01",
+      "instalmentCount": 1,
+      "reminderDaysBefore": 7,
+      "distanceBands": [
+        {
+          "upToKm": 0,
+          "amountPaise": 0
+        }
+      ]
+    }
+  },
+  "POST /api/v1/schools/:p/fee-payments": {
+    "payload": {
+      "studentId": "00000000-0000-4000-8000-000000000000",
+      "instalmentNo": 1,
+      "amountPaise": 0,
+      "paidOn": "example",
+      "paymentMode": "CASH",
+      "note": "example"
+    }
+  },
+  "POST /api/v1/school-permissions": {
+    "payload": {
+      "name": "example",
+      "description": "example",
+      "allSchools": false,
+      "schoolIds": [
+        "example"
+      ],
+      "enabled": true
+    }
+  },
+  "PATCH /api/v1/school-permissions/:p": {
+    "payload": {
+      "name": "example",
+      "description": "example",
+      "allSchools": false,
+      "schoolIds": [
+        "example"
+      ],
+      "enabled": false
+    }
+  },
+  "POST /api/v1/routes": {
+    "payload": {
+      "schoolId": "00000000-0000-4000-8000-000000000000",
+      "name": "example",
+      "code": "example",
+      "colour": "example"
+    }
+  },
+  "PATCH /api/v1/routes/:p": {
+    "payload": {
+      "schoolId": "00000000-0000-4000-8000-000000000000",
+      "name": "example",
+      "code": "example",
+      "colour": "example",
+      "status": "active"
+    }
+  },
+  "PUT /api/v1/routes/:p/stops": {
+    "payload": {
+      "stops": [
+        {
+          "id": "00000000-0000-4000-8000-000000000000",
+          "name": "example",
+          "nameTa": "example",
+          "landmark": "example",
+          "latitude": -90,
+          "longitude": -180,
+          "radiusM": 20,
+          "seqMorning": 1,
+          "seqAfternoon": 1,
+          "plannedTimeMorning": "08:00",
+          "plannedTimeAfternoon": "08:00",
+          "isSchool": false
+        }
+      ]
+    }
+  },
+  "POST /api/v1/route-schedules": {
+    "payload": {
+      "routeId": "00000000-0000-4000-8000-000000000000",
+      "session": "morning",
+      "daysOfWeek": 1,
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": "2026-01-01",
+      "vehicleId": "00000000-0000-4000-8000-000000000000",
+      "busNumber": "example",
+      "driverId": "00000000-0000-4000-8000-000000000000",
+      "conductorId": "00000000-0000-4000-8000-000000000000",
+      "startTime": "08:00"
+    }
+  },
+  "PATCH /api/v1/route-schedules/:p": {
+    "payload": {
+      "daysOfWeek": 1,
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": "2026-01-01",
+      "vehicleId": "00000000-0000-4000-8000-000000000000",
+      "busNumber": "example",
+      "driverId": "00000000-0000-4000-8000-000000000000",
+      "conductorId": "00000000-0000-4000-8000-000000000000",
+      "startTime": "08:00",
+      "status": "active"
+    }
+  },
+  "PUT /api/v1/route-schedules/:p/exceptions/:p": {
+    "payload": {
+      "kind": "cancel",
+      "vehicleId": "00000000-0000-4000-8000-000000000000",
+      "driverId": "00000000-0000-4000-8000-000000000000",
+      "conductorId": "00000000-0000-4000-8000-000000000000",
+      "startTime": "08:00"
+    }
+  },
+  "PUT /api/v1/school-calendar": {
+    "payload": {
+      "year": 2000,
+      "entries": [
+        {
+          "date": "2026-01-01",
+          "session": "morning",
+          "kind": "holiday",
+          "title": "example",
+          "startTimeOverride": "08:00"
+        }
+      ]
+    }
+  },
+  "PUT /api/v1/school-settings": {
+    "payload": {
+      "nearMinutes": 1,
+      "nearKm": 0.1,
+      "leaveCutoffMorning": "example",
+      "leaveCutoffAfternoon": "example",
+      "speedLimitKmh": 10
+    }
+  },
+  "PATCH /api/v1/school-runs/:p/assignment": {
+    "payload": {
+      "vehicleId": "00000000-0000-4000-8000-000000000000",
+      "driverId": "00000000-0000-4000-8000-000000000000",
+      "conductorId": "00000000-0000-4000-8000-000000000000"
+    }
+  },
+  "POST /api/v1/school-runs/:p/transfer": {
+    "payload": {
+      "vehicleId": "00000000-0000-4000-8000-000000000000",
+      "driverId": "00000000-0000-4000-8000-000000000000",
+      "note": "example"
+    }
+  },
+  "POST /api/v1/school-runs/:p/locations": {
+    "payload": {
+      "points": [
+        {
+          "latitude": -90,
+          "longitude": -180,
+          "accuracyM": 0,
+          "recordedAt": "example"
+        }
+      ]
+    }
+  },
+  "POST /api/v1/school-runs/:p/attendance": {
+    "payload": {
+      "marks": [
+        {
+          "clientEventId": "00000000-0000-4000-8000-000000000000",
+          "studentId": "00000000-0000-4000-8000-000000000000",
+          "status": "boarded",
+          "at": "example",
+          "guardianId": "00000000-0000-4000-8000-000000000000"
+        }
+      ]
+    }
+  },
+  "POST /api/v1/school-runs/:p/missing": {
+    "payload": {
+      "studentId": "00000000-0000-4000-8000-000000000000"
+    }
+  },
+  "POST /api/v1/school-runs/:p/messages": {
+    "payload": {
+      "studentId": "00000000-0000-4000-8000-000000000000",
+      "body": "example"
+    }
+  },
+  "POST /api/v1/school-runs/:p/conductor/locations": {
+    "payload": {
+      "points": [
+        {
+          "latitude": -90,
+          "longitude": -180,
+          "accuracyM": 0,
+          "recordedAt": "example"
+        }
+      ]
+    }
+  },
+  "POST /api/v1/school-runs/:p/incidents": {
+    "payload": {
+      "kind": "breakdown",
+      "note": "example",
+      "latitude": -90,
+      "longitude": -180
+    }
+  },
+  "POST /api/v1/student-leaves": {
+    "payload": {
+      "studentId": "00000000-0000-4000-8000-000000000000",
+      "dateFrom": "2026-01-01",
+      "dateTo": "2026-01-01",
+      "session": "morning",
+      "reason": "example"
+    }
+  },
+  "POST /api/v1/run-incidents/acknowledge": {
+    "payload": {
+      "ids": [
+        "example"
+      ]
+    }
+  },
+  "POST /api/v1/run-incidents/:p/resolve": {
+    "payload": {
+      "note": "example",
+      "costRupees": 0
+    }
+  },
+  "POST /api/v1/my-children/:p/temporary-boarding": {
+    "payload": {
+      "runId": "00000000-0000-4000-8000-000000000000",
+      "stopId": "00000000-0000-4000-8000-000000000000"
+    }
+  },
+  "POST /api/v1/my-children/:p/boarding-scan": {
+    "payload": {
+      "code": "example"
+    }
+  },
+  "POST /api/v1/my-children/:p/runs/:p/arrival": {
+    "payload": {
+      "confirmation": "reached"
+    }
+  },
+  "POST /api/v1/my-children/:p/leaves": {
+    "payload": {
+      "dateFrom": "2026-01-01",
+      "dateTo": "2026-01-01",
+      "session": "morning",
+      "reason": "example"
+    }
+  },
+  "POST /api/v1/my-children/:p/messages": {
+    "payload": {
+      "kind": "reply_wait",
+      "body": "example",
+      "clientEventId": "00000000-0000-4000-8000-000000000000"
+    }
+  },
+  "POST /api/v1/my-children/:p/feedback": {
+    "payload": {
+      "category": "overspeed_driver",
+      "body": "example"
+    }
+  },
+  "POST /api/v1/transport-notices": {
+    "payload": {
+      "title": "example",
+      "body": "example",
+      "audience": "parents"
+    }
+  },
+  "POST /api/v1/temporary-boarding/:p/decision": {
+    "payload": {
+      "decision": "approve",
+      "standing": false
+    }
+  },
+  "POST /api/v1/staff/payments": {
+    "payload": {
+      "kind": "advance",
+      "userIds": [
+        "example"
+      ],
+      "amountPaise": 0,
+      "paymentDate": "2026-01-01",
+      "payeeName": "example",
+      "billNumber": "example",
+      "paymentMode": "CASH",
+      "billPhotoUrl": "https://example.com",
+      "description": "example",
+      "bonusOccasion": "diwali"
+    }
+  },
+  "POST /api/v1/staff/settlements": {
+    "payload": {
+      "userId": "00000000-0000-4000-8000-000000000000",
+      "basicSalaryPaise": 0,
+      "battaPaise": 0,
+      "advancePaise": 0,
+      "periodFrom": "2026-01-01",
+      "settlementDate": "2026-01-01"
+    }
+  },
+  "PUT /api/v1/staff/attendance": {
+    "payload": {
+      "date": "2026-01-01",
+      "marks": [
+        {
+          "staffKind": "member",
+          "staffId": "00000000-0000-4000-8000-000000000000",
+          "status": "present",
+          "note": "example"
+        }
+      ]
+    }
+  },
+  "POST /api/v1/staff/leaves": {
+    "payload": {
+      "staffKind": "member",
+      "staffId": "00000000-0000-4000-8000-000000000000",
+      "kind": "leave",
+      "leaveType": "casual",
+      "fromDate": "2026-01-01",
+      "toDate": "2026-01-01",
+      "dayPart": "full",
+      "reason": "example"
+    }
+  },
+  "POST /api/v1/students": {
+    "payload": {
+      "schoolId": "00000000-0000-4000-8000-000000000000",
+      "personType": "student",
+      "admissionNumber": "example",
+      "fullName": "example",
+      "className": "example",
+      "section": "example",
+      "department": "example",
+      "designation": "example",
+      "mobile": "9876543210",
+      "dateOfBirth": "2026-01-01",
+      "photoFileId": "00000000-0000-4000-8000-000000000000",
+      "mayAlightUnattended": false,
+      "notes": "example"
+    }
+  },
+  "POST /api/v1/students/import": {
+    "payload": {
+      "schoolId": "00000000-0000-4000-8000-000000000000",
+      "personType": "student",
+      "rows": [
+        {}
+      ]
+    }
+  },
+  "PATCH /api/v1/students/:p": {
+    "payload": {
+      "schoolId": "00000000-0000-4000-8000-000000000000",
+      "admissionNumber": "example",
+      "fullName": "example",
+      "className": "example",
+      "section": "example",
+      "department": "example",
+      "designation": "example",
+      "mobile": "9876543210",
+      "dateOfBirth": "2026-01-01",
+      "photoFileId": "00000000-0000-4000-8000-000000000000",
+      "mayAlightUnattended": false,
+      "notes": "example",
+      "status": "active",
+      "consentRecorded": true
+    }
+  },
+  "PUT /api/v1/students/:p/guardians": {
+    "payload": {
+      "guardians": [
+        {
+          "id": "00000000-0000-4000-8000-000000000000",
+          "name": "example",
+          "relation": "example",
+          "mobile": "9876543210",
+          "isPrimary": false,
+          "canCollect": false
+        }
+      ]
+    }
+  },
+  "PUT /api/v1/students/:p/assignments": {
+    "payload": {
+      "assignments": [
+        {
+          "routeId": "00000000-0000-4000-8000-000000000000",
+          "session": "morning",
+          "stopId": "00000000-0000-4000-8000-000000000000",
+          "busNumber": "example",
+          "daysOfWeek": 1,
+          "effectiveFrom": "2026-01-01",
+          "effectiveTo": "2026-01-01",
+          "isStanding": false,
+          "status": "active"
+        }
+      ]
+    }
+  },
+  "PUT /api/v1/trips/:p/cargo": {
+    "payload": {
+      "businessType": "stock_holding",
+      "items": [],
+      "bookings": []
+    }
+  },
+  "POST /api/v1/trips/:p/cargo/items": {
+    "payload": {
+      "id": "00000000-0000-4000-8000-000000000000",
+      "itemName": "example",
+      "itemCode": "example",
+      "description": "example",
+      "category": "example",
+      "quantity": 0,
+      "unit": "example",
+      "packageCount": 0,
+      "grossWeightKg": 0,
+      "netWeightKg": 0,
+      "unitPricePaise": 0,
+      "purchaseRatePaise": 0,
+      "sellingRatePaise": 0,
+      "loadingLocation": "example",
+      "deliveryLocation": "example",
+      "supplierName": "example",
+      "customerName": "example",
+      "loadedQuantity": 0,
+      "deliveredQuantity": 0,
+      "returnedQuantity": 0,
+      "damagedQuantity": 0,
+      "lrNumber": "example",
+      "invoiceNumber": "example",
+      "challanNumber": "example",
+      "freightChargePaise": 0,
+      "loadingChargePaise": 0,
+      "unloadingChargePaise": 0,
+      "loadingStatus": "pending",
+      "deliveryStatus": "pending",
+      "remarks": "example"
+    }
+  },
+  "PATCH /api/v1/trips/:p/cargo/items/:p": {
+    "payload": {
+      "itemName": "example",
+      "itemCode": "example",
+      "description": "example",
+      "category": "example",
+      "quantity": 0,
+      "unit": "example",
+      "packageCount": 0,
+      "grossWeightKg": 0,
+      "netWeightKg": 0,
+      "unitPricePaise": 0,
+      "purchaseRatePaise": 0,
+      "sellingRatePaise": 0,
+      "loadingLocation": "example",
+      "deliveryLocation": "example",
+      "supplierName": "example",
+      "customerName": "example",
+      "loadedQuantity": 0,
+      "deliveredQuantity": 0,
+      "returnedQuantity": 0,
+      "damagedQuantity": 0,
+      "lrNumber": "example",
+      "invoiceNumber": "example",
+      "challanNumber": "example",
+      "freightChargePaise": 0,
+      "loadingChargePaise": 0,
+      "unloadingChargePaise": 0,
+      "loadingStatus": "pending",
+      "deliveryStatus": "pending",
+      "remarks": "example"
+    }
+  },
+  "POST /api/v1/trips/:p/cargo/bookings": {
+    "payload": {
+      "id": "00000000-0000-4000-8000-000000000000",
+      "customerName": "example",
+      "contactNumber": "example",
+      "pickupLocation": "example",
+      "dropLocation": "example",
+      "passengerCount": 1,
+      "bookingReference": "example",
+      "fareAmountPaise": 0,
+      "advancePaidPaise": 0,
+      "notes": "example"
+    }
+  },
+  "PATCH /api/v1/trips/:p/cargo/bookings/:p": {
+    "payload": {
+      "customerName": "example",
+      "contactNumber": "example",
+      "pickupLocation": "example",
+      "dropLocation": "example",
+      "passengerCount": 1,
+      "bookingReference": "example",
+      "fareAmountPaise": 0,
+      "advancePaidPaise": 0,
+      "notes": "example"
+    }
+  },
+  "POST /api/v1/trips/:p/start": {
+    "payload": {
+      "latitude": -90,
+      "longitude": -180,
+      "accuracyM": 0,
+      "signature": "example"
+    }
+  },
+  "POST /api/v1/trips/:p/locations": {
+    "payload": {
+      "points": [
+        {
+          "latitude": -90,
+          "longitude": -180,
+          "accuracyM": 0,
+          "recordedAt": "example"
+        }
+      ]
+    }
+  },
+  "POST /api/v1/trips/:p/stops/:p/deliver": {
+    "payload": {
+      "clientEventId": "00000000-0000-4000-8000-000000000000",
+      "items": [
+        {
+          "itemId": "00000000-0000-4000-8000-000000000000",
+          "delivered": false,
+          "deliveredKg": 0
+        }
+      ],
+      "note": "example",
+      "cashCollectedPaise": 0,
+      "upiCollectedPaise": 0,
+      "upiReference": "example",
+      "paymentNote": "example"
+    }
+  },
+  "POST /api/v1/trips/:p/stops/:p/proofs": {
+    "payload": {
+      "imageDataUrl": "https://example.com"
+    }
+  },
+  "POST /api/v1/trips/:p/complete": {
+    "payload": {
+      "receiverName": "example",
+      "signature": "example",
+      "latitude": -90,
+      "longitude": -180
+    }
+  },
+  "POST /api/v1/trips/:p/photos": {
+    "payload": {
+      "imageDataUrl": "https://example.com"
+    }
+  },
+  "PATCH /api/v1/trips/:p": {
+    "payload": {
+      "vehicleId": null,
+      "driverId": null,
+      "cleanerId": null,
+      "hireType": null,
+      "tripDate": null,
+      "tripEndDate": null,
+      "distanceKm": null,
+      "fromCity": null,
+      "toCity": null,
+      "latitude": null,
+      "longitude": null,
+      "digipin": null,
+      "fromLatitude": null,
+      "fromLongitude": null,
+      "fromPincode": null,
+      "toLatitude": null,
+      "toLongitude": null,
+      "toPincode": null,
+      "formBillNumber": null,
+      "purchaseBillNumber": null,
+      "purchaseBillAmount": null,
+      "loadValuePaise": null,
+      "hireBookings": null,
+      "driverBaseSalary": null,
+      "driverBatta": null,
+      "driverExtraPayments": null,
+      "driverTotalSalaryBatta": null,
+      "cleanerBaseSalary": null,
+      "cleanerBatta": null,
+      "cleanerExtraPayments": null,
+      "cleanerTotalSalaryBatta": null,
+      "loadingExpense": null,
+      "otherExpense": null,
+      "extraExpenses": null,
+      "formBillFileUrl": null,
+      "purchaseBillFileUrl": null,
+      "notes": null,
+      "status": null
+    }
+  },
+  "POST /api/v1/uploads/presign": {
+    "payload": {
+      "topic": "example",
+      "entityId": "00000000-0000-4000-8000-000000000000",
+      "subFolder": "example",
+      "fileName": "example",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 0
+    }
+  },
+  "POST /api/v1/uploads/confirm": {
+    "payload": {
+      "topic": "example",
+      "entityId": "00000000-0000-4000-8000-000000000000",
+      "subFolder": "example",
+      "key": "example",
+      "fileName": "example",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 0
+    }
+  },
+  "POST /api/v1/vehicles": {
+    "payload": {
+      "integrationId": "00000000-0000-4000-8000-000000000000",
+      "vehicleNumber": "example",
+      "vehicleType": "TRUCK",
+      "make": "example",
+      "model": "example",
+      "manufacturingYear": 1900,
+      "fuelType": "DIESEL",
+      "chassisNumber": "example",
+      "engineNumber": "example",
+      "color": "example",
+      "seatingCapacity": 0,
+      "loadCapacityTon": 0,
+      "odometerKm": 0,
+      "fuelTankCapacity": 0,
+      "photoUrl": "https://example.com",
+      "photos": [
+        {
+          "fileUrl": "https://example.com",
+          "fileName": "example",
+          "mimeType": "example",
+          "sizeBytes": 0,
+          "isPrimary": false
+        }
+      ],
+      "ownerName": "example",
+      "ownerMobile": "9876543210",
+      "ownerEmail": "user@example.com",
+      "ownerAddress": "example",
+      "ownershipType": "OWNED",
+      "vehicleStatus": "ACTIVE",
+      "soldDate": "2026-01-01",
+      "salePricePaise": 0,
+      "buyerName": "example",
+      "buyerMobile": "9876543210",
+      "saleOdometerKm": 0,
+      "salePaymentMode": "CASH",
+      "rcTransferStatus": "pending",
+      "rcTransferDate": "2026-01-01",
+      "saleNotes": "example"
+    }
+  },
+  "PATCH /api/v1/vehicles/:p": {
+    "payload": {
+      "integrationId": "00000000-0000-4000-8000-000000000000",
+      "vehicleNumber": "example",
+      "vehicleType": "TRUCK",
+      "make": "example",
+      "model": "example",
+      "manufacturingYear": 1900,
+      "fuelType": "DIESEL",
+      "chassisNumber": "example",
+      "engineNumber": "example",
+      "color": "example",
+      "seatingCapacity": 0,
+      "loadCapacityTon": 0,
+      "odometerKm": 0,
+      "fuelTankCapacity": 0,
+      "photoUrl": "https://example.com",
+      "photos": [
+        {
+          "fileUrl": "https://example.com",
+          "fileName": "example",
+          "mimeType": "example",
+          "sizeBytes": 0,
+          "isPrimary": false
+        }
+      ],
+      "ownerName": "example",
+      "ownerMobile": "9876543210",
+      "ownerEmail": "user@example.com",
+      "ownerAddress": "example",
+      "ownershipType": "OWNED",
+      "vehicleStatus": "ACTIVE",
+      "soldDate": "2026-01-01",
+      "salePricePaise": 0,
+      "buyerName": "example",
+      "buyerMobile": "9876543210",
+      "saleOdometerKm": 0,
+      "salePaymentMode": "CASH",
+      "rcTransferStatus": "pending",
+      "rcTransferDate": "2026-01-01",
+      "saleNotes": "example"
+    }
+  },
+  "POST /api/v1/vehicles/:p/documents": {
+    "payload": {
+      "documentType": "RC",
+      "documentNumber": "example",
+      "providerName": "example",
+      "issueDate": "2026-01-01",
+      "expiryDate": "2026-01-01",
+      "amount": 0,
+      "extraDetails": {},
+      "fileUrl": "https://example.com",
+      "fileUrls": [
+        "https://example.com"
+      ]
+    }
+  },
+  "PATCH /api/v1/vehicles/:p/documents/:p": {
+    "payload": {
+      "documentType": "RC",
+      "documentNumber": "example",
+      "providerName": "example",
+      "issueDate": "2026-01-01",
+      "expiryDate": "2026-01-01",
+      "amount": 0,
+      "extraDetails": {},
+      "fileUrl": "https://example.com",
+      "fileUrls": [
+        "https://example.com"
+      ],
+      "fileIdsToDelete": [
+        "example"
+      ]
+    }
+  },
+  "PUT /api/v1/vehicles/:p/batta-config": {
+    "payload": {
+      "battaType": "fixed",
+      "fixedAmount": 0,
+      "perKmRate": 0
+    }
+  },
+  "PUT /api/v1/vehicles/:p/loan-profile": {
+    "payload": {
+      "lenderName": "example",
+      "loanAccountNumber": "example",
+      "totalLoanAmountPaise": 0,
+      "interestRatePercent": 0,
+      "loanTenureMonths": 0,
+      "startDate": "2026-01-01",
+      "openingEmisPaid": 0
+    }
+  },
+  "PUT /api/v1/vehicles/:p/lease-profile": {
+    "payload": {
+      "lessorName": "example",
+      "leaseAccountNumber": "example",
+      "monthlyLeaseAmountPaise": 0,
+      "leaseTenureMonths": 0,
+      "startDate": "2026-01-01",
+      "openingPaymentsMade": 0
+    }
+  },
+  "POST /api/v1/vehicles/:p/photos": {
+    "payload": {
+      "photos": [],
+      "deletePhotoIds": [],
+      "primaryExistingPhotoId": "00000000-0000-4000-8000-000000000000"
+    }
+  },
+  "POST /api/v1/vendors": {
+    "payload": {
+      "name": "example",
+      "category": "OTHER",
+      "contactName": "example",
+      "contactPhone": "9876543210",
+      "settlementRule": "NONE",
+      "settlementThreshold": 0,
+      "openingBalancePaise": 0,
+      "notes": "example"
+    }
+  },
+  "PATCH /api/v1/vendors/:p": {
+    "payload": {
+      "name": "example",
+      "category": "FUEL_STATION",
+      "contactName": "example",
+      "contactPhone": "9876543210",
+      "settlementRule": "NONE",
+      "settlementThreshold": 0,
+      "openingBalancePaise": 0,
+      "notes": "example",
+      "isActive": false
+    }
+  },
+  "POST /api/v1/vendors/:p/payments": {
+    "payload": {
+      "amountPaise": 0,
+      "paymentDate": "2026-01-01",
+      "paymentMode": "CASH",
+      "bankId": "00000000-0000-4000-8000-000000000000",
+      "bankName": "example",
+      "integrationId": "00000000-0000-4000-8000-000000000000",
+      "reference": "example",
+      "notes": "example"
+    }
+  },
+  "POST /api/v1/auth/logout-all": {
+    "payload": null
+  },
+  "PUT /api/v1/dashboard-layout": {
+    "payload": null
+  },
+  "POST /api/v1/fuel-entries/:p/cancel": {
+    "payload": null
+  },
+  "POST /api/v1/expenses/:p/cancel": {
+    "payload": null
+  },
+  "POST /api/v1/integrations/kattuman/reconnect": {
+    "payload": null
+  },
+  "POST /api/v1/integrations/kattuman/:p/reconnect": {
+    "payload": null
+  },
+  "POST /api/v1/integrations/kattuman/sync": {
+    "payload": null
+  },
+  "POST /api/v1/integrations/kattuman/:p/sync": {
+    "payload": null
+  },
+  "POST /api/v1/integrations/kattuman/access-events": {
+    "payload": null
+  },
+  "POST /api/v1/integrations/vanigam/imports/:p/apply": {
+    "payload": null
+  },
+  "POST /api/v1/integrations/vanigam/handoff": {
+    "payload": null
+  },
+  "POST /api/v1/invoices/:p/pdf": {
+    "payload": null
+  },
+  "POST /api/v1/invoices/:p/cancel": {
+    "payload": null
+  },
+  "POST /api/v1/organizations/:p/provisioning/retry": {
+    "payload": null
+  },
+  "POST /api/v1/pricing/subscription-payments/sync": {
+    "payload": null
+  },
+  "POST /api/v1/schools/:p/payments/:p/cancel": {
+    "payload": null
+  },
+  "POST /api/v1/schools/:p/fee-payments/:p/cancel": {
+    "payload": null
+  },
+  "POST /api/v1/school-runs/:p/cancel": {
+    "payload": null
+  },
+  "POST /api/v1/school-runs/:p/start": {
+    "payload": null
+  },
+  "POST /api/v1/school-runs/:p/end": {
+    "payload": null
+  },
+  "POST /api/v1/school-runs/:p/sos": {
+    "payload": null
+  },
+  "POST /api/v1/school-runs/:p/conductor/start": {
+    "payload": null
+  },
+  "POST /api/v1/school-runs/:p/conductor/end": {
+    "payload": null
+  },
+  "POST /api/v1/school-runs/:p/arrived-school": {
+    "payload": null
+  },
+  "POST /api/v1/my-children/:p/temporary-boarding/:p/cancel": {
+    "payload": null
+  },
+  "POST /api/v1/my-children/:p/runs/:p/board": {
+    "payload": null
+  },
+  "POST /api/v1/staff/leaves/:p/cancel": {
+    "payload": null
+  },
+  "POST /api/v1/students/:p/guardians/:p/app-access": {
+    "payload": null
+  },
+  "POST /api/v1/trips": {
+    "payload": null
+  },
+  "POST /api/v1/vendors/:p/payments/:p/cancel": {
+    "payload": null
+  }
+}
