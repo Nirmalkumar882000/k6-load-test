@@ -3,24 +3,30 @@
 .env.local
 .env.uat
 .env.staging
+.db-master.key
+load-testing/data/db-connections.enc.json
+load-testing/data/db-cleanup-history.json
+load-testing/data/db-perf-history.json
 *.pem
 *.key
 
 # Node
 node_modules/
+frontend/node_modules/
+frontend/dist/
 npm-debug.log*
 
 # Generated Reports & Runtime Artifacts (keep sample reports & .gitkeep)
-reports/html/**/*.html
-reports/html/*.html
-!reports/html/sample-demo-report.html
-reports/json/*.json
-!reports/json/sample-demo-summary.json
-reports/csv/*.csv
-!reports/csv/sample-demo-summary.csv
-reports/history/*.json
-!reports/history/history.json
-reports/raw/
+load-testing/reports/html/**/*.html
+load-testing/reports/html/*.html
+!load-testing/reports/html/sample-demo-report.html
+load-testing/reports/json/*.json
+!load-testing/reports/json/sample-demo-summary.json
+load-testing/reports/csv/*.csv
+!load-testing/reports/csv/sample-demo-summary.csv
+load-testing/reports/history/*.json
+!load-testing/reports/history/history.json
+load-testing/reports/raw/
 tmp/
 *.log
 

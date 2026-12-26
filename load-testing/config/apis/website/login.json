@@ -1,0 +1,37 @@
+{
+  "id": "login",
+  "name": "LOGIN API",
+  "method": "POST",
+  "baseUrl": null,
+  "endpoint": "/api/auth/login",
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "queryParams": {},
+  "payload": {
+    "email": "{{csv.email}}",
+    "password": "{{csv.password}}"
+  },
+  "useUserFromCsv": false,
+  "authRequired": false,
+  "expectedStatus": [
+    200,
+    201
+  ],
+  "validation": {
+    "jsonOnly": true
+  },
+  "thresholds": {
+    "p95": 1000,
+    "p99": 2000,
+    "errorRate": 1,
+    "targetRps": 50,
+    "targetConcurrentUsers": 10
+  },
+  "execution": {
+    "vus": 10,
+    "duration": "15s",
+    "rampUp": "5s",
+    "rampDown": "5s"
+  }
+}

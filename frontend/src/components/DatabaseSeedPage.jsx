@@ -1,0 +1,271 @@
+import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
+import { CheckCircle2, AlertCircle } from 'lucide-react';
+import { DatabaseSelector } from './database/DatabaseSelector.jsx';
+import { ConnectionForm } from './database/ConnectionForm.jsx';
+import { ConnectionStatus } from './database/ConnectionStatus.jsx';
+import { DatabaseMetrics } from './database/DatabaseMetrics.jsx';
+import SeedDataManager from './database/SeedDataManager.jsx';
+import DatabaseTestResults from './database/DatabaseTestResults.jsx';
+
+const DEFAULT_FORM = {
+  id: '',
+  name: '',
+  type: 'postgres',
+  host: 'localhost',
+  port: 5432,
+  database: 'k6_load_test',
+  username: 'postgres_monitor',
+  password: '',
+  ssl: false,
+  uri: '',
+  authSource: 'admin',
+  tls: false,
+};
+
+export function DatabaseSeedPage({ configs, onRefreshConfigs }) {
+  const { t } = useTranslation();
+  const [form, setForm] = useState(DEFAULT_FORM);
+  const [savedConnections, setSavedConnections] = useState([]);
+  const [selectedConnectionId, setSelectedConnectionId] = useState('');
+  const [connResult, setConnResult] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [toast, setToast] = useState(null);
+
+  const showToast = (type, message) => {
+    setToast({ type, message });
+    setTimeout(() => setToast(null), 5000);
+  };
+
+  const fetchSavedConnections = async () => {
+    try {
+      const res = await fetch('/api/multidb/connections');
+      const data = await res.json();
+      if (res.ok && Array.isArray(data.connections)) {
+        setSavedConnections(data.connections);
+      }
+    } catch {
+      // ignore
+    }
+  };
+
+  useEffect(() => {
+    fetchSavedConnections();
+  }, []);
+
+  const handleSelectEngine = (type, defaultPort) => {
+    setSelectedConnectionId('');
+    setConnResult(null);
+    setForm((prev) => ({
+      ...prev,
+      id: '',
+      type,
+      port: defaultPort,
+      database: type === 'mongodb' ? 'k6_load_test' : prev.database || 'k6_load_test',
+      username: type === 'postgres' ? 'postgres_monitor' : type === 'mongodb' ? '' : 'root',
+      password: '',
+      uri: '',
+    }));
+  };
+
+  const handleTestConnection = async () => {
+    setBusy(true);
+    setConnResult(null);
+    try {
+      const payload = selectedConnectionId
+        ? { connectionId: selectedConnectionId }
+        : { directConfig: form };
+      const res = await fetch('/api/multidb/test', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      setConnResult(data);
+      if (data.connected) {
+        showToast('success', `${data.type.toUpperCase()} connected (${data.latencyMs} ms)`);
+      } else {
+        showToast('error', data.error || t('multidb.connectionFailed'));
+      }
+    } catch (err) {
+      showToast('error', err.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleSaveConnection = async () => {
+    setBusy(true);
+    try {
+      const res = await fetch('/api/multidb/connections', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(form),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        showToast('error', data.error || t('multidb.saveFailed'));
+        return;
+      }
+      await fetchSavedConnections();
+      setSelectedConnectionId(data.connection.id);
+      setForm((prev) => ({ ...prev, id: data.connection.id, password: '', uri: '' }));
+      showToast('success', `${t('multidb.connectionSaved')}: ${data.connection.name}`);
+    } catch (err) {
+      showToast('error', err.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleSelectSaved = (conn) => {
+    setSelectedConnectionId(conn.id);
+    setConnResult(null);
+    setForm((prev) => ({
+      ...prev,
+      id: conn.id,
+      name: conn.name,
+      type: conn.type,
+      host: conn.host || 'localhost',
+      port: conn.port || 5432,
+      database: conn.database || '',
+      username: conn.username || '',
+      password: '',
+      ssl: !!conn.ssl,
+      uri: '',
+      authSource: conn.authSource || 'admin',
+      tls: !!conn.tls,
+    }));
+  };
+
+  const handleEditSaved = (conn) => {
+    handleSelectSaved(conn);
+    showToast('success', `${t('multidb.editingConnection')}: ${conn.name}`);
+  };
+
+  const handleDeleteSaved = async (id) => {
+    try {
+      const res = await fetch(`/api/multidb/connections/${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        showToast('error', data.error || t('multidb.deleteFailed'));
+        return;
+      }
+      if (selectedConnectionId === id) {
+        setSelectedConnectionId('');
+        setConnResult(null);
+      }
+      await fetchSavedConnections();
+      showToast('success', t('multidb.connectionDeleted'));
+    } catch (err) {
+      showToast('error', err.message);
+    }
+  };
+
+  const handleReconnectSaved = async (id) => {
+    setSelectedConnectionId(id);
+    setBusy(true);
+    try {
+      const res = await fetch('/api/multidb/reconnect', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ connectionId: id }),
+      });
+      const data = await res.json();
+      setConnResult(data);
+      if (data.connected) {
+        showToast('success', `${data.type.toUpperCase()} reconnected (${data.latencyMs} ms)`);
+      } else {
+        showToast('error', data.error || t('multidb.connectionFailed'));
+      }
+    } catch (err) {
+      showToast('error', err.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const usersData = {
+    count: configs?.usersCount || 0,
+    preview: configs?.usersPreview || [],
+  };
+
+  return (
+    <div className="space-y-6">
+      {toast && (
+        <div
+          className={`fixed bottom-5 right-5 z-50 flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-xl border text-xs font-semibold backdrop-blur-md ${
+            toast.type === 'error'
+              ? 'bg-rose-950/90 border-rose-500/40 text-rose-100'
+              : 'bg-emerald-950/90 border-emerald-500/40 text-emerald-100'
+          }`}
+        >
+          {toast.type === 'error' ? (
+            <AlertCircle className="w-4 h-4 text-rose-400 shrink-0" />
+          ) : (
+            <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+          )}
+          <span>{toast.message}</span>
+        </div>
+      )}
+
+      {/* 1. Database Engine Selector */}
+      <DatabaseSelector selectedType={form.type} onSelect={handleSelectEngine} />
+
+      {/* 2. Connection Config + Status & Metrics */}
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+        <div className="xl:col-span-7">
+          <ConnectionForm
+            form={form}
+            onChange={(next) => {
+              setForm(next);
+              if (selectedConnectionId && (next.password || next.uri)) {
+                setSelectedConnectionId('');
+              }
+            }}
+            onTest={handleTestConnection}
+            onSave={handleSaveConnection}
+            savedConnections={savedConnections}
+            selectedConnectionId={selectedConnectionId}
+            onSelectSaved={handleSelectSaved}
+            onEditSaved={handleEditSaved}
+            onDeleteSaved={handleDeleteSaved}
+            onReconnectSaved={handleReconnectSaved}
+            busy={busy}
+          />
+        </div>
+
+        <div className="xl:col-span-5 space-y-5">
+          <ConnectionStatus result={connResult} />
+          <DatabaseMetrics metrics={connResult?.metrics} />
+          {!connResult && (
+            <div className="glass-card rounded-2xl p-6 text-xs text-slate-500 dark:text-slate-400 space-y-2">
+              <p className="font-bold text-slate-800 dark:text-slate-200">{t('multidb.securityTitle')}</p>
+              <p>{t('multidb.securityNote')}</p>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* 3. Synthetic Data Generator, 1000-User CSV & Safe Cleanup */}
+      <SeedDataManager
+        selectedDb={form.type}
+        activeConnId={selectedConnectionId}
+        directConfig={form}
+        usersData={usersData}
+        onUsersRefresh={onRefreshConfigs}
+        onToast={showToast}
+      />
+
+      {/* 4. Multi-Database Performance Testing & Comparison */}
+      <DatabaseTestResults
+        selectedDb={form.type}
+        activeConnId={selectedConnectionId}
+        directConfig={form}
+        onToast={showToast}
+      />
+    </div>
+  );
+}
