@@ -288,13 +288,31 @@ async function main() {
     if (!k6Env.K6_TRACE_LIMIT) k6Env.K6_TRACE_LIMIT = '20';
   }
   if (args.type) k6Env.K6_TEST_TYPE = args.type;
-  if (args.vus && !args.once && !args.perVu) k6Env.K6_VUS = String(args.vus);
-  if (args.type === 'simultaneous' && !k6Env.K6_VUS) k6Env.K6_VUS = String(peakVUs);
+  delete k6Env.K6_VUS;
+  delete k6Env.K6_DURATION;
+  if (args.vus && !args.once && !args.perVu) k6Env.K6_OPT_VUS = String(args.vus);
+  if (args.type === 'simultaneous' && !k6Env.K6_OPT_VUS) k6Env.K6_OPT_VUS = String(peakVUs);
   k6Env.K6_TOTAL_VUS = String(peakVUs);
   if (args.type === 'simultaneous' || args.perVu || args.once) {
     k6Env.K6_NO_DUPLICATE = 'true';
   }
-  if (args.duration) k6Env.K6_DURATION = String(args.duration);
+  if (args.duration) k6Env.K6_OPT_DURATION = String(args.duration);
+
+  if (!k6Env.K6_RL_COORDINATOR) {
+    const coordPort = parseInt(process.env.UI_API_PORT || '4000', 10);
+    try {
+      const coordReachable = await new Promise((resolve) => {
+        const s = net.createConnection({ host: '127.0.0.1', port: coordPort });
+        s.setTimeout(300);
+        s.once('connect', () => { s.end(); resolve(true); });
+        s.once('error', () => resolve(false));
+        s.once('timeout', () => { s.destroy(); resolve(false); });
+      });
+      if (coordReachable) {
+        k6Env.K6_RL_COORDINATOR = `http://127.0.0.1:${coordPort}/api/ratelimit`;
+      }
+    } catch (_) {}
+  }
 
   const resolvedBaseUrl = (
     k6Env.BASE_URL ||
@@ -377,62 +395,72 @@ async function main() {
     '--summary-trend-stats', 'avg,min,med,max,p(90),p(95),p(99)',
     '--out', `json=${tsFile}`,
   ];
-  const k6Res = spawnSync('k6', k6Args, {
-    env: k6Env,
-    encoding: 'utf8',
-    maxBuffer: 50 * 1024 * 1024,
-    stdio: ['inherit', 'inherit', 'pipe'],
-  });
-  if (k6Res.error) {
-    console.error(`[K6 SPAWN ERROR] ${k6Res.error.code || ''} ${k6Res.error.message}`);
-  }
-  const endMs = Date.now();
-  const endTimeIso = new Date(endMs).toISOString();
-  const durationSec = (endMs - startMs) / 1000;
 
   const errorSamples = [];
   const responseSamples = [];
   const traceRows = [];
-  if (k6Res.stderr) {
-    const lines = k6Res.stderr.split(/\r?\n/);
-    for (const l of lines) {
-      if (l.includes('[K6_RESP_SAMPLE]')) {
-        const idx = l.indexOf('[K6_RESP_SAMPLE]');
-        try {
-          let raw = l.slice(idx + '[K6_RESP_SAMPLE]'.length).trim();
-          const srcIdx = raw.lastIndexOf('" source=');
-          if (srcIdx !== -1) raw = raw.slice(0, srcIdx);
-          if (raw.includes('\\"')) raw = raw.replace(/\\"/g, '"').replace(/\\\\/g, '\\');
-          if (responseSamples.length < 12) responseSamples.push(JSON.parse(raw));
-        } catch (_) {}
-        continue;
-      }
-      if (l.includes('[K6_TRACE]')) {
-        const idx = l.indexOf('[K6_TRACE]');
-        try {
-          let raw = l.slice(idx + '[K6_TRACE]'.length).trim();
-          const srcIdx = raw.lastIndexOf('" source=');
-          if (srcIdx !== -1) raw = raw.slice(0, srcIdx);
-          if (raw.includes('\\"')) raw = raw.replace(/\\"/g, '"').replace(/\\\\/g, '\\');
-          const parsedTrace = JSON.parse(raw);
-          traceRows.push(parsedTrace);
-          if (traceRows.length <= 200) {
-            console.log(`[K6_TRACE] ${JSON.stringify(parsedTrace)}`);
-          }
-        } catch (_) {}
-        continue;
-      }
-      process.stderr.write(l + '\n');
-      const idx = l.indexOf('[K6_ERR_SAMPLE]');
-      if (idx !== -1) {
-        try {
-          const jsonStr = l.slice(idx + '[K6_ERR_SAMPLE]'.length).trim();
-          const parsed = JSON.parse(jsonStr);
-          if (errorSamples.length < 10) errorSamples.push(parsed);
-        } catch (_) {}
-      }
+
+  const handleStderrLine = (l) => {
+    if (!l) return;
+    if (l.includes('[K6_RESP_SAMPLE]')) {
+      const idx = l.indexOf('[K6_RESP_SAMPLE]');
+      try {
+        let raw = l.slice(idx + '[K6_RESP_SAMPLE]'.length).trim();
+        const srcIdx = raw.lastIndexOf('" source=');
+        if (srcIdx !== -1) raw = raw.slice(0, srcIdx);
+        if (raw.includes('\\"')) raw = raw.replace(/\\"/g, '"').replace(/\\\\/g, '\\');
+        if (responseSamples.length < 12) responseSamples.push(JSON.parse(raw));
+      } catch (_) {}
+      return;
     }
-  }
+    if (l.includes('[K6_TRACE]')) {
+      const idx = l.indexOf('[K6_TRACE]');
+      try {
+        let raw = l.slice(idx + '[K6_TRACE]'.length).trim();
+        const srcIdx = raw.lastIndexOf('" source=');
+        if (srcIdx !== -1) raw = raw.slice(0, srcIdx);
+        if (raw.includes('\\"')) raw = raw.replace(/\\"/g, '"').replace(/\\\\/g, '\\');
+        const parsedTrace = JSON.parse(raw);
+        traceRows.push(parsedTrace);
+        if (traceRows.length <= 500) {
+          console.log(`[K6_TRACE] ${JSON.stringify(parsedTrace)}`);
+        }
+      } catch (_) {}
+      return;
+    }
+    process.stderr.write(l + '\n');
+    const idx = l.indexOf('[K6_ERR_SAMPLE]');
+    if (idx !== -1) {
+      try {
+        const jsonStr = l.slice(idx + '[K6_ERR_SAMPLE]'.length).trim();
+        const parsed = JSON.parse(jsonStr);
+        if (errorSamples.length < 10) errorSamples.push(parsed);
+      } catch (_) {}
+    }
+  };
+
+  const k6ExitCode = await new Promise((resolve) => {
+    const k6Child = spawn('k6', k6Args, { env: k6Env, stdio: ['inherit', 'inherit', 'pipe'] });
+    let stderrBuf = '';
+    k6Child.stderr.on('data', (chunk) => {
+      stderrBuf += chunk.toString('utf8');
+      const lines = stderrBuf.split(/\r?\n/);
+      stderrBuf = lines.pop() || '';
+      for (const l of lines) handleStderrLine(l);
+    });
+    k6Child.on('error', (err) => {
+      console.error(`[K6 SPAWN ERROR] ${err.code || ''} ${err.message}`);
+      resolve(1);
+    });
+    k6Child.on('close', (code) => {
+      if (stderrBuf.trim()) handleStderrLine(stderrBuf.trim());
+      resolve(code ?? 0);
+    });
+  });
+
+  const endMs = Date.now();
+  const endTimeIso = new Date(endMs).toISOString();
+  const durationSec = (endMs - startMs) / 1000;
 
   if (traceRows.length > 0) {
     const previewRows = traceRows.slice(0, 150);
@@ -449,6 +477,15 @@ async function main() {
       Result: r.result,
       Response: r.response,
     })));
+    const passCount = traceRows.filter((r) => r.result === 'PASS').length;
+    const rl429Count = traceRows.filter((r) => Number(r.status) === 429).length;
+    const err500Count = traceRows.filter((r) => Number(r.status) >= 500).length;
+    const netErrCount = traceRows.filter((r) => Number(r.status) === 0).length;
+    const otherFailCount = traceRows.length - passCount - rl429Count - err500Count - netErrCount;
+    console.log(`\n[RESULT SUMMARY] Traced: ${traceRows.length} | PASS: ${passCount} | Rate Limited (429): ${rl429Count} | Server Error (5xx): ${err500Count} | Network/Timeout: ${netErrCount}${otherFailCount > 0 ? ` | Other Fail: ${otherFailCount}` : ''}`);
+    if (rl429Count > 0) {
+      console.log(`[RATE LIMIT NOTICE] ${rl429Count} requests were rejected with HTTP 429 (Too Many Requests). Switch Strategy to "Respect Server Rate Limits" and set Max Reqs=${passCount > 0 ? passCount : 30} / Window=60s to pace requests within server limits.`);
+    }
     const firstFail = traceRows.find((r) => r.result === 'FAIL');
     if (firstFail) {
       console.log(`\n[STOPPED / FAILED AT] VU=${firstFail.vu} | Account="${firstFail.account}" | ${firstFail.method} ${firstFail.url || firstFail.endpoint} | Status=${firstFail.status} | Response="${firstFail.response}"\n`);
@@ -476,6 +513,14 @@ async function main() {
   const scObj = testConfig.scenarios[args.type] || null;
   const stagesInfo = scObj && scObj.stages ? scObj.stages : (apiCfg && apiCfg.execution ? [{ target: peakVUs, duration: args.duration || apiCfg.execution.duration }] : null);
 
+  let rateLimitSnapshot = null;
+  if (k6Env.K6_RL_COORDINATOR) {
+    try {
+      const rlResp = await fetch(`${k6Env.K6_RL_COORDINATOR}/live`);
+      if (rlResp.ok) rateLimitSnapshot = await rlResp.json();
+    } catch (_) {}
+  }
+
   if (fs.existsSync(summaryFile)) {
     await generateReport({
       summary: summaryFile,
@@ -497,6 +542,8 @@ async function main() {
       errorSamples,
       responseSamples,
       traceRows,
+      rateLimitSnapshot,
+      rlStrategy: k6Env.K6_RL_STRATEGY || (k6Env.K6_RL_PROTECTION === 'true' ? 'respect' : 'observe'),
       channel,
       runId,
       demo: false,
@@ -505,7 +552,7 @@ async function main() {
     console.error('K6 did not produce a summary file; skipping report generation.');
   }
 
-  process.exit(k6Res.status || 0);
+  process.exit(k6ExitCode);
 }
 
 main().catch((err) => {

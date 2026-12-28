@@ -72,6 +72,8 @@ function parseArgs(argv) {
     errorSamples: [],
     responseSamples: [],
     traceRows: [],
+    rateLimitSnapshot: null,
+    rlStrategy: 'observe',
     channel: 'website',
     runId: null,
     historyOnly: false,
@@ -196,6 +198,42 @@ async function parseK6TimeSeries(ndjsonPath, totalDurationSec) {
     : 0;
 
   return { series, peakConcurrentReqs, avgConcurrentReqs, bucketSec };
+}
+
+function buildRateLimitAnalysis(snapshot, m, statusCodes, actualRps) {
+  const endpoints = (snapshot && Array.isArray(snapshot.endpoints)) ? snapshot.endpoints : [];
+  const k6Retries = getMetricVal(m, 'rate_limit_retries', 'count', 0);
+  const k6QueueWaitAvgMs = Number(getMetricVal(m, 'rate_limit_queue_wait_ms', 'avg', 0).toFixed(2));
+  const k6Queued = getMetricVal(m, 'rate_limit_queued_requests', 'count', 0);
+  const summary = (snapshot && snapshot.summary) || {};
+
+  return {
+    collected: endpoints.length > 0,
+    actualRps,
+    total429: statusCodes.http429 || summary.throttled429Count || 0,
+    retryCount: Math.max(k6Retries, summary.retryCount || 0),
+    queuedRequests: k6Queued,
+    avgQueueWaitMs: k6QueueWaitAvgMs,
+    remainingBudget: summary.totalRemaining ?? null,
+    totalCapacity: summary.totalCapacity ?? null,
+    unknownCount: summary.unknownCount ?? (endpoints.length === 0 ? 1 : 0),
+    endpoints: endpoints.map((ep) => ({
+      key: ep.key,
+      url: ep.url,
+      method: ep.method,
+      mode: ep.mode,
+      detectionStatus: ep.effectiveStatus || ep.detectionStatus,
+      detectionSource: ep.effectiveSource || ep.detectionSource,
+      detectedLimit: ep.detectedLimit,
+      configuredLimit: ep.manualConfig ? ep.manualConfig.maxRequests : null,
+      effectiveLimit: ep.effectiveLimit,
+      remaining: ep.remaining,
+      scope: ep.scope,
+      throttled429Count: ep.stats ? ep.stats.throttled429Count : 0,
+      retryCount: ep.stats ? ep.stats.retryCount : 0,
+      totalQueueWaitMs: ep.stats ? ep.stats.totalQueueWaitMs : 0,
+    })),
+  };
 }
 
 function buildUserSummary(traceRows = [], totalReqs = 0) {
@@ -565,6 +603,51 @@ function analyzeBottlenecksAndVerdict(r, thresholds) {
   if (apiStatus === 'FAIL' || dbStatus === 'FAIL' || infraStatus === 'FAIL') overallResult = 'FAIL';
   else if (dbStatus === 'NOT COLLECTED' || infraStatus === 'NOT COLLECTED') overallResult = 'WARNING';
 
+  const rootCauseAnalysis = [];
+  if (st.http500 > 0) {
+    const pct500 = tp.totalRequests > 0 ? ((st.http500 / tp.totalRequests) * 100).toFixed(2) : '0';
+    rootCauseAnalysis.push({
+      category: 'HTTP 500 Internal Server Error',
+      status: 'CONFIRMED',
+      evidence: `${st.http500} of ${tp.totalRequests} requests (${pct500}%) returned HTTP 500 (distinct from HTTP 429 rate limiting).`,
+      detail: db.status === 'COLLECTED' && (db.maxConnectionUtilizationPct > 85 || db.blockedQueries > 0)
+        ? 'Confirmed database connection pressure alongside HTTP 500s.'
+        : 'Suspected backend unhandled exception, database connection pool exhaustion, or external SMS/downstream service failure (DB metrics not collected or normal).',
+    });
+    recommendations.push('Inspect backend application logs for the exact HTTP 500 stack trace and check DB connection pool acquisition timeouts and external SMS provider latency.');
+  }
+  if (st.http429 > 0) {
+    const isIntentional = r.rlStrategy === 'stress';
+    rootCauseAnalysis.push({
+      category: isIntentional ? 'HTTP 429 (Intentional Rate-Limit Stress Test)' : 'HTTP 429 Rate Limit Capacity Exceeded',
+      status: 'CONFIRMED',
+      evidence: `${st.http429} requests returned HTTP 429${isIntentional ? ' during intentional stress-test mode' : ''}.`,
+      detail: isIntentional
+        ? 'Expected behavior under Intentional Rate Limit Stress Testing.'
+        : 'Confirmed server rate-limit capacity exceeded. Enable "Respect Server Rate Limits" strategy or configure the endpoint limit to pace requests.',
+    });
+    if (!isIntentional) {
+      recommendations.push('Reduce request arrival rate or enable "Respect Server Rate Limits" with the detected/configured endpoint budget.');
+    }
+  }
+  if (rt.p95Ms > thresholds.api.p95Ms) {
+    rootCauseAnalysis.push({
+      category: 'High P95 Latency',
+      status: 'CONFIRMED',
+      evidence: `Measured P95 ${rt.p95Ms} ms > ${thresholds.api.p95Ms} ms SLA target.`,
+      detail: 'Suspected backend processing delay, database query latency, or external service delay.',
+    });
+  }
+  if (cc.connectionTimeouts > 0 || cc.connectionFailures > 0) {
+    rootCauseAnalysis.push({
+      category: 'Connection Timeouts / Transport Failures',
+      status: 'CONFIRMED',
+      evidence: `${cc.connectionTimeouts} timeouts, ${cc.connectionFailures} transport failures.`,
+      detail: 'Suspected database pool exhaustion, connection acquisition bottleneck, or upstream socket saturation.',
+    });
+    recommendations.push('Investigate database connection pool exhaustion and server socket backlog when connection timeouts increase.');
+  }
+
   return {
     overallResult,
     apiStatus,
@@ -576,6 +659,7 @@ function analyzeBottlenecksAndVerdict(r, thresholds) {
     infraStatus,
     verdictReasons,
     bottlenecks,
+    rootCauseAnalysis,
     recommendations,
   };
 }
@@ -1071,6 +1155,7 @@ async function generateReport(args) {
     thresholds,
     targets: { targetRps, targetConcurrentUsers },
     userSummary: buildUserSummary(args.traceRows, totalReqs),
+    rateLimitAnalysis: buildRateLimitAnalysis(args.rateLimitSnapshot, m, statusCodes, actualRps),
     errorSamples: args.errorSamples || [],
     responseSamples: args.responseSamples || [],
     failedRequests: (Array.isArray(args.traceRows) ? args.traceRows : []).filter((x) => x.result === 'FAIL').slice(0, 25),

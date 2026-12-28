@@ -1,0 +1,2 @@
+runId,environment,apiName,testType,totalRequests,successfulRequests,failedRequests,errorRatePct,actualRps,successfulRps,p95Ms,p99Ms,overallResult
+logistic-dynamic-smoke-2026-12-28T02-30-10-262Z,logistic,POST https://skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/auth/otp/request,smoke,2,0,2,100,1.39,0,228.11,237.63,FAIL

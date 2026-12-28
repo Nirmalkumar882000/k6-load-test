@@ -1,0 +1,2 @@
+runId,environment,apiName,testType,totalRequests,successfulRequests,failedRequests,errorRatePct,actualRps,successfulRps,p95Ms,p99Ms,overallResult
+logistic-dynamic-simultaneous-2026-12-28T02-01-23-876Z,logistic,POST https://skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/auth/otp/request,simultaneous,111,30,81,72.97,0.18,0.05,1388.63,1488.97,FAIL

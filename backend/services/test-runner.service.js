@@ -66,6 +66,9 @@ function startK6Run(body) {
   if (body.bearerToken) childEnv.API_BEARER_TOKEN = body.bearerToken;
   if (body.cookieHeader) childEnv.API_COOKIE = body.cookieHeader;
   if (body.baseUrlOverride) childEnv.BASE_URL = body.baseUrlOverride;
+  if (body.rateLimitStrategy) childEnv.K6_RL_STRATEGY = String(body.rateLimitStrategy);
+  if (body.rateLimitProtection !== undefined) childEnv.K6_RL_PROTECTION = body.rateLimitProtection ? 'true' : 'false';
+  if (body.rateLimitMaxRetries !== undefined) childEnv.K6_RL_MAX_RETRIES = String(body.rateLimitMaxRetries);
 
   const proc = spawn(process.execPath, cmdArgs, { env: childEnv });
   activeRun = { proc, status: 'running', logs: [] };

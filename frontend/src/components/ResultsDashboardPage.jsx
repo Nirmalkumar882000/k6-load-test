@@ -758,6 +758,97 @@ export function ResultsDashboardPage({ report, darkMode = true }) {
         </div>
       )}
 
+      {report.rateLimitAnalysis && (
+        <div className="glass-card rounded-2xl p-6 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="text-base font-bold text-slate-900 dark:text-white">{t('ratelimit.slaSectionTitle')}</h3>
+            <StatusBadge status={report.rateLimitAnalysis.total429 > 0 ? 'WARNING' : 'PASS'} />
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 text-xs">
+            <div className="rounded-xl bg-slate-100/80 dark:bg-white/[0.03] border border-slate-200/70 dark:border-white/10 p-3">
+              <div className="text-slate-500 dark:text-slate-400">{t('ratelimit.actualThroughput')}</div>
+              <div className="text-base font-bold text-slate-900 dark:text-white mt-0.5">{report.rateLimitAnalysis.actualRps} RPS</div>
+            </div>
+            <div className="rounded-xl bg-slate-100/80 dark:bg-white/[0.03] border border-slate-200/70 dark:border-white/10 p-3">
+              <div className="text-slate-500 dark:text-slate-400">{t('ratelimit.remainingBudget')}</div>
+              <div className="text-base font-bold text-emerald-500 mt-0.5">{report.rateLimitAnalysis.remainingBudget ?? t('ratelimit.unknown')}</div>
+            </div>
+            <div className="rounded-xl bg-slate-100/80 dark:bg-white/[0.03] border border-slate-200/70 dark:border-white/10 p-3">
+              <div className="text-slate-500 dark:text-slate-400">{t('ratelimit.count429')}</div>
+              <div className={`text-base font-bold mt-0.5 ${report.rateLimitAnalysis.total429 > 0 ? 'text-rose-500' : 'text-emerald-500'}`}>
+                {numFmt.format(report.rateLimitAnalysis.total429 || 0)}
+              </div>
+            </div>
+            <div className="rounded-xl bg-slate-100/80 dark:bg-white/[0.03] border border-slate-200/70 dark:border-white/10 p-3">
+              <div className="text-slate-500 dark:text-slate-400">{t('ratelimit.retryCount')}</div>
+              <div className="text-base font-bold text-slate-900 dark:text-white mt-0.5">{numFmt.format(report.rateLimitAnalysis.retryCount || 0)}</div>
+            </div>
+            <div className="rounded-xl bg-slate-100/80 dark:bg-white/[0.03] border border-slate-200/70 dark:border-white/10 p-3">
+              <div className="text-slate-500 dark:text-slate-400">{t('ratelimit.queueWaitTime')}</div>
+              <div className="text-base font-bold text-slate-900 dark:text-white mt-0.5">{report.rateLimitAnalysis.avgQueueWaitMs ?? 0} ms</div>
+            </div>
+            <div className="rounded-xl bg-slate-100/80 dark:bg-white/[0.03] border border-slate-200/70 dark:border-white/10 p-3">
+              <div className="text-slate-500 dark:text-slate-400">{t('ratelimit.unknownLimits')}</div>
+              <div className="text-base font-bold text-amber-500 mt-0.5">{report.rateLimitAnalysis.unknownCount ?? 0}</div>
+            </div>
+          </div>
+
+          {(report.rateLimitAnalysis.endpoints || []).length > 0 && (
+            <div className="overflow-x-auto rounded-xl border border-slate-200/70 dark:border-white/10">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-slate-100/90 dark:bg-slate-900/90 text-slate-600 dark:text-slate-400 uppercase">
+                  <tr>
+                    <th className="px-3 py-2">Endpoint</th>
+                    <th className="px-3 py-2">Status</th>
+                    <th className="px-3 py-2">{t('ratelimit.detectedVsConfig')}</th>
+                    <th className="px-3 py-2">{t('ratelimit.colRemaining')}</th>
+                    <th className="px-3 py-2">{t('ratelimit.colScope')}</th>
+                    <th className="px-3 py-2">{t('ratelimit.colSource')}</th>
+                    <th className="px-3 py-2">429s</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-200/70 dark:divide-slate-800 font-mono">
+                  {report.rateLimitAnalysis.endpoints.map((ep, idx) => (
+                    <tr key={idx}>
+                      <td className="px-3 py-2 font-semibold">{ep.method} {ep.url}</td>
+                      <td className="px-3 py-2">{ep.detectionStatus}</td>
+                      <td className="px-3 py-2">{ep.detectedLimit ?? 'UNKNOWN'} / {ep.configuredLimit ?? 'N/A'}</td>
+                      <td className="px-3 py-2">{ep.remaining ?? '-'}</td>
+                      <td className="px-3 py-2 uppercase">{ep.scope || 'unknown'}</td>
+                      <td className="px-3 py-2">{ep.detectionSource}</td>
+                      <td className="px-3 py-2">{ep.throttled429Count}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      )}
+
+      {(v.rootCauseAnalysis || []).length > 0 && (
+        <div className="glass-card rounded-2xl p-6 space-y-3">
+          <h3 className="text-base font-bold text-slate-900 dark:text-white">
+            Root Cause Analysis (Confirmed vs Suspected)
+          </h3>
+          <div className="space-y-2.5">
+            {v.rootCauseAnalysis.map((rca, idx) => (
+              <div key={idx} className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3.5 text-xs space-y-1">
+                <div className="flex items-center justify-between font-bold text-amber-800 dark:text-amber-300">
+                  <span>{rca.category}</span>
+                  <StatusBadge status={rca.status === 'CONFIRMED' ? 'FAIL' : 'WARNING'} />
+                </div>
+                <div className="text-slate-700 dark:text-slate-200">
+                  <strong>Evidence ({rca.status}):</strong> {rca.evidence}
+                </div>
+                <div className="text-slate-600 dark:text-slate-300">{rca.detail}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
       <div className="glass-card rounded-2xl p-6 space-y-3">
         <h3 className="text-base font-bold text-slate-900 dark:text-white">{t('results.bottlenecksTitle')}</h3>
         {(v.bottlenecks || []).length === 0 ? (

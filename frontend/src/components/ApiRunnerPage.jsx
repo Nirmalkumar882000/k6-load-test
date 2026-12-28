@@ -118,6 +118,14 @@ export function ApiRunnerPage({ running, logs, onRunTest, onStopTest }) {
   const [expectedP95Ms, setExpectedP95Ms] = useState('1000');
   const [expectedErrorPct, setExpectedErrorPct] = useState('1');
   const [requiredFieldsText, setRequiredFieldsText] = useState('');
+  const [rlStrategy, setRlStrategy] = useState(saved.rlStrategy || 'observe'); // 'respect' | 'observe' | 'stress'
+  const [rlMode, setRlMode] = useState(saved.rlMode || 'hybrid');
+  const [rlMaxReqs, setRlMaxReqs] = useState(saved.rlMaxReqs ?? '');
+  const [rlWindowSec, setRlWindowSec] = useState(saved.rlWindowSec ?? '60');
+  const [rlScope, setRlScope] = useState(saved.rlScope || 'unknown');
+  const [rlMaxRetries, setRlMaxRetries] = useState(saved.rlMaxRetries ?? '2');
+  const [traceFilter, setTraceFilter] = useState('ALL');
+  const [expandedTraceIdx, setExpandedTraceIdx] = useState(null);
   const [lastRunPayload, setLastRunPayload] = useState(null); // used by "Run again"
 
   const [terminalTab, setTerminalTab] = useState('console'); // 'console' | 'trace'
@@ -193,22 +201,62 @@ export function ApiRunnerPage({ running, logs, onRunTest, onStopTest }) {
     });
   }, [parsedTraces.length]);
 
-  // One point per second: requests in that second and their average latency.
+  // One point per second using real execution timestamps (row.ts) with arrival-time fallback.
   const liveSeries = (() => {
-    if (!parsedTraces.length || traceArrivals.length === 0) return [];
-    const start = traceArrivals[0];
+    if (!parsedTraces.length) return [];
+    const times = parsedTraces.map((r, i) => Number(r.ts) || traceArrivals[i] || Date.now());
+    const start = Math.min(...times);
     const buckets = new Map();
     parsedTraces.forEach((row, i) => {
-      const sec = Math.floor(((traceArrivals[i] ?? start) - start) / 1000);
-      const b = buckets.get(sec) || { sec, count: 0, totalMs: 0 };
+      const sec = Math.max(0, Math.floor((times[i] - start) / 1000));
+      const b = buckets.get(sec) || {
+        sec,
+        count: 0,
+        success: 0,
+        failed: 0,
+        http429: 0,
+        http500: 0,
+        durations: [],
+      };
       b.count += 1;
-      b.totalMs += Number(row.durationMs) || 0;
+      if (row.result === 'PASS') b.success += 1;
+      else b.failed += 1;
+      if (Number(row.status) === 429) b.http429 += 1;
+      if (Number(row.status) >= 500) b.http500 += 1;
+      b.durations.push(Number(row.durationMs) || 0);
       buckets.set(sec, b);
     });
     return [...buckets.values()]
       .sort((a, b) => a.sec - b.sec)
-      .map((b) => ({ second: `${b.sec}s`, rps: b.count, avgMs: Math.round(b.totalMs / b.count) }));
+      .map((b) => {
+        const sorted = [...b.durations].sort((x, y) => x - y);
+        const avgMs = sorted.length ? Math.round(sorted.reduce((s, v) => s + v, 0) / sorted.length) : 0;
+        const p95Ms = sorted.length ? sorted[Math.min(sorted.length - 1, Math.ceil(0.95 * sorted.length) - 1)] : 0;
+        const p99Ms = sorted.length ? sorted[Math.min(sorted.length - 1, Math.ceil(0.99 * sorted.length) - 1)] : 0;
+        return {
+          second: `${b.sec}s`,
+          rps: b.count,
+          successRps: b.success,
+          failedRps: b.failed,
+          http429: b.http429,
+          http500: b.http500,
+          avgMs,
+          p95Ms,
+          p99Ms,
+        };
+      });
   })();
+
+  const filteredTraces = parsedTraces.filter((row) => {
+    const st = Number(row.status);
+    const errText = String(row.response || '').toLowerCase();
+    if (traceFilter === 'SUCCESS') return row.result === 'PASS';
+    if (traceFilter === '429') return st === 429;
+    if (traceFilter === '500') return st >= 500;
+    if (traceFilter === 'TIMEOUT') return errText.includes('timeout');
+    if (traceFilter === 'NETWORK') return st === 0 && !errText.includes('timeout');
+    return true;
+  });
 
   const applyQuickPreset = (preset) => {
     if (preset === 'quick-1') {
@@ -367,7 +415,7 @@ export function ApiRunnerPage({ running, logs, onRunTest, onStopTest }) {
       .map((s) => parseInt(s.trim(), 10))
       .filter((n) => !Number.isNaN(n));
 
-  const handleStart = (e) => {
+  const handleStart = async (e) => {
     e.preventDefault();
     const env = channel === 'mobile' ? 'logistic' : 'local';
 
@@ -415,6 +463,29 @@ export function ApiRunnerPage({ running, logs, onRunTest, onStopTest }) {
         }));
       }
 
+      for (const st of dynamicSteps) {
+        if (st.url) {
+          await fetch('/api/ratelimit/endpoints', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              url: st.url,
+              method: st.method || 'GET',
+              mode: rlStrategy === 'stress' ? 'auto' : (rlMaxReqs !== '' ? rlMode : 'auto'),
+              protectionEnabled: rlStrategy === 'respect',
+              manualConfig: {
+                maxRequests: rlMaxReqs !== '' ? Number(rlMaxReqs) : null,
+                windowSec: Number(rlWindowSec) || 60,
+                scope: rlScope,
+                safetyMarginPct: 10,
+                maxRetries: Number(rlMaxRetries) || 0,
+                respectCooldown: rlStrategy === 'respect',
+              },
+            }),
+          }).catch(() => {});
+        }
+      }
+
       const runPayload = {
         channel,
         env,
@@ -425,6 +496,9 @@ export function ApiRunnerPage({ running, logs, onRunTest, onStopTest }) {
         iterationsPerVu: Number(iterationsPerVu),
         targetRps: targetRps ? Number(targetRps) : null,
         targetVUs: targetVUs ? Number(targetVUs) : null,
+        rateLimitStrategy: rlStrategy,
+        rateLimitProtection: rlStrategy === 'respect',
+        rateLimitMaxRetries: Number(rlMaxRetries) || 0,
         trace: true,
         dynamicSpec: {
           id: 'dynamic',
@@ -1002,6 +1076,80 @@ export function ApiRunnerPage({ running, logs, onRunTest, onStopTest }) {
             </div>
           </div>
 
+          {/* Inline Dynamic Rate Limit Strategy Controls */}
+          <div className="pt-3 border-t border-slate-200/70 dark:border-slate-800 space-y-2.5">
+            <div>
+              <label className="block text-xs font-bold text-slate-700 dark:text-indigo-200 mb-1">
+                Rate-Limit Execution Strategy
+              </label>
+              <select
+                value={rlStrategy}
+                onChange={(e) => setRlStrategy(e.target.value)}
+                className="w-full rounded-lg border px-2.5 py-2 text-xs font-semibold"
+              >
+                <option value="respect">1. Respect Server Rate Limits (Queue + Retry)</option>
+                <option value="observe">2. Observe Rate Limits (Detect Only)</option>
+                <option value="stress">3. Intentional Rate-Limit Stress Testing</option>
+              </select>
+            </div>
+            {rlStrategy !== 'stress' && (
+              <div className="grid grid-cols-2 gap-2.5 pt-1">
+                <div>
+                  <label className="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Mode</label>
+                  <select value={rlMode} onChange={(e) => setRlMode(e.target.value)} className="w-full rounded-lg border px-2.5 py-1.5 text-xs">
+                    <option value="hybrid">Hybrid (Headers + Manual)</option>
+                    <option value="auto">Auto (Headers Only)</option>
+                    <option value="manual">Manual Override</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Scope</label>
+                  <select value={rlScope} onChange={(e) => setRlScope(e.target.value)} className="w-full rounded-lg border px-2.5 py-1.5 text-xs">
+                    <option value="unknown">Unknown (Per Endpoint)</option>
+                    <option value="ip">IP</option>
+                    <option value="user">User</option>
+                    <option value="api_key">API Key</option>
+                    <option value="global">Global</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Rate Limit (Max Reqs)</label>
+                  <input
+                    type="number"
+                    min={1}
+                    placeholder="e.g. 30"
+                    value={rlMaxReqs}
+                    onChange={(e) => setRlMaxReqs(e.target.value)}
+                    className="w-full rounded-lg border px-2.5 py-1.5 text-xs"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Window (sec)</label>
+                  <input
+                    type="number"
+                    min={1}
+                    value={rlWindowSec}
+                    onChange={(e) => setRlWindowSec(e.target.value)}
+                    className="w-full rounded-lg border px-2.5 py-1.5 text-xs"
+                  />
+                </div>
+                {rlStrategy === 'respect' && (
+                  <div className="col-span-2">
+                    <label className="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Max 429 Retries (Retry-After / Backoff)</label>
+                    <input
+                      type="number"
+                      min={0}
+                      max={5}
+                      value={rlMaxRetries}
+                      onChange={(e) => setRlMaxRetries(e.target.value)}
+                      className="w-full rounded-lg border px-2.5 py-1.5 text-xs"
+                    />
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+
           {Number(vus) > 100 && (
             <div className="flex items-start gap-2 rounded-lg bg-amber-50 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-500/30 p-2.5 text-xs text-amber-800 dark:text-amber-300">
               <ShieldAlert className="w-4 h-4 shrink-0 mt-0.5" />
@@ -1039,63 +1187,86 @@ export function ApiRunnerPage({ running, logs, onRunTest, onStopTest }) {
         </div>
       </form>
 
-      {liveSeries.length > 0 && (
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-          <h3 className="text-sm font-semibold text-slate-700 mb-2">Live performance</h3>
+      <div className="glass-card rounded-2xl p-5">
+        <div className="flex items-center justify-between mb-3">
+          <h3 className="text-sm font-bold text-slate-900 dark:text-white">Live Performance Telemetry</h3>
+          <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
+            {liveSeries.length > 0 ? `${liveSeries.length}s window` : 'Awaiting metrics'}
+          </span>
+        </div>
+        {liveSeries.length === 0 ? (
+          <div className="h-40 rounded-xl border border-dashed border-slate-300 dark:border-white/10 flex items-center justify-center text-xs text-slate-500 dark:text-slate-400">
+            No live time-series points yet. Start a load test to stream RPS, Latency (Avg/P95/P99), and 429/500 counts.
+          </div>
+        ) : (
           <div className="h-64">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={liveSeries} margin={{ top: 8, right: 16, bottom: 0, left: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                <XAxis dataKey="second" tick={{ fontSize: 11 }} />
-                <YAxis yAxisId="left" tick={{ fontSize: 11 }} />
-                <YAxis yAxisId="right" orientation="right" tick={{ fontSize: 11 }} />
-                <Tooltip />
-                <Legend />
-                <Line yAxisId="left" type="monotone" dataKey="avgMs" name="Avg latency (ms)" stroke="#2563eb" dot={false} />
-                <Line yAxisId="right" type="monotone" dataKey="rps" name="Requests / sec" stroke="#9333ea" dot={false} />
+                <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.18)" />
+                <XAxis dataKey="second" stroke="#94a3b8" tick={{ fontSize: 11 }} />
+                <YAxis yAxisId="left" stroke="#94a3b8" tick={{ fontSize: 11 }} />
+                <YAxis yAxisId="right" orientation="right" stroke="#94a3b8" tick={{ fontSize: 11 }} />
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: '#0f172a',
+                    borderColor: 'rgba(99,102,241,0.35)',
+                    borderRadius: '10px',
+                    color: '#f8fafc',
+                    fontSize: '12px',
+                  }}
+                />
+                <Legend wrapperStyle={{ fontSize: '11px' }} />
+                <Line yAxisId="left" type="monotone" dataKey="avgMs" name="Avg (ms)" stroke="#38bdf8" strokeWidth={2} dot={false} />
+                <Line yAxisId="left" type="monotone" dataKey="p95Ms" name="P95 (ms)" stroke="#f59e0b" strokeWidth={2} dot={false} />
+                <Line yAxisId="left" type="monotone" dataKey="p99Ms" name="P99 (ms)" stroke="#a855f7" strokeWidth={1.8} dot={false} />
+                <Line yAxisId="right" type="monotone" dataKey="successRps" name="Success RPS" stroke="#10b981" strokeWidth={2} dot={false} />
+                <Line yAxisId="right" type="monotone" dataKey="failedRps" name="Failed RPS" stroke="#f43f5e" strokeWidth={2} dot={false} />
               </LineChart>
             </ResponsiveContainer>
           </div>
-        </div>
-      )}
+        )}
+      </div>
 
       {summary && (
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div className="glass-card rounded-2xl p-5">
           <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
-            <h3 className="text-sm font-semibold text-slate-700">Run Summary</h3>
+            <h3 className="text-sm font-bold text-slate-900 dark:text-white">Run Summary</h3>
             <span
-              className={`px-2.5 py-1 rounded-full text-[11px] font-bold ${summary.slaPass ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'
-                }`}
+              className={`px-2.5 py-1 rounded-full text-[11px] font-bold ${
+                summary.slaPass
+                  ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30'
+                  : 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30'
+              }`}
             >
               {summary.slaPass ? 'SLA PASS' : 'SLA FAIL'}
             </span>
           </div>
           <div className="grid grid-cols-2 md:grid-cols-5 gap-3 text-sm">
             <div>
-              <div className="text-[11px] text-slate-500">Requests</div>
-              <div className="font-semibold text-slate-800">{summary.total}</div>
+              <div className="text-[11px] text-slate-500 dark:text-slate-400">Requests</div>
+              <div className="font-semibold text-slate-900 dark:text-white">{summary.total}</div>
             </div>
             <div>
-              <div className="text-[11px] text-slate-500">Avg latency</div>
-              <div className={`font-semibold ${summary.avg <= summary.avgLimit ? 'text-emerald-600' : 'text-rose-600'}`}>
+              <div className="text-[11px] text-slate-500 dark:text-slate-400">Avg latency</div>
+              <div className={`font-semibold ${summary.avg <= summary.avgLimit ? 'text-emerald-500' : 'text-rose-500'}`}>
                 {summary.avg} ms <span className="text-[10px] text-slate-400">/ max {summary.avgLimit}</span>
               </div>
             </div>
             <div>
-              <div className="text-[11px] text-slate-500">P95 latency</div>
-              <div className={`font-semibold ${summary.p95 <= summary.p95Limit ? 'text-emerald-600' : 'text-rose-600'}`}>
+              <div className="text-[11px] text-slate-500 dark:text-slate-400">P95 latency</div>
+              <div className={`font-semibold ${summary.p95 <= summary.p95Limit ? 'text-emerald-500' : 'text-rose-500'}`}>
                 {summary.p95} ms <span className="text-[10px] text-slate-400">/ max {summary.p95Limit}</span>
               </div>
             </div>
             <div>
-              <div className="text-[11px] text-slate-500">Error rate</div>
-              <div className={`font-semibold ${summary.failed ? 'text-rose-600' : 'text-emerald-600'}`}>
+              <div className="text-[11px] text-slate-500 dark:text-slate-400">Error rate</div>
+              <div className={`font-semibold ${summary.failed ? 'text-rose-500' : 'text-emerald-500'}`}>
                 {summary.errorRate.toFixed(1)}% <span className="text-[10px] text-slate-400">/ max {summary.errorLimit}% ({summary.failed} failed)</span>
               </div>
             </div>
             <div>
-              <div className="text-[11px] text-slate-500">Channel</div>
-              <div className="font-semibold text-slate-800">{channel === 'mobile' ? 'Mobile' : 'Website'}</div>
+              <div className="text-[11px] text-slate-500 dark:text-slate-400">Channel</div>
+              <div className="font-semibold text-slate-900 dark:text-white">{channel === 'mobile' ? 'Mobile' : 'Website'}</div>
             </div>
           </div>
         </div>
@@ -1189,40 +1360,83 @@ export function ApiRunnerPage({ running, logs, onRunTest, onStopTest }) {
             <div ref={logEndRef} />
           </div>
         ) : (
-          <div className="h-72 overflow-auto">
+          <div className="h-80 overflow-auto">
             {parsedTraces.length === 0 ? (
               <div className="p-6 text-xs font-mono text-slate-500">{t('runner.noTraces')}</div>
             ) : (
-              <table className="w-full text-left text-xs font-mono">
-                <thead className="bg-slate-900 text-slate-400 sticky top-0">
-                  <tr>
-                    <th className="px-3 py-2">VU</th>
-                    <th className="px-3 py-2">Channel</th>
-                    <th className="px-3 py-2">Account / ID</th>
-                    <th className="px-3 py-2">Method</th>
-                    <th className="px-3 py-2">URL</th>
-                    <th className="px-3 py-2">Status</th>
-                    <th className="px-3 py-2">Time</th>
-                    <th className="px-3 py-2">Result</th>
-                    <th className="px-3 py-2">Response</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-800/80 text-slate-200">
-                  {parsedTraces.map((t, idx) => (
-                    <tr key={idx} className="hover:bg-slate-900/60">
-                      <td className="px-3 py-2">{t.vu}</td>
-                      <td className="px-3 py-2 text-blue-400">{t.channel}</td>
-                      <td className="px-3 py-2">{t.account}</td>
-                      <td className="px-3 py-2 font-bold">{t.method}</td>
-                      <td className="px-3 py-2 text-slate-400">{t.url}</td>
-                      <td className={`px-3 py-2 font-bold ${t.status >= 200 && t.status < 300 ? 'text-emerald-400' : 'text-rose-400'}`}>{t.status}</td>
-                      <td className="px-3 py-2">{t.durationMs} ms</td>
-                      <td className={`px-3 py-2 font-bold ${t.result === 'PASS' ? 'text-emerald-400' : 'text-rose-400'}`}>{t.result}</td>
-                      <td className="px-3 py-2 text-slate-300">{t.response}</td>
-                    </tr>
+              <div>
+                <div className="flex flex-wrap items-center gap-1.5 px-3 py-2 bg-slate-900/95 border-b border-slate-800 sticky top-0 z-20">
+                  {[
+                    { id: 'ALL', label: `All (${parsedTraces.length})` },
+                    { id: 'SUCCESS', label: 'Success (2xx)' },
+                    { id: '429', label: 'HTTP 429' },
+                    { id: '500', label: 'HTTP 500' },
+                    { id: 'TIMEOUT', label: 'Timeout' },
+                    { id: 'NETWORK', label: 'Network Errors' },
+                  ].map((f) => (
+                    <button
+                      key={f.id}
+                      type="button"
+                      onClick={() => setTraceFilter(f.id)}
+                      className={`px-2.5 py-1 rounded text-[11px] font-semibold cursor-pointer ${
+                        traceFilter === f.id
+                          ? 'bg-indigo-600 text-white'
+                          : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
+                      }`}
+                    >
+                      {f.label}
+                    </button>
                   ))}
-                </tbody>
-              </table>
+                </div>
+                <table className="w-full text-left text-xs font-mono">
+                  <thead className="bg-slate-900 text-slate-400 sticky top-9 z-10">
+                    <tr>
+                      <th className="px-2.5 py-2">VU</th>
+                      <th className="px-2.5 py-2">Iter</th>
+                      <th className="px-2.5 py-2">Account / ID</th>
+                      <th className="px-2.5 py-2">Method</th>
+                      <th className="px-2.5 py-2">Endpoint</th>
+                      <th className="px-2.5 py-2">Status</th>
+                      <th className="px-2.5 py-2">Time</th>
+                      <th className="px-2.5 py-2">Queue</th>
+                      <th className="px-2.5 py-2">Retries</th>
+                      <th className="px-2.5 py-2">RL Status</th>
+                      <th className="px-2.5 py-2">Error / Response</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-800/80 text-slate-200">
+                    {filteredTraces.map((tr, idx) => (
+                      <React.Fragment key={idx}>
+                        <tr
+                          onClick={() => setExpandedTraceIdx(expandedTraceIdx === idx ? null : idx)}
+                          className="hover:bg-slate-900/60 cursor-pointer"
+                        >
+                          <td className="px-2.5 py-2">{tr.vu}</td>
+                          <td className="px-2.5 py-2 text-slate-400">{tr.iter ?? 0}</td>
+                          <td className="px-2.5 py-2">{tr.account}</td>
+                          <td className="px-2.5 py-2 font-bold">{tr.method}</td>
+                          <td className="px-2.5 py-2 text-slate-400 max-w-[200px] truncate">{tr.url}</td>
+                          <td className={`px-2.5 py-2 font-bold ${tr.status >= 200 && tr.status < 300 ? 'text-emerald-400' : 'text-rose-400'}`}>{tr.status}</td>
+                          <td className="px-2.5 py-2">{tr.durationMs} ms</td>
+                          <td className="px-2.5 py-2 text-sky-400">{tr.queueWaitMs ?? 0} ms</td>
+                          <td className="px-2.5 py-2 text-amber-400">{tr.retries ?? 0}</td>
+                          <td className="px-2.5 py-2 text-[11px]">{tr.rateLimitStatus || '-'}</td>
+                          <td className="px-2.5 py-2 text-slate-300 max-w-[220px] truncate">{tr.response}</td>
+                        </tr>
+                        {expandedTraceIdx === idx && (
+                          <tr className="bg-slate-900/90">
+                            <td colSpan={11} className="px-4 py-2.5 text-[11px] text-slate-300 space-y-1">
+                              <div><strong className="text-indigo-400">Endpoint:</strong> {tr.method} {tr.url} | <strong>Channel:</strong> {tr.channel} | <strong>Account:</strong> {tr.account}</div>
+                              <div><strong className="text-indigo-400">Diagnostics:</strong> Status={tr.status} | Duration={tr.durationMs} ms | QueueWait={tr.queueWaitMs ?? 0} ms | Retries={tr.retries ?? 0} | RateLimit={tr.rateLimitStatus || 'UNKNOWN'}</div>
+                              <div><strong className="text-indigo-400">Response / Error:</strong> {tr.response}</div>
+                            </td>
+                          </tr>
+                        )}
+                      </React.Fragment>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             )}
           </div>
         )}

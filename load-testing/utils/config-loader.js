@@ -164,20 +164,20 @@ export function buildK6Options(testType, envConfig, apiConfig) {
         executor: 'per-vu-iterations',
         vus,
         iterations,
-        maxDuration: __ENV.K6_DURATION || '5m',
+        maxDuration: __ENV.K6_OPT_DURATION || '5m',
       },
     };
     return options;
   }
 
   if (normalizedType === 'simultaneous') {
-    const vus = __ENV.K6_VUS ? parseInt(__ENV.K6_VUS, 10) : 100;
+    const vus = __ENV.K6_OPT_VUS ? parseInt(__ENV.K6_OPT_VUS, 10) : 100;
     options.scenarios = {
       default: {
         executor: 'per-vu-iterations',
         vus,
         iterations: 1,
-        maxDuration: __ENV.K6_DURATION || '5m',
+        maxDuration: __ENV.K6_OPT_DURATION || '5m',
       },
     };
     return options;
@@ -199,8 +199,8 @@ export function buildK6Options(testType, envConfig, apiConfig) {
 
   if (normalizedType === 'api' && apiConfig && apiConfig.execution) {
     const exec = apiConfig.execution;
-    const vus = __ENV.K6_VUS ? parseInt(__ENV.K6_VUS, 10) : exec.vus;
-    const duration = __ENV.K6_DURATION || exec.duration;
+    const vus = __ENV.K6_OPT_VUS ? parseInt(__ENV.K6_OPT_VUS, 10) : exec.vus;
+    const duration = __ENV.K6_OPT_DURATION || exec.duration;
     if (exec.rampUp && exec.rampDown) {
       options.stages = [
         { duration: exec.rampUp, target: vus },
@@ -220,7 +220,7 @@ export function buildK6Options(testType, envConfig, apiConfig) {
 
   if (scenario.stages) {
     const maxStageTarget = Math.max(...scenario.stages.map((s) => s.target || 0), 1);
-    const customVUs = __ENV.K6_VUS ? parseInt(__ENV.K6_VUS, 10) : null;
+    const customVUs = __ENV.K6_OPT_VUS ? parseInt(__ENV.K6_OPT_VUS, 10) : null;
     if (customVUs && customVUs > 0 && customVUs !== maxStageTarget) {
       const ratio = customVUs / maxStageTarget;
       options.stages = scenario.stages.map((s) => ({
@@ -231,8 +231,8 @@ export function buildK6Options(testType, envConfig, apiConfig) {
       options.stages = scenario.stages;
     }
   } else {
-    options.vus = __ENV.K6_VUS ? parseInt(__ENV.K6_VUS, 10) : scenario.vus;
-    options.duration = __ENV.K6_DURATION || scenario.duration;
+    options.vus = __ENV.K6_OPT_VUS ? parseInt(__ENV.K6_OPT_VUS, 10) : scenario.vus;
+    options.duration = __ENV.K6_OPT_DURATION || scenario.duration;
   }
 
   return options;

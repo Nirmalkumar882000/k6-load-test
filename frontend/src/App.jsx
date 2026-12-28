@@ -20,12 +20,14 @@ import {
   Sun,
   Moon,
   User,
+  Shield,
 } from 'lucide-react';
 import { ApiRunnerPage } from './components/ApiRunnerPage.jsx';
 import { ResultsDashboardPage } from './components/ResultsDashboardPage.jsx';
 import { DatabaseSeedPage } from './components/DatabaseSeedPage.jsx';
 import { HistoryPage } from './components/HistoryPage.jsx';
 import { ReportsBrowserPage } from './components/ReportsBrowserPage.jsx';
+import { RateLimitManagerPage } from './components/RateLimitManagerPage.jsx';
 import { LanguageSwitcher } from './components/LanguageSwitcher.jsx';
 
 export default function App() {
@@ -49,7 +51,10 @@ export default function App() {
   const NAV_SECTIONS = [
     {
       group: t('nav.loadTesting'),
-      items: [{ id: 'runner', label: t('nav.runner'), icon: PlayCircle }],
+      items: [
+        { id: 'runner', label: t('nav.runner'), icon: PlayCircle },
+        { id: 'ratelimit', label: t('nav.ratelimit'), icon: Shield },
+      ],
     },
     {
       group: t('nav.analyticsReports'),
@@ -67,6 +72,7 @@ export default function App() {
 
   const PAGE_TITLES = {
     runner: { title: t('pages.runnerTitle'), subtitle: t('pages.runnerSub') },
+    ratelimit: { title: t('pages.ratelimitTitle'), subtitle: t('pages.ratelimitSub') },
     results: { title: t('pages.resultsTitle'), subtitle: t('pages.resultsSub') },
     database: { title: t('pages.databaseTitle'), subtitle: t('pages.databaseSub') },
     history: { title: t('pages.historyTitle'), subtitle: t('pages.historySub') },
@@ -348,6 +354,7 @@ export default function App() {
                 />
               )}
               {tab === 'results' && <ResultsDashboardPage report={activeReport} darkMode={darkMode} />}
+              {tab === 'ratelimit' && <RateLimitManagerPage />}
               {tab === 'database' && <DatabaseSeedPage configs={configs} onRefreshConfigs={loadConfigs} />}
               {tab === 'reports' && <ReportsBrowserPage />}
               {tab === 'history' && (

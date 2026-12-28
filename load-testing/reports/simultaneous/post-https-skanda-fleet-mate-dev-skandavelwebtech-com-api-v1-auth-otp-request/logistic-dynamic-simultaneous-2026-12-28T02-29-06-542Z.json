@@ -1,0 +1,538 @@
+{
+  "runId": "logistic-dynamic-simultaneous-2026-12-28T02-29-06-542Z",
+  "thresholds": {
+    "api": {
+      "p95Ms": 1000,
+      "p99Ms": 2000,
+      "avgMs": 500,
+      "errorRatePercent": 1,
+      "checkPassRatePercent": 99,
+      "minSuccessRatePercent": 99,
+      "targetRps": null,
+      "targetConcurrentUsers": null
+    },
+    "database": {
+      "maxConnectionUtilizationPercent": 80,
+      "avgQueryTimeMs": 50,
+      "slowQueryThresholdMs": 200,
+      "maxSlowQueriesCount": 5,
+      "maxBlockedLocks": 0,
+      "maxDeadlocks": 0
+    },
+    "infrastructure": {
+      "maxBackendCpuPercent": 85,
+      "maxBackendMemoryPercent": 85,
+      "maxDatabaseCpuPercent": 85,
+      "maxDatabaseMemoryPercent": 85,
+      "maxContainerRestarts": 0
+    }
+  },
+  "targets": {
+    "targetRps": 50,
+    "targetConcurrentUsers": 10
+  },
+  "userSummary": {
+    "collected": true,
+    "credentialMode": "MULTI_USER",
+    "uniqueUsersTested": 10,
+    "usersPassed": 0,
+    "usersFailed": 10,
+    "userSuccessRatePct": 0,
+    "userFailureRatePct": 100,
+    "users": [
+      {
+        "account": "9000000007",
+        "vu": 7,
+        "requestsSent": 1,
+        "successCount": 0,
+        "failCount": 1,
+        "lastStatus": 429,
+        "loginStatus": "FAIL",
+        "avgDurationMs": 350,
+        "errorDetails": "Too many codes requested from this network. Please try again later."
+      },
+      {
+        "account": "9000000004",
+        "vu": 4,
+        "requestsSent": 1,
+        "successCount": 0,
+        "failCount": 1,
+        "lastStatus": 429,
+        "loginStatus": "FAIL",
+        "avgDurationMs": 350,
+        "errorDetails": "Too many codes requested from this network. Please try again later."
+      },
+      {
+        "account": "9000000008",
+        "vu": 8,
+        "requestsSent": 1,
+        "successCount": 0,
+        "failCount": 1,
+        "lastStatus": 429,
+        "loginStatus": "FAIL",
+        "avgDurationMs": 355,
+        "errorDetails": "Too many codes requested from this network. Please try again later."
+      },
+      {
+        "account": "9000000001",
+        "vu": 1,
+        "requestsSent": 1,
+        "successCount": 0,
+        "failCount": 1,
+        "lastStatus": 429,
+        "loginStatus": "FAIL",
+        "avgDurationMs": 371,
+        "errorDetails": "Too many codes requested from this network. Please try again later."
+      },
+      {
+        "account": "9000000009",
+        "vu": 9,
+        "requestsSent": 1,
+        "successCount": 0,
+        "failCount": 1,
+        "lastStatus": 429,
+        "loginStatus": "FAIL",
+        "avgDurationMs": 369,
+        "errorDetails": "Too many codes requested from this network. Please try again later."
+      },
+      {
+        "account": "9000000005",
+        "vu": 5,
+        "requestsSent": 1,
+        "successCount": 0,
+        "failCount": 1,
+        "lastStatus": 429,
+        "loginStatus": "FAIL",
+        "avgDurationMs": 371,
+        "errorDetails": "Too many codes requested from this network. Please try again later."
+      },
+      {
+        "account": "9000000002",
+        "vu": 2,
+        "requestsSent": 1,
+        "successCount": 0,
+        "failCount": 1,
+        "lastStatus": 429,
+        "loginStatus": "FAIL",
+        "avgDurationMs": 374,
+        "errorDetails": "Too many codes requested from this network. Please try again later."
+      },
+      {
+        "account": "9000000010",
+        "vu": 10,
+        "requestsSent": 1,
+        "successCount": 0,
+        "failCount": 1,
+        "lastStatus": 429,
+        "loginStatus": "FAIL",
+        "avgDurationMs": 386,
+        "errorDetails": "Too many codes requested from this network. Please try again later."
+      },
+      {
+        "account": "9000000006",
+        "vu": 6,
+        "requestsSent": 1,
+        "successCount": 0,
+        "failCount": 1,
+        "lastStatus": 429,
+        "loginStatus": "FAIL",
+        "avgDurationMs": 383,
+        "errorDetails": "Too many codes requested from this network. Please try again later."
+      },
+      {
+        "account": "9000000003",
+        "vu": 3,
+        "requestsSent": 1,
+        "successCount": 0,
+        "failCount": 1,
+        "lastStatus": 429,
+        "loginStatus": "FAIL",
+        "avgDurationMs": 387,
+        "errorDetails": "Too many codes requested from this network. Please try again later."
+      }
+    ]
+  },
+  "rateLimitAnalysis": {
+    "collected": false,
+    "actualRps": 13.13,
+    "total429": 10,
+    "retryCount": 0,
+    "queuedRequests": 0,
+    "avgQueueWaitMs": 0,
+    "remainingBudget": null,
+    "totalCapacity": null,
+    "unknownCount": 1,
+    "endpoints": []
+  },
+  "errorSamples": [],
+  "responseSamples": [
+    {
+      "method": "POST",
+      "url": "https://skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/auth/otp/request",
+      "reqPayload": "{\"channel\":\"sms\",\"phone\":\"9000000004\"}",
+      "status": 429,
+      "durationMs": 350,
+      "result": "FAIL",
+      "body": "{\"success\":false,\"error\":{\"code\":\"TOO_MANY_REQUESTS\",\"message\":\"Too many codes requested from this network. Please try again later.\",\"details\":{\"retryAfterSeconds\":900}}}"
+    },
+    {
+      "method": "POST",
+      "url": "https://skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/auth/otp/request",
+      "reqPayload": "{\"channel\":\"sms\",\"phone\":\"9000000001\"}",
+      "status": 429,
+      "durationMs": 371,
+      "result": "FAIL",
+      "body": "{\"success\":false,\"error\":{\"code\":\"TOO_MANY_REQUESTS\",\"message\":\"Too many codes requested from this network. Please try again later.\",\"details\":{\"retryAfterSeconds\":900}}}"
+    },
+    {
+      "method": "POST",
+      "url": "https://skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/auth/otp/request",
+      "reqPayload": "{\"channel\":\"sms\",\"phone\":\"9000000005\"}",
+      "status": 429,
+      "durationMs": 371,
+      "result": "FAIL",
+      "body": "{\"success\":false,\"error\":{\"code\":\"TOO_MANY_REQUESTS\",\"message\":\"Too many codes requested from this network. Please try again later.\",\"details\":{\"retryAfterSeconds\":900}}}"
+    },
+    {
+      "method": "POST",
+      "url": "https://skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/auth/otp/request",
+      "reqPayload": "{\"channel\":\"sms\",\"phone\":\"9000000002\"}",
+      "status": 429,
+      "durationMs": 374,
+      "result": "FAIL",
+      "body": "{\"success\":false,\"error\":{\"code\":\"TOO_MANY_REQUESTS\",\"message\":\"Too many codes requested from this network. Please try again later.\",\"details\":{\"retryAfterSeconds\":900}}}"
+    },
+    {
+      "method": "POST",
+      "url": "https://skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/auth/otp/request",
+      "reqPayload": "{\"channel\":\"sms\",\"phone\":\"9000000003\"}",
+      "status": 429,
+      "durationMs": 387,
+      "result": "FAIL",
+      "body": "{\"success\":false,\"error\":{\"code\":\"TOO_MANY_REQUESTS\",\"message\":\"Too many codes requested from this network. Please try again later.\",\"details\":{\"retryAfterSeconds\":900}}}"
+    }
+  ],
+  "failedRequests": [
+    {
+      "ts": 1798424948185,
+      "vu": 7,
+      "iter": 0,
+      "channel": "MOBILE",
+      "account": "9000000007",
+      "method": "POST",
+      "url": "https://skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/auth/otp/request",
+      "status": 429,
+      "durationMs": 350,
+      "queueWaitMs": 0,
+      "retries": 0,
+      "rateLimitStatus": "UNKNOWN",
+      "result": "FAIL",
+      "response": "Too many codes requested from this network. Please try again later."
+    },
+    {
+      "ts": 1798424948185,
+      "vu": 4,
+      "iter": 0,
+      "channel": "MOBILE",
+      "account": "9000000004",
+      "method": "POST",
+      "url": "https://skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/auth/otp/request",
+      "status": 429,
+      "durationMs": 350,
+      "queueWaitMs": 0,
+      "retries": 0,
+      "rateLimitStatus": "UNKNOWN",
+      "result": "FAIL",
+      "response": "Too many codes requested from this network. Please try again later."
+    },
+    {
+      "ts": 1798424948185,
+      "vu": 8,
+      "iter": 0,
+      "channel": "MOBILE",
+      "account": "9000000008",
+      "method": "POST",
+      "url": "https://skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/auth/otp/request",
+      "status": 429,
+      "durationMs": 355,
+      "queueWaitMs": 0,
+      "retries": 0,
+      "rateLimitStatus": "UNKNOWN",
+      "result": "FAIL",
+      "response": "Too many codes requested from this network. Please try again later."
+    },
+    {
+      "ts": 1798424948208,
+      "vu": 1,
+      "iter": 0,
+      "channel": "MOBILE",
+      "account": "9000000001",
+      "method": "POST",
+      "url": "https://skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/auth/otp/request",
+      "status": 429,
+      "durationMs": 371,
+      "queueWaitMs": 0,
+      "retries": 0,
+      "rateLimitStatus": "UNKNOWN",
+      "result": "FAIL",
+      "response": "Too many codes requested from this network. Please try again later."
+    },
+    {
+      "ts": 1798424948208,
+      "vu": 9,
+      "iter": 0,
+      "channel": "MOBILE",
+      "account": "9000000009",
+      "method": "POST",
+      "url": "https://skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/auth/otp/request",
+      "status": 429,
+      "durationMs": 369,
+      "queueWaitMs": 0,
+      "retries": 0,
+      "rateLimitStatus": "UNKNOWN",
+      "result": "FAIL",
+      "response": "Too many codes requested from this network. Please try again later."
+    },
+    {
+      "ts": 1798424948209,
+      "vu": 5,
+      "iter": 0,
+      "channel": "MOBILE",
+      "account": "9000000005",
+      "method": "POST",
+      "url": "https://skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/auth/otp/request",
+      "status": 429,
+      "durationMs": 371,
+      "queueWaitMs": 0,
+      "retries": 0,
+      "rateLimitStatus": "UNKNOWN",
+      "result": "FAIL",
+      "response": "Too many codes requested from this network. Please try again later."
+    },
+    {
+      "ts": 1798424948209,
+      "vu": 2,
+      "iter": 0,
+      "channel": "MOBILE",
+      "account": "9000000002",
+      "method": "POST",
+      "url": "https://skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/auth/otp/request",
+      "status": 429,
+      "durationMs": 374,
+      "queueWaitMs": 0,
+      "retries": 0,
+      "rateLimitStatus": "UNKNOWN",
+      "result": "FAIL",
+      "response": "Too many codes requested from this network. Please try again later."
+    },
+    {
+      "ts": 1798424948221,
+      "vu": 10,
+      "iter": 0,
+      "channel": "MOBILE",
+      "account": "9000000010",
+      "method": "POST",
+      "url": "https://skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/auth/otp/request",
+      "status": 429,
+      "durationMs": 386,
+      "queueWaitMs": 0,
+      "retries": 0,
+      "rateLimitStatus": "UNKNOWN",
+      "result": "FAIL",
+      "response": "Too many codes requested from this network. Please try again later."
+    },
+    {
+      "ts": 1798424948221,
+      "vu": 6,
+      "iter": 0,
+      "channel": "MOBILE",
+      "account": "9000000006",
+      "method": "POST",
+      "url": "https://skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/auth/otp/request",
+      "status": 429,
+      "durationMs": 383,
+      "queueWaitMs": 0,
+      "retries": 0,
+      "rateLimitStatus": "UNKNOWN",
+      "result": "FAIL",
+      "response": "Too many codes requested from this network. Please try again later."
+    },
+    {
+      "ts": 1798424948222,
+      "vu": 3,
+      "iter": 0,
+      "channel": "MOBILE",
+      "account": "9000000003",
+      "method": "POST",
+      "url": "https://skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/auth/otp/request",
+      "status": 429,
+      "durationMs": 387,
+      "queueWaitMs": 0,
+      "retries": 0,
+      "rateLimitStatus": "UNKNOWN",
+      "result": "FAIL",
+      "response": "Too many codes requested from this network. Please try again later."
+    }
+  ],
+  "testInfo": {
+    "projectName": "K6 Load Testing",
+    "environment": "logistic",
+    "apiName": "POST https://skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/auth/otp/request",
+    "endpoint": "https://skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/auth/otp/request",
+    "httpMethod": "POST",
+    "testType": "simultaneous",
+    "startTime": "2026-12-28T02:29:06.944Z",
+    "endTime": "2026-12-28T02:29:09.294Z",
+    "durationSeconds": 2.4,
+    "configuredVUs": 10,
+    "stages": null
+  },
+  "throughput": {
+    "totalRequests": 20,
+    "successfulRequests": 0,
+    "failedRequests": 20,
+    "successRatePercent": 0,
+    "errorRatePercent": 100,
+    "actualRps": 13.13,
+    "successfulRps": 0,
+    "failedRps": 8.51,
+    "peakRps": 20,
+    "avgBucketRps": 20,
+    "rpsAchievementPct": 26.3,
+    "assessment": "API achieved 13.13 RPS (26.3% of 50 RPS target), with 0 successful RPS."
+  },
+  "concurrency": {
+    "avgActiveVUs": 10,
+    "peakActiveVUs": 10,
+    "peakConcurrentReqs": 20,
+    "avgConcurrentReqs": 20,
+    "newConnections": 10,
+    "connectionReusePct": 50,
+    "connectionFailures": 0,
+    "connectionTimeouts": 0
+  },
+  "responseTime": {
+    "avgMs": 185.77,
+    "minMs": 0.97,
+    "maxMs": 387.5,
+    "p50Ms": 176.13,
+    "p90Ms": 383.51,
+    "p95Ms": 385.67,
+    "p99Ms": 387.13,
+    "avgSuccessMs": null,
+    "avgFailedMs": 369.73,
+    "dnsLookupAvgMs": 0,
+    "tcpConnectAvgMs": 145.1,
+    "tlsHandshakeAvgMs": 144.89,
+    "blockedAvgMs": 314.23,
+    "ttfbAvgMs": 185.26,
+    "downloadAvgMs": 0.49,
+    "assessment": "Response times are within configured thresholds (P95 385.67 ms <= 1000 ms, P99 387.13 ms <= 2000 ms)."
+  },
+  "statusCodes": {
+    "http200": 0,
+    "http201": 0,
+    "http400": 0,
+    "http401": 0,
+    "http403": 0,
+    "http404": 0,
+    "http408": 0,
+    "http429": 10,
+    "http500": 0,
+    "http502": 0,
+    "http503": 0,
+    "other": 0,
+    "mostFrequentError": "HTTP 429 (Rate Limited)",
+    "mostFrequentCause": "Rate limiter / ThrottlerGuard enforced request cap."
+  },
+  "database": {
+    "status": "NOT COLLECTED",
+    "reason": "PostgreSQL server unreachable via psql or Docker container (check PGHOST/PGUSER or Docker status)."
+  },
+  "infrastructure": {
+    "status": "NOT COLLECTED",
+    "reason": "Docker daemon or target containers not running."
+  },
+  "timeSeries": {
+    "bucketSec": 1,
+    "k6": [
+      {
+        "secOffset": 1,
+        "ts": 1798424948000,
+        "vus": 10,
+        "concurrentReqs": 20,
+        "totalReqs": 20,
+        "successfulReqs": 0,
+        "failedReqs": 20,
+        "rps": 20,
+        "successRps": 0,
+        "failedRps": 20,
+        "errorRatePct": 100,
+        "avgDurationMs": 185.77,
+        "p95DurationMs": 385.58
+      }
+    ],
+    "pg": [],
+    "docker": []
+  },
+  "verdict": {
+    "overallResult": "FAIL",
+    "apiStatus": "FAIL",
+    "throughputStatus": "FAIL",
+    "concurrencyStatus": "PASS",
+    "responseTimeStatus": "FAIL",
+    "errorRateStatus": "FAIL",
+    "dbStatus": "NOT COLLECTED",
+    "infraStatus": "NOT COLLECTED",
+    "verdictReasons": [
+      "Error Rate FAIL: Expected < 1%, Received 100% (20 failed of 20).",
+      "Throughput FAIL: Expected >= 50 RPS, Received 13.13 RPS (with 10 active VU(s) and 185.77 ms avg latency).",
+      "Database Monitoring NOT COLLECTED: PostgreSQL server was not connected.",
+      "Infrastructure Monitoring NOT COLLECTED: Docker container metrics were not collected."
+    ],
+    "bottlenecks": [
+      {
+        "issue": "Low Requests Per Second (Below Target)",
+        "observed": "13.13 RPS (Successful: 0 RPS)",
+        "expected": ">= 50 RPS",
+        "severity": "CRITICAL",
+        "cause": "Confirmed throughput shortfall. Possible causes: VU think-time/ramp limits, slow downstream latency, or rate-limiting.",
+        "investigation": "Compare iteration duration vs response time and inspect HTTP 429/5xx responses.",
+        "optimization": "Reduce artificial think-time if benchmarking max throughput, or scale backend workers/caching."
+      },
+      {
+        "issue": "HTTP 429 Rate Limiting Triggered",
+        "observed": "10 requests (50.00%) returned HTTP 429",
+        "expected": "0 rate-limited requests",
+        "severity": "HIGH",
+        "cause": "Confirmed API gateway / NestJS ThrottlerGuard rate limit triggered—not necessarily backend CPU/DB overload.",
+        "investigation": "Verify rate-limit window and IP/user key rules in NestJS ThrottlerModule or Nginx.",
+        "optimization": "Whitelist load-test IPs or use distinct test accounts/tokens in UAT if testing capacity above rate limit."
+      },
+      {
+        "issue": "High HTTP Failure Rate",
+        "observed": "100% (20 failed of 20)",
+        "expected": "< 1%",
+        "severity": "CRITICAL",
+        "cause": "Confirmed elevated non-2xx responses (dominant error: HTTP 429 (Rate Limited)).",
+        "investigation": "Inspect sanitized error samples in Section 6 and NestJS application logs.",
+        "optimization": "Fix failing request validation, auth token handling, or upstream service errors."
+      }
+    ],
+    "rootCauseAnalysis": [
+      {
+        "category": "HTTP 429 Rate Limit Capacity Exceeded",
+        "status": "CONFIRMED",
+        "evidence": "10 requests returned HTTP 429.",
+        "detail": "Confirmed server rate-limit capacity exceeded. Enable \"Respect Server Rate Limits\" strategy or configure the endpoint limit to pace requests."
+      }
+    ],
+    "recommendations": [
+      "Coordinate with backend team on UAT rate-limit policies for load testing without disabling production security.",
+      "Reduce artificial think-time if benchmarking max throughput, or scale backend workers/caching.",
+      "Whitelist load-test IPs or use distinct test accounts/tokens in UAT if testing capacity above rate limit.",
+      "Fix failing request validation, auth token handling, or upstream service errors.",
+      "Reduce request arrival rate or enable \"Respect Server Rate Limits\" with the detected/configured endpoint budget."
+    ]
+  }
+}
