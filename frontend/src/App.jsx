@@ -54,7 +54,6 @@ export default function App() {
       group: t('nav.loadTesting'),
       items: [
         { id: 'runner', label: t('nav.runner'), icon: PlayCircle },
-        { id: 'ratelimit', label: t('nav.ratelimit'), icon: Shield },
       ],
     },
     {

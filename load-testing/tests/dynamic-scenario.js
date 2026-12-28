@@ -80,6 +80,7 @@ export default function () {
     random: Math.floor(Math.random() * 1000000),
     'csv.email': user.email || '',
     'csv.mobile': user.mobile || '',
+    'csv.otp': user.otp || '',
     'csv.username': user.username || '',
     'csv.password': user.password || '',
   };
