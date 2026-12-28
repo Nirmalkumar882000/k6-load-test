@@ -573,12 +573,12 @@ export function ApiRunnerPage({ configs, running, logs, traces = [], latestRunId
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center gap-2 rounded-xl border border-slate-800 bg-slate-900/70 px-4 py-3 text-sm">
-        <span className="text-xs font-semibold text-slate-300">Saved presets:</span>
+      <div className="flex flex-wrap items-center gap-2 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white/80 dark:bg-slate-900/70 px-4 py-3 text-sm">
+        <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">Saved presets:</span>
         <select
           value={selectedPresetName}
           onChange={(e) => handleLoadPreset(e.target.value)}
-          className="rounded-lg border border-slate-700 bg-slate-800 px-2 py-1 text-xs text-slate-100"
+          className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2 py-1 text-xs text-slate-900 dark:text-slate-100"
         >
           <option value="">— Select —</option>
           {savedPresets.map((p) => (
@@ -594,7 +594,7 @@ export function ApiRunnerPage({ configs, running, logs, traces = [], latestRunId
           type="button"
           onClick={handleDeletePreset}
           disabled={!selectedPresetName}
-          className="rounded-lg bg-slate-700 px-3 py-1 text-xs font-semibold text-slate-100 hover:bg-slate-600 disabled:opacity-40"
+          className="rounded-lg bg-slate-200 dark:bg-slate-700 px-3 py-1 text-xs font-semibold text-slate-800 dark:text-slate-100 hover:bg-slate-300 dark:hover:bg-slate-600 disabled:opacity-40"
         >
           Delete
         </button>
@@ -741,8 +741,8 @@ export function ApiRunnerPage({ configs, running, logs, traces = [], latestRunId
 
               <div>
                 <div className="flex items-center justify-between mb-1">
-                  <label className="block text-xs font-semibold text-slate-600">Target URL / Endpoint</label>
-                  <label className="inline-flex items-center gap-2 text-sm font-semibold text-slate-200 cursor-pointer">
+                  <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300">Target URL / Endpoint</label>
+                  <label className="inline-flex items-center gap-2 text-sm font-semibold text-slate-700 dark:text-slate-200 cursor-pointer">
                     <input type="checkbox" className="h-4 w-4" checked={usePicker} onChange={(e) => setUsePicker(e.target.checked)} />
                     Pick from FleetMate list
                   </label>
@@ -1280,7 +1280,7 @@ export function ApiRunnerPage({ configs, running, logs, traces = [], latestRunId
               onClick={() => lastRunPayload && onRunTest(lastRunPayload)}
               disabled={running || !lastRunPayload}
               title={lastRunPayload ? 'Repeat the last test with the same settings' : 'Run a test first'}
-              className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40"
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-300 dark:border-white/10 bg-white dark:bg-white/5 px-4 py-2.5 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-white/10 disabled:opacity-40"
             >
               Run again
             </button>
