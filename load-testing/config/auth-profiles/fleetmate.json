@@ -11,7 +11,8 @@
     "otpRequest": "/api/v1/auth/otp/request",
     "otpVerify": "/api/v1/auth/otp/verify",
     "refresh": "/api/v1/auth/token/refresh",
-    "protected": "/api/v1/auth/me"
+    "protected": "/api/v1/auth/me",
+    "dashboard": "/api/v1/dashboard/stats"
   },
   "notes": "Public URLs and paths only. Credentials and fixed OTP values never go in this file."
 }

@@ -63,16 +63,28 @@ function createOtpLoginSteps(profile = null) {
       expectedStatus: '200',
       authRequired: true,
     },
+    {
+      name: 'Step 4: Dashboard API',
+      method: 'GET',
+      url: stepUrl(profile, 'dashboard'),
+      headersText: '{\n  "Accept": "application/json"\n}',
+      payloadText: '',
+      extractVarsText: '{}',
+      bearerToken: '',
+      expectedStatus: '200',
+      authRequired: true,
+    },
   ];
 }
 
-// Email & password: URL left blank on purpose, because no endpoint has been confirmed for this login type yet.
+// Email & password: the login path comes from the profile's paths.emailLogin. If the profile does not
+// define it yet, the URL stays blank and the run guard blocks the run, so nothing is called by accident.
 function createEmailLoginSteps(profile = null) {
   return [
     {
       name: 'Step 1: Login (email & password)',
       method: 'POST',
-      url: '',
+      url: stepUrl(profile, 'emailLogin'),
       headersText: '{\n  "Content-Type": "application/json"\n}',
       payloadText: '{\n  "email": "{{csv.email}}",\n  "password": "{{csv.password}}"\n}',
       extractVarsText: '{\n  "authToken": "data.accessToken",\n  "refreshToken": "data.refreshToken"\n}',
@@ -83,7 +95,7 @@ function createEmailLoginSteps(profile = null) {
     {
       name: 'Step 2: Protected Request',
       method: 'GET',
-      url: '',
+      url: stepUrl(profile, 'protected'),
       headersText: '{\n  "Accept": "application/json"\n}',
       payloadText: '',
       extractVarsText: '{}',
