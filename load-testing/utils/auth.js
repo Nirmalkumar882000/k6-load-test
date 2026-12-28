@@ -1,24 +1,39 @@
 /**
- * Reusable Authentication Module for K6
- * - Login API testing
- * - JWT extraction & expiration tracking
- * - Session token reuse for read-only APIs
- * - Unauthorized (401/403) & invalid credential negative testing
+ * Reusable Multi-User Authentication & Token Lifecycle Module for K6
+ * - Independent per-user token & session store (Map<userKey, Session>)
+ * - JWT extraction, expiration decoding, and proactive token refresh
+ * - Automatic 401 refresh / re-authentication and 403 Forbidden tracking
+ * - Supports 100+ concurrent virtual users with zero shared tokens
  * - Never logs passwords or raw tokens
  */
 import http from 'k6/http';
 import { check } from 'k6';
+import { Counter } from 'k6/metrics';
 import encoding from 'k6/encoding';
 import { getNestedField } from './validators.js';
 
-// Per-VU in-memory token cache
-let cachedToken = null;
-let cachedTokenExpMs = 0;
-let cachedUsername = null;
+export const authLoginsSuccessCounter = new Counter('auth_logins_success');
+export const authLoginsFailedCounter = new Counter('auth_logins_failed');
+export const authTokenRefreshesCounter = new Counter('auth_token_refreshes');
+export const authRefreshFailuresCounter = new Counter('auth_refresh_failures');
+export const authUnauthorized401Counter = new Counter('auth_unauthorized_401');
+export const authForbidden403Counter = new Counter('auth_forbidden_403');
 
-function decodeJwtExpMs(token) {
+// Isolated per-user session map inside each VU (never shared across user identities)
+const userSessions = new Map();
+
+function getUserKey(credentials = {}) {
+  return String(
+    credentials.email ||
+    credentials.mobile ||
+    credentials.username ||
+    `vu-${__VU}`
+  );
+}
+
+export function decodeJwtExpMs(token) {
   try {
-    const parts = token.split('.');
+    const parts = String(token || '').split('.');
     if (parts.length !== 3) return 0;
     const payloadJson = encoding.b64decode(parts[1], 'rawurl', 's');
     const payload = JSON.parse(payloadJson);
@@ -31,23 +46,48 @@ function decodeJwtExpMs(token) {
   return 0;
 }
 
-export function extractToken(body, authConfig) {
+export function extractToken(body, authConfig = {}) {
   if (!body || typeof body !== 'object') return null;
-  const primary = getNestedField(body, authConfig.tokenPath || 'accessToken');
-  if (typeof primary === 'string' && primary.length > 0) return primary;
-
-  const alts = authConfig.altTokenPaths || ['data.accessToken', 'access_token', 'token'];
-  for (const path of alts) {
+  const customPaths = String(authConfig.tokenPath || '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+  const paths = [
+    ...customPaths,
+    ...(authConfig.altTokenPaths || ['accessToken', 'data.accessToken', 'access_token', 'data.access_token', 'token', 'data.token']),
+  ];
+  for (const path of paths) {
     const val = getNestedField(body, path);
     if (typeof val === 'string' && val.length > 0) return val;
   }
   return null;
 }
 
-export function authenticate(envConfig, credentials, extraTags = {}, baseUrlOverride = null) {
-  const authCfg = envConfig.auth || {};
-  const targetBase = (baseUrlOverride || envConfig.baseUrl).replace(/\/+$/, '');
-  const loginUrl = `${targetBase}${authCfg.loginEndpoint || '/api/auth/login'}`;
+export function extractRefreshToken(body, authConfig = {}) {
+  if (!body || typeof body !== 'object') return null;
+  const customPaths = String(authConfig.refreshTokenPath || '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+  const paths = [
+    ...customPaths,
+    'refreshToken',
+    'data.refreshToken',
+    'refresh_token',
+    'data.refresh_token',
+  ];
+  for (const path of paths) {
+    const val = getNestedField(body, path);
+    if (typeof val === 'string' && val.length > 0) return val;
+  }
+  return null;
+}
+
+export function authenticate(envConfig, credentials, extraTags = {}, baseUrlOverride = null, dynamicAuth = null) {
+  const authCfg = Object.assign({}, envConfig.auth || {}, dynamicAuth || {});
+  const targetBase = (baseUrlOverride || envConfig.baseUrl || '').replace(/\/+$/, '');
+  const loginUrl = authCfg.loginUrl || `${targetBase}${authCfg.loginEndpoint || '/api/auth/login'}`;
+  const userKey = getUserKey(credentials);
 
   const payload = JSON.stringify({
     email: credentials.email || credentials.username,
@@ -65,6 +105,7 @@ export function authenticate(envConfig, credentials, extraTags = {}, baseUrlOver
 
   const res = http.post(loginUrl, payload, params);
   let token = null;
+  let refreshToken = null;
 
   const ok = check(res, {
     'Auth Login: status is 200 or 201': (r) => r.status === 200 || r.status === 201,
@@ -72,8 +113,8 @@ export function authenticate(envConfig, credentials, extraTags = {}, baseUrlOver
       try {
         const body = r.json();
         token = extractToken(body, authCfg);
+        refreshToken = extractRefreshToken(body, authCfg);
         if (token) return true;
-        // Support HTTP-only cookie sessions (e.g. NestJS cookie auth)
         const hasCookies = r.cookies && Object.keys(r.cookies).length > 0;
         return Boolean(hasCookies && body && (body.success === true || body.data));
       } catch (_) {
@@ -82,15 +123,88 @@ export function authenticate(envConfig, credentials, extraTags = {}, baseUrlOver
     },
   });
 
-  if (ok && token) {
-    cachedToken = token;
-    cachedUsername = credentials.username;
-    const jwtExp = decodeJwtExpMs(token);
-    // Default fallback TTL: 15 minutes if exp claim is absent
-    cachedTokenExpMs = jwtExp > 0 ? jwtExp : Date.now() + 15 * 60 * 1000;
+  if (ok) {
+    authLoginsSuccessCounter.add(1);
+    const jwtExp = token ? decodeJwtExpMs(token) : 0;
+    const expMs = jwtExp > 0 ? jwtExp : Date.now() + 15 * 60 * 1000;
+    userSessions.set(userKey, {
+      userKey,
+      accessToken: token,
+      refreshToken,
+      expMs,
+      status: 'AUTHENTICATED',
+      lastAuthAt: Date.now(),
+      refreshCount: (userSessions.get(userKey)?.refreshCount || 0),
+    });
+  } else {
+    authLoginsFailedCounter.add(1);
+    if (res.status === 401) authUnauthorized401Counter.add(1);
+    if (res.status === 403) authForbidden403Counter.add(1);
+    userSessions.set(userKey, {
+      userKey,
+      accessToken: null,
+      refreshToken: null,
+      expMs: 0,
+      status: res.status === 403 ? 'FORBIDDEN' : 'AUTH_FAILED',
+      lastAuthAt: Date.now(),
+      refreshCount: 0,
+    });
   }
 
-  return { res, token, success: ok };
+  return { res, token, refreshToken, success: ok, userKey };
+}
+
+export function refreshAccessToken(envConfig, credentials, dynamicAuth = null, baseUrlOverride = null) {
+  const authCfg = Object.assign({}, envConfig.auth || {}, dynamicAuth || {});
+  const userKey = getUserKey(credentials);
+  const session = userSessions.get(userKey);
+  const targetBase = (baseUrlOverride || envConfig.baseUrl || '').replace(/\/+$/, '');
+  const refreshUrl = authCfg.refreshUrl || (authCfg.refreshEndpoint ? `${targetBase}${authCfg.refreshEndpoint}` : null);
+
+  if (!session || !session.refreshToken || !refreshUrl) {
+    return { success: false, token: null, reason: 'NO_REFRESH_CONFIG' };
+  }
+
+  const res = http.post(
+    refreshUrl,
+    JSON.stringify({ refreshToken: session.refreshToken, refresh_token: session.refreshToken }),
+    {
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      tags: { api: 'refresh-token', module: 'auth-refresh' },
+      timeout: '15s',
+    }
+  );
+
+  let newToken = null;
+  let newRefresh = session.refreshToken;
+  if (res.status === 200 || res.status === 201) {
+    try {
+      const body = res.json();
+      newToken = extractToken(body, authCfg);
+      const rotated = extractRefreshToken(body, authCfg);
+      if (rotated) newRefresh = rotated;
+    } catch (_) {}
+  }
+
+  if (newToken) {
+    authTokenRefreshesCounter.add(1);
+    const jwtExp = decodeJwtExpMs(newToken);
+    userSessions.set(userKey, {
+      ...session,
+      accessToken: newToken,
+      refreshToken: newRefresh,
+      expMs: jwtExp > 0 ? jwtExp : Date.now() + 15 * 60 * 1000,
+      status: 'REFRESHED',
+      lastRefreshAt: Date.now(),
+      refreshCount: (session.refreshCount || 0) + 1,
+    });
+    return { success: true, token: newToken };
+  }
+
+  authRefreshFailuresCounter.add(1);
+  if (res.status === 401) authUnauthorized401Counter.add(1);
+  if (res.status === 403) authForbidden403Counter.add(1);
+  return { success: false, token: null, status: res.status };
 }
 
 export function authenticateMobileOtp(envConfig, mobile, otp = '123456', languageCode = 'en', extraTags = {}) {
@@ -119,12 +233,14 @@ export function authenticateMobileOtp(envConfig, mobile, otp = '123456', languag
   });
 
   let token = null;
+  let refreshToken = null;
   const ok = check(verifyRes, {
     'Mobile OTP Verify: status is 200 or 201': (r) => r.status === 200 || r.status === 201,
     'Mobile OTP Verify: token or session cookie extracted': (r) => {
       try {
         const body = r.json();
         token = extractToken(body, authCfg);
+        refreshToken = extractRefreshToken(body, authCfg);
         if (token) return true;
         const hasCookies = r.cookies && Object.keys(r.cookies).length > 0;
         return Boolean(hasCookies && body && (body.success === true || body.data));
@@ -135,36 +251,71 @@ export function authenticateMobileOtp(envConfig, mobile, otp = '123456', languag
   });
 
   if (ok && token) {
-    cachedToken = token;
-    cachedUsername = mobile;
+    authLoginsSuccessCounter.add(1);
     const jwtExp = decodeJwtExpMs(token);
-    cachedTokenExpMs = jwtExp > 0 ? jwtExp : Date.now() + 15 * 60 * 1000;
+    userSessions.set(String(mobile), {
+      userKey: String(mobile),
+      accessToken: token,
+      refreshToken,
+      expMs: jwtExp > 0 ? jwtExp : Date.now() + 15 * 60 * 1000,
+      status: 'AUTHENTICATED',
+      lastAuthAt: Date.now(),
+      refreshCount: 0,
+    });
+  } else if (!ok) {
+    authLoginsFailedCounter.add(1);
   }
 
   return { sendRes, verifyRes, token, success: ok };
 }
 
-export function getOrRefreshToken(envConfig, credentials, reuseSession = true, baseUrlOverride = null) {
+export function getOrRefreshToken(envConfig, credentials, reuseSession = true, baseUrlOverride = null, dynamicAuth = null) {
   if (__ENV.API_BEARER_TOKEN) {
     return __ENV.API_BEARER_TOKEN;
   }
 
+  const userKey = getUserKey(credentials);
+  const session = userSessions.get(userKey);
   const refreshBufferMs = ((envConfig.auth && envConfig.auth.refreshBeforeSeconds) || 60) * 1000;
-  const isSameUser = cachedUsername === credentials.username;
-  const isValid = cachedToken && Date.now() + refreshBufferMs < cachedTokenExpMs;
 
-  if (reuseSession && isSameUser && isValid) {
-    return cachedToken;
+  if (reuseSession && session && session.accessToken) {
+    if (Date.now() + refreshBufferMs < session.expMs) {
+      return session.accessToken;
+    }
+    // Proactive refresh when token is about to expire
+    const refreshed = refreshAccessToken(envConfig, credentials, dynamicAuth, baseUrlOverride);
+    if (refreshed.success && refreshed.token) {
+      return refreshed.token;
+    }
   }
 
-  const result = authenticate(envConfig, credentials, {}, baseUrlOverride);
+  const result = authenticate(envConfig, credentials, {}, baseUrlOverride, dynamicAuth);
   return result.token;
 }
 
-export function clearCachedToken() {
-  cachedToken = null;
-  cachedTokenExpMs = 0;
-  cachedUsername = null;
+export function handleUnauthorizedAndRefresh(envConfig, credentials, dynamicAuth = null, baseUrlOverride = null) {
+  const refreshed = refreshAccessToken(envConfig, credentials, dynamicAuth, baseUrlOverride);
+  if (refreshed.success && refreshed.token) {
+    return { token: refreshed.token, status: 'REFRESHED' };
+  }
+  const reLogin = authenticate(envConfig, credentials, { reason: '401-reauth' }, baseUrlOverride, dynamicAuth);
+  if (reLogin.success && reLogin.token) {
+    return { token: reLogin.token, status: 'REAUTHENTICATED' };
+  }
+  return { token: null, status: 'AUTH_FAILED' };
+}
+
+export function getUserSessionStatus(credentials) {
+  const session = userSessions.get(getUserKey(credentials));
+  return session ? session.status : 'NONE';
+}
+
+export function clearCachedToken(credentials = null) {
+  if (credentials) {
+    userSessions.delete(getUserKey(credentials));
+  } else {
+    userSessions.clear();
+  }
 }
 
 export function testUnauthorizedAccess(envConfig, apiConfig) {

@@ -263,6 +263,7 @@ function buildUserSummary(traceRows = [], totalReqs = 0) {
         failCount: 0,
         totalDurationMs: 0,
         lastStatus: r.status,
+        authStatus: r.authStatus || '-',
         errorDetails: '',
       });
     }
@@ -270,6 +271,7 @@ function buildUserSummary(traceRows = [], totalReqs = 0) {
     u.requestsSent += 1;
     u.totalDurationMs += Number(r.durationMs || 0);
     u.lastStatus = r.status;
+    if (r.authStatus && r.authStatus !== '-') u.authStatus = r.authStatus;
     if (r.result === 'PASS') {
       u.successCount += 1;
     } else {
@@ -287,6 +289,7 @@ function buildUserSummary(traceRows = [], totalReqs = 0) {
       successCount: u.successCount,
       failCount: u.failCount,
       lastStatus: u.lastStatus,
+      authStatus: u.authStatus,
       loginStatus,
       avgDurationMs: u.requestsSent > 0 ? Number((u.totalDurationMs / u.requestsSent).toFixed(1)) : 0,
       errorDetails: u.errorDetails || '-',
@@ -1155,6 +1158,14 @@ async function generateReport(args) {
     thresholds,
     targets: { targetRps, targetConcurrentUsers },
     userSummary: buildUserSummary(args.traceRows, totalReqs),
+    authSummary: {
+      loginsSuccess: getMetricVal(m, 'auth_logins_success', 'count', 0),
+      loginsFailed: getMetricVal(m, 'auth_logins_failed', 'count', 0),
+      tokenRefreshes: getMetricVal(m, 'auth_token_refreshes', 'count', 0),
+      refreshFailures: getMetricVal(m, 'auth_refresh_failures', 'count', 0),
+      unauthorized401: getMetricVal(m, 'auth_unauthorized_401', 'count', 0),
+      forbidden403: getMetricVal(m, 'auth_forbidden_403', 'count', 0),
+    },
     rateLimitAnalysis: buildRateLimitAnalysis(args.rateLimitSnapshot, m, statusCodes, actualRps),
     errorSamples: args.errorSamples || [],
     responseSamples: args.responseSamples || [],

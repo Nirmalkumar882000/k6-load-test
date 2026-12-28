@@ -65,7 +65,7 @@ function loadSavedForm() {
   }
 }
 
-export function ApiRunnerPage({ running, logs, onRunTest, onStopTest }) {
+export function ApiRunnerPage({ configs, running, logs, traces = [], latestRunId = null, onViewReport, onRunTest, onStopTest }) {
   const { t } = useTranslation();
   const [saved] = useState(() => loadSavedForm());
   const [channel, setChannel] = useState(saved.channel || 'website');
@@ -77,6 +77,10 @@ export function ApiRunnerPage({ running, logs, onRunTest, onStopTest }) {
   const [authMode, setAuthMode] = useState(saved.authMode || 'none');
   const [bearerToken, setBearerToken] = useState('');
   const [cookieHeader, setCookieHeader] = useState('');
+  const [multiAuthLoginUrl, setMultiAuthLoginUrl] = useState(saved.multiAuthLoginUrl || '');
+  const [multiAuthRefreshUrl, setMultiAuthRefreshUrl] = useState(saved.multiAuthRefreshUrl || '');
+  const [multiAuthTokenPath, setMultiAuthTokenPath] = useState(saved.multiAuthTokenPath || 'accessToken,data.accessToken');
+  const [multiAuthRefreshPath, setMultiAuthRefreshPath] = useState(saved.multiAuthRefreshPath || 'refreshToken,data.refreshToken');
   const [expectedStatusStr, setExpectedStatusStr] = useState(saved.expectedStatusStr || '200,201');
   const [headersJson, setHeadersJson] = useState(saved.headersJson || '{\n  "Content-Type": "application/json"\n}');
   const [payloadJson, setPayloadJson] = useState(saved.payloadJson || '{\n  "email": "{{csv.email}}",\n  "password": "{{csv.password}}"\n}');
@@ -175,20 +179,24 @@ export function ApiRunnerPage({ running, logs, onRunTest, onStopTest }) {
     }
   }, [visibleLogs.length, terminalTab]);
 
-  const parsedTraces = visibleLogs
-    .filter((l) => l.includes('[K6_TRACE]'))
-    .map((l) => {
-      try {
-        let raw = l.slice(l.indexOf('[K6_TRACE]') + 10).trim();
-        const srcIdx = raw.lastIndexOf('" source=');
-        if (srcIdx !== -1) raw = raw.slice(0, srcIdx);
-        if (raw.includes('\\"')) raw = raw.replace(/\\"/g, '"').replace(/\\\\/g, '\\');
-        return JSON.parse(raw);
-      } catch (_) {
-        return null;
-      }
-    })
-    .filter(Boolean);
+  const parsedTraces = localCleared
+    ? []
+    : (traces.length > 0
+        ? traces
+        : visibleLogs
+            .filter((l) => l.includes('[K6_TRACE]'))
+            .map((l) => {
+              try {
+                let raw = l.slice(l.indexOf('[K6_TRACE]') + 10).trim();
+                const srcIdx = raw.lastIndexOf('" source=');
+                if (srcIdx !== -1) raw = raw.slice(0, srcIdx);
+                if (raw.includes('\\"')) raw = raw.replace(/\\"/g, '"').replace(/\\\\/g, '\\');
+                return JSON.parse(raw);
+              } catch (_) {
+                return null;
+              }
+            })
+            .filter(Boolean));
 
   // Time each trace row was first seen, so the live graph can show requests/sec over time.
   const [traceArrivals, setTraceArrivals] = useState([]);
@@ -272,6 +280,11 @@ export function ApiRunnerPage({ running, logs, onRunTest, onStopTest }) {
       setTestType('simultaneous');
       setExecutionMode('per-vu');
       setVus(100);
+      setIterationsPerVu(1);
+    } else if (preset === 'sim-1000') {
+      setTestType('simultaneous');
+      setExecutionMode('per-vu');
+      setVus(1000);
       setIterationsPerVu(1);
     } else if (preset === 'scale-1000') {
       setTestType('tiered');
@@ -436,8 +449,16 @@ export function ApiRunnerPage({ running, logs, onRunTest, onStopTest }) {
             url: url.trim(),
             headers: hdrs,
             payload: pld,
-            authRequired: authMode === 'bearer' || authMode === 'cookie',
+            authRequired: authMode === 'bearer' || authMode === 'cookie' || authMode === 'multi-user-jwt',
             authMode: authMode === 'cookie' && cookieHeader.trim() ? 'cookie-manual' : authMode,
+            dynamicAuth: authMode === 'multi-user-jwt'
+              ? {
+                  loginUrl: multiAuthLoginUrl.trim() || undefined,
+                  refreshUrl: multiAuthRefreshUrl.trim() || undefined,
+                  tokenPath: multiAuthTokenPath.trim() || undefined,
+                  refreshTokenPath: multiAuthRefreshPath.trim() || undefined,
+                }
+              : null,
             bearerToken: authMode === 'bearer' ? bearerToken.trim() : null,
             cookieHeader: authMode === 'cookie' ? cookieHeader.trim() : null,
             expectedStatus: parseStatuses(expectedStatusStr),
@@ -537,6 +558,7 @@ export function ApiRunnerPage({ running, logs, onRunTest, onStopTest }) {
             { id: 'quick-1', label: t('runner.preset1') },
             { id: 'burst-10', label: t('runner.preset10') },
             { id: 'sim-100', label: t('runner.preset100') },
+            { id: 'sim-1000', label: '1,000-User Burst (1 Req/VU)' },
             { id: 'scale-1000', label: t('runner.preset1000') },
           ].map((p) => (
             <button
@@ -643,6 +665,7 @@ export function ApiRunnerPage({ running, logs, onRunTest, onStopTest }) {
                     className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
                   >
                     <option value="none">None (Public / Login)</option>
+                    <option value="multi-user-jwt">Multi-User JWT (Per-VU Login + Refresh)</option>
                     <option value="bearer">Bearer JWT Token</option>
                     <option value="cookie">Cookie Session</option>
                   </select>
@@ -659,6 +682,62 @@ export function ApiRunnerPage({ running, logs, onRunTest, onStopTest }) {
                   />
                 </div>
               </div>
+
+              {authMode === 'multi-user-jwt' && (
+                <div className="rounded-xl border border-indigo-500/30 bg-indigo-500/10 p-4 space-y-3">
+                  <div className="text-xs font-bold text-indigo-700 dark:text-indigo-300">
+                    Per-User Dynamic Authentication &amp; Token Refresh (100+ Isolated Sessions from data/users.csv)
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">
+                        Login Endpoint URL
+                      </label>
+                      <input
+                        type="text"
+                        value={multiAuthLoginUrl}
+                        onChange={(e) => setMultiAuthLoginUrl(e.target.value)}
+                        placeholder="https://api.example.com/api/auth/login"
+                        className="w-full rounded-lg border px-3 py-2 text-xs font-mono"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">
+                        Refresh Token URL (optional)
+                      </label>
+                      <input
+                        type="text"
+                        value={multiAuthRefreshUrl}
+                        onChange={(e) => setMultiAuthRefreshUrl(e.target.value)}
+                        placeholder="https://api.example.com/api/auth/refresh"
+                        className="w-full rounded-lg border px-3 py-2 text-xs font-mono"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">
+                        Access Token JSON Path(s)
+                      </label>
+                      <input
+                        type="text"
+                        value={multiAuthTokenPath}
+                        onChange={(e) => setMultiAuthTokenPath(e.target.value)}
+                        className="w-full rounded-lg border px-3 py-2 text-xs font-mono"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">
+                        Refresh Token JSON Path(s)
+                      </label>
+                      <input
+                        type="text"
+                        value={multiAuthRefreshPath}
+                        onChange={(e) => setMultiAuthRefreshPath(e.target.value)}
+                        className="w-full rounded-lg border px-3 py-2 text-xs font-mono"
+                      />
+                    </div>
+                  </div>
+                </div>
+              )}
 
               <div>
                 <div className="flex items-center justify-between mb-1">
@@ -1028,6 +1107,28 @@ export function ApiRunnerPage({ running, logs, onRunTest, onStopTest }) {
                 onChange={(e) => setVus(e.target.value)}
                 className="w-full rounded-lg border px-3 py-2 text-sm"
               />
+              <div className="flex flex-wrap gap-1 mt-1.5">
+                {[1, 10, 30, 100, 500, 1000].map((vCount) => (
+                  <button
+                    key={vCount}
+                    type="button"
+                    onClick={() => {
+                      setVus(vCount);
+                      if (vCount > 1 && executionMode === 'once') {
+                        setExecutionMode('per-vu');
+                        setIterationsPerVu(1);
+                      }
+                    }}
+                    className={`px-2 py-0.5 rounded text-[10px] font-bold cursor-pointer border ${
+                      Number(vus) === vCount
+                        ? 'bg-indigo-600 text-white border-indigo-500'
+                        : 'bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-white/10'
+                    }`}
+                  >
+                    {vCount}
+                  </button>
+                ))}
+              </div>
             </div>
             <div>
               <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">
@@ -1150,6 +1251,15 @@ export function ApiRunnerPage({ running, logs, onRunTest, onStopTest }) {
             )}
           </div>
 
+          {executionMode === 'per-vu' && configs?.users?.count > 0 && Number(vus) > configs.users.count && (
+            <div className="flex items-start gap-2 rounded-lg bg-indigo-50 dark:bg-indigo-500/15 border border-indigo-200 dark:border-indigo-500/30 p-2.5 text-xs text-indigo-800 dark:text-indigo-200">
+              <ShieldAlert className="w-4 h-4 shrink-0 mt-0.5" />
+              <span>
+                <code>users.csv</code> has <strong>{configs.users.count}</strong> accounts, but <strong>{vus}</strong> VUs are selected. Go to <strong>Databases &amp; Test Data → Generate CSV ({vus})</strong> so every VU gets a unique account without skipping.
+              </span>
+            </div>
+          )}
+
           {Number(vus) > 100 && (
             <div className="flex items-start gap-2 rounded-lg bg-amber-50 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-500/30 p-2.5 text-xs text-amber-800 dark:text-amber-300">
               <ShieldAlert className="w-4 h-4 shrink-0 mt-0.5" />
@@ -1231,15 +1341,26 @@ export function ApiRunnerPage({ running, logs, onRunTest, onStopTest }) {
         <div className="glass-card rounded-2xl p-5">
           <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
             <h3 className="text-sm font-bold text-slate-900 dark:text-white">Run Summary</h3>
-            <span
-              className={`px-2.5 py-1 rounded-full text-[11px] font-bold ${
-                summary.slaPass
-                  ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30'
-                  : 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30'
-              }`}
-            >
-              {summary.slaPass ? 'SLA PASS' : 'SLA FAIL'}
-            </span>
+            <div className="flex items-center gap-2">
+              {!running && latestRunId && onViewReport && (
+                <button
+                  type="button"
+                  onClick={onViewReport}
+                  className="px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-bold shadow cursor-pointer"
+                >
+                  View Full Report &rarr;
+                </button>
+              )}
+              <span
+                className={`px-2.5 py-1 rounded-full text-[11px] font-bold ${
+                  summary.slaPass
+                    ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30'
+                    : 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30'
+                }`}
+              >
+                {summary.slaPass ? 'SLA PASS' : 'SLA FAIL'}
+              </span>
+            </div>
           </div>
           <div className="grid grid-cols-2 md:grid-cols-5 gap-3 text-sm">
             <div>
@@ -1305,6 +1426,24 @@ export function ApiRunnerPage({ running, logs, onRunTest, onStopTest }) {
           </div>
 
           <div className="flex items-center gap-2">
+            {running && (
+              <button
+                type="button"
+                onClick={onStopTest}
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-rose-600 hover:bg-rose-500 text-[11px] font-bold text-white cursor-pointer"
+              >
+                <Square className="w-3 h-3" /> {t('runner.stop')}
+              </button>
+            )}
+            {!running && latestRunId && onViewReport && (
+              <button
+                type="button"
+                onClick={onViewReport}
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-[11px] font-bold text-white cursor-pointer"
+              >
+                View Report &rarr;
+              </button>
+            )}
             <button
               type="button"
               onClick={handleCopyLogs}
@@ -1345,13 +1484,14 @@ export function ApiRunnerPage({ running, logs, onRunTest, onStopTest }) {
             {visibleLogs.length === 0 ? (
               <div className="text-slate-500">{t('runner.consoleReady')}</div>
             ) : (
-              visibleLogs.map((line, i) => {
+              visibleLogs.slice(-500).map((line, i) => {
+                const lineNum = Math.max(0, visibleLogs.length - 500) + i + 1;
                 const isErr = /error|fail|✗|429|500|502|503/i.test(line);
                 const isOk = /\[ok\]|✓|pass|generated|succeeded/i.test(line);
                 const colorCls = isErr ? 'text-rose-400' : isOk ? 'text-emerald-400' : 'text-slate-200';
                 return (
-                  <div key={i} className={`whitespace-pre-wrap break-all ${colorCls}`}>
-                    <span className="text-slate-600 select-none mr-2">{String(i + 1).padStart(3, ' ')}│</span>
+                  <div key={lineNum} className={`whitespace-pre-wrap break-all ${colorCls}`}>
+                    <span className="text-slate-600 select-none mr-2">{String(lineNum).padStart(3, ' ')}│</span>
                     {line}
                   </div>
                 );

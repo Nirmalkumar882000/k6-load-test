@@ -101,6 +101,7 @@ export default function () {
         payload: step.payload !== undefined ? interpolate(step.payload, vars) : null,
         authRequired: Boolean(step.authRequired),
         authMode: step.authMode || null,
+        dynamicAuth: step.dynamicAuth ? interpolate(step.dynamicAuth, vars) : null,
         reuseSessionToken: step.reuseSessionToken !== false,
         bearerToken: step.bearerToken ? interpolate(step.bearerToken, vars) : null,
         cookieHeader: step.cookieHeader ? interpolate(step.cookieHeader, vars) : null,

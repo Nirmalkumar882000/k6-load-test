@@ -339,6 +339,35 @@ export function ResultsDashboardPage({ report, darkMode = true }) {
           </div>
         </div>
 
+        {report.authSummary && (
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 text-xs pt-2 border-t border-slate-200/70 dark:border-white/10">
+            <div className="rounded-xl bg-slate-50 dark:bg-white/[0.02] p-2.5">
+              <div className="text-[10px] text-slate-500 dark:text-slate-400">Logins Passed</div>
+              <div className="font-mono font-bold text-emerald-500 mt-0.5">{report.authSummary.loginsSuccess ?? 0}</div>
+            </div>
+            <div className="rounded-xl bg-slate-50 dark:bg-white/[0.02] p-2.5">
+              <div className="text-[10px] text-slate-500 dark:text-slate-400">Logins Failed</div>
+              <div className="font-mono font-bold text-rose-500 mt-0.5">{report.authSummary.loginsFailed ?? 0}</div>
+            </div>
+            <div className="rounded-xl bg-slate-50 dark:bg-white/[0.02] p-2.5">
+              <div className="text-[10px] text-slate-500 dark:text-slate-400">Token Refreshes</div>
+              <div className="font-mono font-bold text-indigo-500 mt-0.5">{report.authSummary.tokenRefreshes ?? 0}</div>
+            </div>
+            <div className="rounded-xl bg-slate-50 dark:bg-white/[0.02] p-2.5">
+              <div className="text-[10px] text-slate-500 dark:text-slate-400">Refresh Failures</div>
+              <div className="font-mono font-bold text-rose-500 mt-0.5">{report.authSummary.refreshFailures ?? 0}</div>
+            </div>
+            <div className="rounded-xl bg-slate-50 dark:bg-white/[0.02] p-2.5">
+              <div className="text-[10px] text-slate-500 dark:text-slate-400">401 Unauthorized</div>
+              <div className="font-mono font-bold text-amber-500 mt-0.5">{report.authSummary.unauthorized401 ?? 0}</div>
+            </div>
+            <div className="rounded-xl bg-slate-50 dark:bg-white/[0.02] p-2.5">
+              <div className="text-[10px] text-slate-500 dark:text-slate-400">403 Forbidden</div>
+              <div className="font-mono font-bold text-rose-500 mt-0.5">{report.authSummary.forbidden403 ?? 0}</div>
+            </div>
+          </div>
+        )}
+
         {(us.users || []).length > 0 && (
           <div className="space-y-3 pt-2">
             <div className="flex flex-wrap items-center justify-between gap-2">

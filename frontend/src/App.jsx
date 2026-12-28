@@ -46,6 +46,7 @@ export default function App() {
   const [activeReport, setActiveReport] = useState(null);
   const [running, setRunning] = useState(false);
   const [logs, setLogs] = useState([]);
+  const [traces, setTraces] = useState([]);
   const [completedRunId, setCompletedRunId] = useState(null);
 
   const NAV_SECTIONS = [
@@ -117,7 +118,18 @@ export default function App() {
     });
     es.addEventListener('log', (e) => {
       const d = JSON.parse(e.data);
-      setLogs((prev) => [...prev.slice(-300), d.line]);
+      const line = String(d.line || '');
+      setLogs((prev) => [...prev.slice(-4999), line]);
+      if (line.includes('[K6_TRACE]')) {
+        try {
+          let raw = line.slice(line.indexOf('[K6_TRACE]') + 10).trim();
+          const srcIdx = raw.lastIndexOf('" source=');
+          if (srcIdx !== -1) raw = raw.slice(0, srcIdx);
+          if (raw.includes('\\"')) raw = raw.replace(/\\"/g, '"').replace(/\\\\/g, '\\');
+          const parsed = JSON.parse(raw);
+          setTraces((prev) => (prev.length < 5000 ? [...prev, parsed] : prev));
+        } catch (_) {}
+      }
     });
     es.addEventListener('done', async (e) => {
       const d = JSON.parse(e.data);
@@ -134,6 +146,7 @@ export default function App() {
   const handleRunTest = async (payload) => {
     setCompletedRunId(null);
     setLogs([]);
+    setTraces([]);
     setRunning(true);
     const res = await fetch('/api/tests/run', {
       method: 'POST',
@@ -348,6 +361,12 @@ export default function App() {
                   configs={configs}
                   running={running}
                   logs={logs}
+                  traces={traces}
+                  latestRunId={completedRunId}
+                  onViewReport={() => {
+                    if (completedRunId) loadReportById(completedRunId);
+                    setTab('results');
+                  }}
                   onRunTest={handleRunTest}
                   onStopTest={handleStopTest}
                   onSaveApi={handleSaveApi}

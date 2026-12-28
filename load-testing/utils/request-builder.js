@@ -6,7 +6,13 @@
 import http from 'k6/http';
 import { check, sleep } from 'k6';
 import { Counter, Trend } from 'k6/metrics';
-import { getOrRefreshToken } from './auth.js';
+import {
+  getOrRefreshToken,
+  handleUnauthorizedAndRefresh,
+  getUserSessionStatus,
+  authUnauthorized401Counter,
+  authForbidden403Counter,
+} from './auth.js';
 import { validateApiResponse } from './validators.js';
 
 // Granular HTTP status code counters
@@ -155,7 +161,7 @@ export function executeApiRequest(apiConfig, envConfig, userCredentials, overrid
     } else if (!cookieVal && apiConfig.authMode !== 'cookie-manual') {
       const reuse = apiConfig.reuseSessionToken !== false &&
         (envConfig.auth ? envConfig.auth.reuseTokenForReadOnly !== false : true);
-      const token = getOrRefreshToken(envConfig, userCredentials, reuse, baseUrl);
+      const token = getOrRefreshToken(envConfig, userCredentials, reuse, baseUrl, apiConfig.dynamicAuth || null);
       if (token) {
         const tokenType = (envConfig.auth && envConfig.auth.tokenType) || 'Bearer';
         headers['Authorization'] = `${tokenType} ${token}`;
@@ -260,6 +266,21 @@ export function executeApiRequest(apiConfig, envConfig, userCredentials, overrid
 
   let res = http.request(method, url, body, params);
   let attempt = 0;
+
+  // Automatic per-user token refresh / re-login on 401 when using dynamic multi-user auth
+  const usingPerUserAuth = apiConfig.authRequired && !apiConfig.bearerToken && apiConfig.authMode !== 'cookie-manual';
+  if (res.status === 401 && usingPerUserAuth && userCredentials) {
+    authUnauthorized401Counter.add(1);
+    const recovered = handleUnauthorizedAndRefresh(envConfig, userCredentials, apiConfig.dynamicAuth || null, baseUrl);
+    if (recovered && recovered.token) {
+      const tokenType = (envConfig.auth && envConfig.auth.tokenType) || 'Bearer';
+      params.headers['Authorization'] = `${tokenType} ${recovered.token}`;
+      res = http.request(method, url, body, params);
+    }
+  }
+  if (res.status === 403) {
+    authForbidden403Counter.add(1);
+  }
 
   while (res.status === 429 && rlProtection && attempt < rlMaxRetries) {
     attempt += 1;
@@ -391,6 +412,7 @@ export function executeApiRequest(apiConfig, envConfig, userCredentials, overrid
       queueWaitMs: Math.round(totalQueueWaitMs),
       retries: attempt,
       rateLimitStatus: rlStatusLabel,
+      authStatus: apiConfig.authRequired ? (res.status === 403 ? 'FORBIDDEN' : (res.status === 401 ? 'AUTH_FAILED' : getUserSessionStatus(userCredentials))) : 'PUBLIC',
       result: isSuccess ? 'PASS' : 'FAIL',
       response: respSummary || (isSuccess ? 'OK' : `HTTP ${res.status}`),
     })}`);

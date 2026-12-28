@@ -422,7 +422,7 @@ async function main() {
         if (raw.includes('\\"')) raw = raw.replace(/\\"/g, '"').replace(/\\\\/g, '\\');
         const parsedTrace = JSON.parse(raw);
         traceRows.push(parsedTrace);
-        if (traceRows.length <= 500) {
+        if (traceRows.length <= 2000) {
           console.log(`[K6_TRACE] ${JSON.stringify(parsedTrace)}`);
         }
       } catch (_) {}
