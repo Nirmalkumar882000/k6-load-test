@@ -73,6 +73,8 @@ function createOtpLoginSteps(profile = null) {
       bearerToken: '',
       expectedStatus: '200',
       authRequired: true,
+      // Fleet Mate: conductor and parent roles have no dashboard:read, so skip the call for them.
+      skipForRoles: ['conductor', 'parent'],
     },
   ];
 }
@@ -569,6 +571,7 @@ export function ApiRunnerPage({ configs, running, logs, traces = [], latestRunId
           authRequired: Boolean(st.authRequired || st.bearerToken),
           bearerToken: st.bearerToken || null,
           expectedStatus: parseStatuses(st.expectedStatus),
+          skipForRoles: Array.isArray(st.skipForRoles) && st.skipForRoles.length ? st.skipForRoles : null,
         }));
       }
 

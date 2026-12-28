@@ -88,6 +88,10 @@ export default function () {
   group(spec.name || 'Dynamic Scenario', function () {
     for (let i = 0; i < (spec.steps || []).length; i++) {
       const step = spec.steps[i];
+      // Some roles are not allowed to call this step (e.g. no dashboard:read); skip it for them.
+      if (Array.isArray(step.skipForRoles) && user.role && step.skipForRoles.indexOf(user.role) !== -1) {
+        continue;
+      }
       const resolvedUrl = interpolate(step.url || '/', vars);
       const { baseUrl, endpoint } = splitUrl(resolvedUrl);
 

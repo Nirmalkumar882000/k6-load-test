@@ -993,6 +993,38 @@
       "finalResult": "WARNING",
       "htmlReport": "D:\\k6-load-test\\load-testing\\reports\\smoke\\dynamic-multi-step-flow\\local-dynamic-smoke-2026-12-28T08-06-24-403Z.html",
       "jsonReport": "D:\\k6-load-test\\load-testing\\reports\\smoke\\dynamic-multi-step-flow\\local-dynamic-smoke-2026-12-28T08-06-24-403Z.json"
+    },
+    {
+      "runId": "local-dynamic-smoke-2026-12-28T09-57-44-180Z",
+      "channel": "website",
+      "executedAt": "2026-12-28T09:58:47.409Z",
+      "environment": "local",
+      "apiName": "Dynamic Multi-Step Flow",
+      "testType": "smoke",
+      "totalRequests": 1840,
+      "errorRatePercent": 13.7,
+      "rps": 30.09,
+      "avgMs": 201.58,
+      "p95Ms": 246.6,
+      "finalResult": "FAIL",
+      "htmlReport": "D:\\k6-load-test\\load-testing\\reports\\smoke\\dynamic-multi-step-flow\\local-dynamic-smoke-2026-12-28T09-57-44-180Z.html",
+      "jsonReport": "D:\\k6-load-test\\load-testing\\reports\\smoke\\dynamic-multi-step-flow\\local-dynamic-smoke-2026-12-28T09-57-44-180Z.json"
+    },
+    {
+      "runId": "local-dynamic-load-2026-12-28T10-24-54-877Z",
+      "channel": "website",
+      "executedAt": "2026-12-28T10:25:02.696Z",
+      "environment": "local",
+      "apiName": "Dynamic Multi-Step Flow",
+      "testType": "load",
+      "totalRequests": 394,
+      "errorRatePercent": 0.51,
+      "rps": 56.69,
+      "avgMs": 1259.42,
+      "p95Ms": 1817.4,
+      "finalResult": "FAIL",
+      "htmlReport": "D:\\k6-load-test\\load-testing\\reports\\load\\dynamic-multi-step-flow\\local-dynamic-load-2026-12-28T10-24-54-877Z.html",
+      "jsonReport": "D:\\k6-load-test\\load-testing\\reports\\load\\dynamic-multi-step-flow\\local-dynamic-load-2026-12-28T10-24-54-877Z.json"
     }
   ]
 }
