@@ -27,7 +27,17 @@
       "thinkTimeMaxMs": 800
     },
     "load": {
-      "description": "Gradual stepped load test from 100 up to 1,000 concurrent virtual users",
+      "description": "Evaluates API performance under expected steady user traffic",
+      "stages": [
+        { "target": 100, "duration": "1m" },
+        { "target": 100, "duration": "3m" },
+        { "target": 0, "duration": "30s" }
+      ],
+      "thinkTimeMinMs": 800,
+      "thinkTimeMaxMs": 1500
+    },
+    "tiered": {
+      "description": "Gradually increases virtual users in plateaus (100 to 1,000) to analyze performance at different load levels",
       "stages": [
         { "target": 100, "duration": "1m" },
         { "target": 100, "duration": "2m" },
@@ -37,8 +47,8 @@
         { "target": 500, "duration": "2m" },
         { "target": 750, "duration": "1m" },
         { "target": 750, "duration": "2m" },
+        { "target": 1000, "duration": "1m" },
         { "target": 1000, "duration": "2m" },
-        { "target": 1000, "duration": "5m" },
         { "target": 0, "duration": "1m" }
       ],
       "thinkTimeMinMs": 800,

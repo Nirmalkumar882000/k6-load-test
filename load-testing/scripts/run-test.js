@@ -101,7 +101,6 @@ async function main() {
   loadDotEnv();
   const args = parseArgs(process.argv);
   if (args.type === 'soak') args.type = 'endurance';
-  if (args.type === 'tiered') args.type = 'load';
   if (args.type === 'burst' || args.type === 'same-time') args.type = 'simultaneous';
 
   // Run pre-flight config validation
@@ -193,6 +192,7 @@ async function main() {
   const scriptMap = {
     smoke: 'tests/smoke-test.js',
     load: 'tests/load-test.js',
+    tiered: 'tests/load-test.js',
     stress: 'tests/stress-test.js',
     spike: 'tests/spike-test.js',
     endurance: 'tests/endurance-test.js',
@@ -288,14 +288,20 @@ async function main() {
     if (!k6Env.K6_TRACE_LIMIT) k6Env.K6_TRACE_LIMIT = '20';
   }
   if (args.type) k6Env.K6_TEST_TYPE = args.type;
+<<<<<<< Updated upstream
   delete k6Env.K6_VUS;
   delete k6Env.K6_DURATION;
   if (args.vus && !args.once && !args.perVu) k6Env.K6_OPT_VUS = String(args.vus);
   if (args.type === 'simultaneous' && !k6Env.K6_OPT_VUS) k6Env.K6_OPT_VUS = String(peakVUs);
+=======
+  if (args.vus && !args.once && !args.perVu) k6Env.K6_VUS = String(args.vus);
+  if (args.type === 'simultaneous' && !k6Env.K6_VUS) k6Env.K6_VUS = String(peakVUs);
+>>>>>>> Stashed changes
   k6Env.K6_TOTAL_VUS = String(peakVUs);
   if (args.type === 'simultaneous' || args.perVu || args.once) {
     k6Env.K6_NO_DUPLICATE = 'true';
   }
+<<<<<<< Updated upstream
   if (args.duration) k6Env.K6_OPT_DURATION = String(args.duration);
 
   if (!k6Env.K6_RL_COORDINATOR) {
@@ -313,6 +319,9 @@ async function main() {
       }
     } catch (_) {}
   }
+=======
+  if (args.duration) k6Env.K6_DURATION = String(args.duration);
+>>>>>>> Stashed changes
 
   const resolvedBaseUrl = (
     k6Env.BASE_URL ||
@@ -395,10 +404,26 @@ async function main() {
     '--summary-trend-stats', 'avg,min,med,max,p(90),p(95),p(99)',
     '--out', `json=${tsFile}`,
   ];
+<<<<<<< Updated upstream
+=======
+  const k6Res = spawnSync('k6', k6Args, {
+    env: k6Env,
+    encoding: 'utf8',
+    maxBuffer: 50 * 1024 * 1024,
+    stdio: ['inherit', 'inherit', 'pipe'],
+  });
+  if (k6Res.error) {
+    console.error(`[K6 SPAWN ERROR] ${k6Res.error.code || ''} ${k6Res.error.message}`);
+  }
+  const endMs = Date.now();
+  const endTimeIso = new Date(endMs).toISOString();
+  const durationSec = (endMs - startMs) / 1000;
+>>>>>>> Stashed changes
 
   const errorSamples = [];
   const responseSamples = [];
   const traceRows = [];
+<<<<<<< Updated upstream
 
   const handleStderrLine = (l) => {
     if (!l) return;
@@ -412,6 +437,46 @@ async function main() {
         if (responseSamples.length < 12) responseSamples.push(JSON.parse(raw));
       } catch (_) {}
       return;
+=======
+  if (k6Res.stderr) {
+    const lines = k6Res.stderr.split(/\r?\n/);
+    for (const l of lines) {
+      if (l.includes('[K6_RESP_SAMPLE]')) {
+        const idx = l.indexOf('[K6_RESP_SAMPLE]');
+        try {
+          let raw = l.slice(idx + '[K6_RESP_SAMPLE]'.length).trim();
+          const srcIdx = raw.lastIndexOf('" source=');
+          if (srcIdx !== -1) raw = raw.slice(0, srcIdx);
+          if (raw.includes('\\"')) raw = raw.replace(/\\"/g, '"').replace(/\\\\/g, '\\');
+          if (responseSamples.length < 12) responseSamples.push(JSON.parse(raw));
+        } catch (_) {}
+        continue;
+      }
+      if (l.includes('[K6_TRACE]')) {
+        const idx = l.indexOf('[K6_TRACE]');
+        try {
+          let raw = l.slice(idx + '[K6_TRACE]'.length).trim();
+          const srcIdx = raw.lastIndexOf('" source=');
+          if (srcIdx !== -1) raw = raw.slice(0, srcIdx);
+          if (raw.includes('\\"')) raw = raw.replace(/\\"/g, '"').replace(/\\\\/g, '\\');
+          const parsedTrace = JSON.parse(raw);
+          traceRows.push(parsedTrace);
+          if (traceRows.length <= 200) {
+            console.log(`[K6_TRACE] ${JSON.stringify(parsedTrace)}`);
+          }
+        } catch (_) {}
+        continue;
+      }
+      process.stderr.write(l + '\n');
+      const idx = l.indexOf('[K6_ERR_SAMPLE]');
+      if (idx !== -1) {
+        try {
+          const jsonStr = l.slice(idx + '[K6_ERR_SAMPLE]'.length).trim();
+          const parsed = JSON.parse(jsonStr);
+          if (errorSamples.length < 10) errorSamples.push(parsed);
+        } catch (_) {}
+      }
+>>>>>>> Stashed changes
     }
     if (l.includes('[K6_TRACE]')) {
       const idx = l.indexOf('[K6_TRACE]');

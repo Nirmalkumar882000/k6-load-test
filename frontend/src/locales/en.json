@@ -12,6 +12,7 @@
     "analyticsReports": "Analytics & Reports",
     "dataDatabase": "Data & Database",
     "runner": "API Runner & Scenarios",
+    "testGuide": "Test Types & Purpose",
     "ratelimit": "Rate Limit Manager",
     "results": "Results & Fast/Slow SLA",
     "history": "History & Comparison",
@@ -20,6 +21,8 @@
   "pages": {
     "runnerTitle": "API Builder & Scenario Runner",
     "runnerSub": "Configure single APIs, dynamic URLs, or multi-step workflows",
+    "testGuideTitle": "Performance Test Types & Purpose",
+    "testGuideSub": "Understand Soak, Spike, Stress, Tiered, Load, and Smoke testing in English & Tamil",
     "ratelimitTitle": "Dynamic Rate Limit Detection Engine",
     "ratelimitSub": "Automatic, Manual & Hybrid endpoint rate-limit coordination and live 429 monitoring",
     "resultsTitle": "Results & Fast/Slow SLA Analysis",
@@ -363,5 +366,43 @@
     "queueWaitTime": "Avg Queue Wait",
     "unknownLimits": "Unknown Limits",
     "detectedVsConfig": "Detected / Configured"
+  },
+  "testGuide": {
+    "heading": "Performance Testing Types & Purpose",
+    "intro": "Choose the right load testing strategy based on what you want to validate. Switch languages anytime using the top bar (English / தமிழ்).",
+    "whenToUse": "When to use",
+    "launchButton": "Use in Runner",
+    "items": {
+      "soak": {
+        "title": "Soak Testing (Endurance)",
+        "purpose": "Evaluates system stability under sustained load over an extended period.",
+        "when": "Before major releases to detect memory leaks, database connection pool exhaustion, and gradual latency degradation."
+      },
+      "spike": {
+        "title": "Spike Testing",
+        "purpose": "Simulates sudden increases and decreases in user traffic.",
+        "when": "Before flash sales, marketing campaigns, or sudden login bursts to verify auto-scaling and recovery."
+      },
+      "stress": {
+        "title": "Stress Testing",
+        "purpose": "Tests system stability beyond its expected capacity.",
+        "when": "To discover your server's breaking point, maximum throughput ceiling, and how gracefully it fails under extreme load."
+      },
+      "tiered": {
+        "title": "Tiered Testing",
+        "purpose": "Gradually increases virtual users to analyze system performance at different load levels.",
+        "when": "To benchmark latency and error rates at each concurrency plateau (100, 250, 500, 750, 1,000 VUs)."
+      },
+      "load": {
+        "title": "Load Testing",
+        "purpose": "Evaluates API performance under expected user traffic.",
+        "when": "During routine QA and pre-production checks to verify SLAs (P95, P99, RPS, error rate) under normal daily traffic."
+      },
+      "smoke": {
+        "title": "Smoke Testing",
+        "purpose": "Verifies basic API functionality with minimal virtual users.",
+        "when": "Right after deployment or config changes to confirm endpoints, auth tokens, and payloads work before scaling up."
+      }
+    }
   }
 }

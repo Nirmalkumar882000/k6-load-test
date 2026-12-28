@@ -127,6 +127,51 @@ const TEST_TYPES = [
   { id: 'simultaneous', label: 'Simultaneous Login Burst' },
 ];
 
+const SCENARIO_DEFAULTS = {
+  smoke: {
+    executionMode: 'loop',
+    vus: 5,
+    duration: '30s',
+    desc: 'Verifies basic API functionality with minimal virtual users (1–5 VUs).',
+  },
+  load: {
+    executionMode: 'loop',
+    vus: 100,
+    duration: '4m',
+    desc: 'Evaluates API performance under expected steady user traffic.',
+  },
+  tiered: {
+    executionMode: 'loop',
+    vus: 1000,
+    duration: '16m',
+    desc: 'Gradually increases virtual users (100 → 250 → 500 → 750 → 1,000) to analyze performance at each load level.',
+  },
+  stress: {
+    executionMode: 'loop',
+    vus: 1200,
+    duration: '10m',
+    desc: 'Pushes system stability beyond expected capacity (up to 1,200 VUs) to find bottlenecks.',
+  },
+  spike: {
+    executionMode: 'loop',
+    vus: 1000,
+    duration: '6m',
+    desc: 'Simulates sudden increases and decreases in user traffic (50 → 1,000 → 50 VUs) to verify recovery.',
+  },
+  endurance: {
+    executionMode: 'loop',
+    vus: 500,
+    duration: '34m',
+    desc: 'Soak test: evaluates system stability, memory leaks, and DB connection health under sustained load.',
+  },
+  simultaneous: {
+    executionMode: 'per-vu',
+    vus: 100,
+    duration: '5m',
+    desc: 'Fires all VUs simultaneously at t=0 (1 request/iteration per unique user).',
+  },
+};
+
 function createEmptyStep(idx) {
   return {
     name: `Step ${idx}`,
@@ -142,6 +187,7 @@ function createEmptyStep(idx) {
 }
 
 const STORAGE_KEY = 'k6_runner_form_v1';
+<<<<<<< Updated upstream
 
 function loadSavedForm() {
   try {
@@ -152,22 +198,44 @@ function loadSavedForm() {
   }
 }
 
-export function ApiRunnerPage({ configs, running, logs, traces = [], latestRunId = null, onViewReport, onRunTest, onStopTest }) {
+export function ApiRunnerPage({ configs, running, logs, traces = [], latestRunId = null, requestedScenario = null, onViewReport, onRunTest, onStopTest }) {
   const { t } = useTranslation();
   const [saved] = useState(() => loadSavedForm());
   const [channel, setChannel] = useState(saved.channel || 'website');
   const [runnerMode, setRunnerMode] = useState(saved.runnerMode || 'dynamic-single'); // 'dynamic-single' | 'dynamic-flow'
   const [scenarioName, setScenarioName] = useState(saved.scenarioName || 'Dynamic Multi-Step Flow');
 
+=======
+
+function loadSavedForm() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch {
+    return {};
+  }
+}
+
+export function ApiRunnerPage({ running, logs, onRunTest, onStopTest }) {
+  const { t } = useTranslation();
+  const [saved] = useState(() => loadSavedForm());
+  const [channel, setChannel] = useState(saved.channel || 'website');
+  const [runnerMode, setRunnerMode] = useState(saved.runnerMode || 'dynamic-single'); // 'dynamic-single' | 'dynamic-flow'
+  const [scenarioName, setScenarioName] = useState(saved.scenarioName || 'Dynamic Multi-Step Flow');
+
+>>>>>>> Stashed changes
   const [method, setMethod] = useState(saved.method || 'POST');
   const [url, setUrl] = useState(saved.url || '');
   const [authMode, setAuthMode] = useState(saved.authMode || 'none');
   const [bearerToken, setBearerToken] = useState('');
   const [cookieHeader, setCookieHeader] = useState('');
+<<<<<<< Updated upstream
   const [multiAuthLoginUrl, setMultiAuthLoginUrl] = useState(saved.multiAuthLoginUrl || '');
   const [multiAuthRefreshUrl, setMultiAuthRefreshUrl] = useState(saved.multiAuthRefreshUrl || '');
   const [multiAuthTokenPath, setMultiAuthTokenPath] = useState(saved.multiAuthTokenPath || 'accessToken,data.accessToken');
   const [multiAuthRefreshPath, setMultiAuthRefreshPath] = useState(saved.multiAuthRefreshPath || 'refreshToken,data.refreshToken');
+=======
+>>>>>>> Stashed changes
   const [expectedStatusStr, setExpectedStatusStr] = useState(saved.expectedStatusStr || '200,201');
   const [headersJson, setHeadersJson] = useState(saved.headersJson || '{\n  "Content-Type": "application/json"\n}');
   const [payloadJson, setPayloadJson] = useState(saved.payloadJson || '{\n  "email": "{{csv.email}}",\n  "password": "{{csv.password}}"\n}');
@@ -202,6 +270,7 @@ export function ApiRunnerPage({ configs, running, logs, traces = [], latestRunId
   const [duration, setDuration] = useState(saved.duration || '15s');
   const [iterationsPerVu, setIterationsPerVu] = useState(saved.iterationsPerVu ?? 1);
 
+<<<<<<< Updated upstream
   const [targetRps, setTargetRps] = useState('50');
   const [targetVUs, setTargetVUs] = useState('10');
   const [expectedAvgMs, setExpectedAvgMs] = useState('500');
@@ -217,6 +286,60 @@ export function ApiRunnerPage({ configs, running, logs, traces = [], latestRunId
   const [traceFilter, setTraceFilter] = useState('ALL');
   const [expandedTraceIdx, setExpandedTraceIdx] = useState(null);
   const [lastRunPayload, setLastRunPayload] = useState(null); // used by "Run again"
+
+  useEffect(() => {
+    if (!requestedScenario?.type) return;
+    const nextType = requestedScenario.type;
+    setTestType(nextType);
+    const def = SCENARIO_DEFAULTS[nextType];
+    if (def) {
+      setExecutionMode(def.executionMode);
+      setVus(def.vus);
+      setDuration(def.duration);
+      if (nextType === 'simultaneous') setIterationsPerVu(1);
+    }
+  }, [requestedScenario]);
+=======
+  const [targetRps, setTargetRps] = useState(saved.targetRps ?? '50');
+  const [targetVUs, setTargetVUs] = useState(saved.targetVUs ?? '10');
+  const [expectedAvgMs, setExpectedAvgMs] = useState(saved.expectedAvgMs ?? '500');
+  const [expectedP95Ms, setExpectedP95Ms] = useState(saved.expectedP95Ms ?? '1000');
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({
+          channel,
+          runnerMode,
+          scenarioName,
+          method,
+          url,
+          authMode,
+          expectedStatusStr,
+          headersJson,
+          payloadJson,
+          steps,
+          testType,
+          executionMode,
+          vus,
+          duration,
+          iterationsPerVu,
+          targetRps,
+          targetVUs,
+          expectedAvgMs,
+          expectedP95Ms,
+        })
+      );
+    } catch {
+      // ignore storage quota errors
+    }
+  }, [
+    channel, runnerMode, scenarioName, method, url, authMode, expectedStatusStr,
+    headersJson, payloadJson, steps, testType, executionMode, vus, duration,
+    iterationsPerVu, targetRps, targetVUs, expectedAvgMs, expectedP95Ms,
+  ]);
+>>>>>>> Stashed changes
 
   const [terminalTab, setTerminalTab] = useState('console'); // 'console' | 'trace'
   const [copiedLogs, setCopiedLogs] = useState(false);
@@ -1286,9 +1409,18 @@ export function ApiRunnerPage({ configs, running, logs, traces = [], latestRunId
               onChange={(e) => {
                 const nextType = e.target.value;
                 setTestType(nextType);
+<<<<<<< Updated upstream
+                const def = SCENARIO_DEFAULTS[nextType];
+                if (def) {
+                  setExecutionMode(def.executionMode);
+                  setVus(def.vus);
+                  setDuration(def.duration);
+                  if (nextType === 'simultaneous') setIterationsPerVu(1);
+=======
                 if (nextType === 'simultaneous') {
                   setExecutionMode('per-vu');
                   setIterationsPerVu(1);
+>>>>>>> Stashed changes
                 }
               }}
               className="w-full rounded-lg border px-3 py-2 text-sm font-medium"
@@ -1301,6 +1433,11 @@ export function ApiRunnerPage({ configs, running, logs, traces = [], latestRunId
               <option value="endurance">{t('runner.typeEndurance')}</option>
               <option value="simultaneous">{t('runner.typeSimultaneous')}</option>
             </select>
+            {SCENARIO_DEFAULTS[testType]?.desc && (
+              <p className="mt-1.5 text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
+                {SCENARIO_DEFAULTS[testType].desc}
+              </p>
+            )}
           </div>
 
           <div>

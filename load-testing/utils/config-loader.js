@@ -123,10 +123,23 @@ export function loadAllApiConfigs() {
   return apis;
 }
 
+function parseDurationSec(raw) {
+  if (!raw) return 0;
+  const s = String(raw).trim().toLowerCase();
+  const m = s.match(/^(\d+(?:\.\d+)?)\s*(ms|s|m|h)?$/);
+  if (!m) return 0;
+  const val = parseFloat(m[1]);
+  const unit = m[2] || 's';
+  if (unit === 'ms') return Math.max(1, Math.round(val / 1000));
+  if (unit === 'm') return Math.round(val * 60);
+  if (unit === 'h') return Math.round(val * 3600);
+  return Math.round(val);
+}
+
 export function buildK6Options(testType, envConfig, apiConfig) {
   const normalizedType = testType === 'soak'
     ? 'endurance'
-    : (testType === 'tiered' ? 'load' : (testType === 'burst' || testType === 'same-time' ? 'simultaneous' : testType));
+    : (testType === 'burst' || testType === 'same-time' ? 'simultaneous' : testType);
   const testConfig = loadTestConfig();
   const globalThresholds = loadThresholds();
   const scenario = testConfig.scenarios[normalizedType];
@@ -221,15 +234,15 @@ export function buildK6Options(testType, envConfig, apiConfig) {
   if (scenario.stages) {
     const maxStageTarget = Math.max(...scenario.stages.map((s) => s.target || 0), 1);
     const customVUs = __ENV.K6_OPT_VUS ? parseInt(__ENV.K6_OPT_VUS, 10) : null;
-    if (customVUs && customVUs > 0 && customVUs !== maxStageTarget) {
-      const ratio = customVUs / maxStageTarget;
-      options.stages = scenario.stages.map((s) => ({
-        target: s.target === 0 ? 0 : Math.max(1, Math.round(s.target * ratio)),
-        duration: s.duration,
-      }));
-    } else {
-      options.stages = scenario.stages;
-    }
+    const totalStageSec = scenario.stages.reduce((sum, s) => sum + parseDurationSec(s.duration), 0) || 1;
+    const customDurSec = __ENV.K6_OPT_DURATION ? parseDurationSec(__ENV.K6_OPT_DURATION) : 0;
+    const vuRatio = (customVUs && customVUs > 0 && customVUs !== maxStageTarget) ? (customVUs / maxStageTarget) : 1;
+    const durRatio = (customDurSec > 0 && Math.abs(customDurSec - totalStageSec) > 5) ? (customDurSec / totalStageSec) : 1;
+
+    options.stages = scenario.stages.map((s) => ({
+      target: s.target === 0 ? 0 : (vuRatio !== 1 ? Math.max(1, Math.round(s.target * vuRatio)) : s.target),
+      duration: durRatio !== 1 ? `${Math.max(1, Math.round(parseDurationSec(s.duration) * durRatio))}s` : s.duration,
+    }));
   } else {
     options.vus = __ENV.K6_OPT_VUS ? parseInt(__ENV.K6_OPT_VUS, 10) : scenario.vus;
     options.duration = __ENV.K6_OPT_DURATION || scenario.duration;
