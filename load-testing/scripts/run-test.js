@@ -54,6 +54,7 @@ function parseArgs(argv) {
     trace: false,
     targetRps: process.env.TARGET_RPS ? parseFloat(process.env.TARGET_RPS) : null,
     targetVUs: process.env.TARGET_VUS ? parseInt(process.env.TARGET_VUS, 10) : null,
+    dbId: process.env.K6_DB_CONNECTION_ID || 'auto',
   };
   for (let i = 2; i < argv.length; i++) {
     if (argv[i] === '--type' && argv[i + 1]) args.type = argv[++i];
@@ -70,6 +71,7 @@ function parseArgs(argv) {
     else if (argv[i] === '--duration' && argv[i + 1]) args.duration = argv[++i];
     else if (argv[i] === '--target-rps' && argv[i + 1]) args.targetRps = parseFloat(argv[++i]);
     else if (argv[i] === '--target-vus' && argv[i + 1]) args.targetVUs = parseInt(argv[++i], 10);
+    else if (argv[i] === '--db-id' && argv[i + 1]) args.dbId = argv[++i];
     else if (argv[i] === '--yes' || argv[i] === '-y') args.yes = true;
   }
   return args;
@@ -220,12 +222,17 @@ async function main() {
 
   console.log(`Starting K6 ${args.type.toUpperCase()}...`);
 
-  // Start PostgreSQL monitor in background
-  const pgMonitor = spawn(
-    process.execPath,
-    [path.join(ROOT_DIR, 'database', 'postgres-monitor.js'), '--env', args.env, '--interval', '5000', '--out', pgFile],
-    { stdio: 'ignore' }
-  );
+  // Start Database monitor in background (uses saved DB connection or psql/Docker)
+  const pgMonitorArgs = [
+    path.join(ROOT_DIR, 'database', 'postgres-monitor.js'),
+    '--env', args.env,
+    '--interval', '5000',
+    '--out', pgFile,
+  ];
+  if (args.dbId) pgMonitorArgs.push('--db-id', args.dbId);
+  const pgMonitor = args.dbId === 'none'
+    ? null
+    : spawn(process.execPath, pgMonitorArgs, { stdio: 'ignore' });
 
   // Start Docker monitor on Windows if enabled
   let dockerMonitor = null;
@@ -288,21 +295,18 @@ async function main() {
     if (!k6Env.K6_TRACE_LIMIT) k6Env.K6_TRACE_LIMIT = '20';
   }
   if (args.type) k6Env.K6_TEST_TYPE = args.type;
-<<<<<<< Updated upstream
   delete k6Env.K6_VUS;
   delete k6Env.K6_DURATION;
   if (args.vus && !args.once && !args.perVu) k6Env.K6_OPT_VUS = String(args.vus);
   if (args.type === 'simultaneous' && !k6Env.K6_OPT_VUS) k6Env.K6_OPT_VUS = String(peakVUs);
-=======
-  if (args.vus && !args.once && !args.perVu) k6Env.K6_VUS = String(args.vus);
-  if (args.type === 'simultaneous' && !k6Env.K6_VUS) k6Env.K6_VUS = String(peakVUs);
->>>>>>> Stashed changes
   k6Env.K6_TOTAL_VUS = String(peakVUs);
   if (args.type === 'simultaneous' || args.perVu || args.once) {
     k6Env.K6_NO_DUPLICATE = 'true';
   }
-<<<<<<< Updated upstream
-  if (args.duration) k6Env.K6_OPT_DURATION = String(args.duration);
+  if (args.duration) {
+    const rawDur = String(args.duration).trim();
+    k6Env.K6_OPT_DURATION = /^\d+$/.test(rawDur) ? `${rawDur}s` : rawDur;
+  }
 
   if (!k6Env.K6_RL_COORDINATOR) {
     const coordPort = parseInt(process.env.UI_API_PORT || '4000', 10);
@@ -319,9 +323,6 @@ async function main() {
       }
     } catch (_) {}
   }
-=======
-  if (args.duration) k6Env.K6_DURATION = String(args.duration);
->>>>>>> Stashed changes
 
   const resolvedBaseUrl = (
     k6Env.BASE_URL ||
@@ -404,26 +405,10 @@ async function main() {
     '--summary-trend-stats', 'avg,min,med,max,p(90),p(95),p(99)',
     '--out', `json=${tsFile}`,
   ];
-<<<<<<< Updated upstream
-=======
-  const k6Res = spawnSync('k6', k6Args, {
-    env: k6Env,
-    encoding: 'utf8',
-    maxBuffer: 50 * 1024 * 1024,
-    stdio: ['inherit', 'inherit', 'pipe'],
-  });
-  if (k6Res.error) {
-    console.error(`[K6 SPAWN ERROR] ${k6Res.error.code || ''} ${k6Res.error.message}`);
-  }
-  const endMs = Date.now();
-  const endTimeIso = new Date(endMs).toISOString();
-  const durationSec = (endMs - startMs) / 1000;
->>>>>>> Stashed changes
 
   const errorSamples = [];
   const responseSamples = [];
   const traceRows = [];
-<<<<<<< Updated upstream
 
   const handleStderrLine = (l) => {
     if (!l) return;
@@ -437,46 +422,6 @@ async function main() {
         if (responseSamples.length < 12) responseSamples.push(JSON.parse(raw));
       } catch (_) {}
       return;
-=======
-  if (k6Res.stderr) {
-    const lines = k6Res.stderr.split(/\r?\n/);
-    for (const l of lines) {
-      if (l.includes('[K6_RESP_SAMPLE]')) {
-        const idx = l.indexOf('[K6_RESP_SAMPLE]');
-        try {
-          let raw = l.slice(idx + '[K6_RESP_SAMPLE]'.length).trim();
-          const srcIdx = raw.lastIndexOf('" source=');
-          if (srcIdx !== -1) raw = raw.slice(0, srcIdx);
-          if (raw.includes('\\"')) raw = raw.replace(/\\"/g, '"').replace(/\\\\/g, '\\');
-          if (responseSamples.length < 12) responseSamples.push(JSON.parse(raw));
-        } catch (_) {}
-        continue;
-      }
-      if (l.includes('[K6_TRACE]')) {
-        const idx = l.indexOf('[K6_TRACE]');
-        try {
-          let raw = l.slice(idx + '[K6_TRACE]'.length).trim();
-          const srcIdx = raw.lastIndexOf('" source=');
-          if (srcIdx !== -1) raw = raw.slice(0, srcIdx);
-          if (raw.includes('\\"')) raw = raw.replace(/\\"/g, '"').replace(/\\\\/g, '\\');
-          const parsedTrace = JSON.parse(raw);
-          traceRows.push(parsedTrace);
-          if (traceRows.length <= 200) {
-            console.log(`[K6_TRACE] ${JSON.stringify(parsedTrace)}`);
-          }
-        } catch (_) {}
-        continue;
-      }
-      process.stderr.write(l + '\n');
-      const idx = l.indexOf('[K6_ERR_SAMPLE]');
-      if (idx !== -1) {
-        try {
-          const jsonStr = l.slice(idx + '[K6_ERR_SAMPLE]'.length).trim();
-          const parsed = JSON.parse(jsonStr);
-          if (errorSamples.length < 10) errorSamples.push(parsed);
-        } catch (_) {}
-      }
->>>>>>> Stashed changes
     }
     if (l.includes('[K6_TRACE]')) {
       const idx = l.indexOf('[K6_TRACE]');

@@ -48,13 +48,9 @@ export default function App() {
   const [activeReport, setActiveReport] = useState(null);
   const [running, setRunning] = useState(false);
   const [logs, setLogs] = useState([]);
-<<<<<<< Updated upstream
   const [traces, setTraces] = useState([]);
   const [completedRunId, setCompletedRunId] = useState(null);
   const [requestedScenario, setRequestedScenario] = useState(null);
-=======
-  const [completedRunId, setCompletedRunId] = useState(null);
->>>>>>> Stashed changes
 
   const NAV_SECTIONS = [
     {
@@ -356,7 +352,6 @@ export default function App() {
         </header>
 
         <main className="flex-1 p-4 sm:p-6 max-w-[1440px] w-full mx-auto">
-<<<<<<< Updated upstream
           <AnimatePresence mode="wait">
             <motion.div
               key={tab}
@@ -405,67 +400,6 @@ export default function App() {
               )}
             </motion.div>
           </AnimatePresence>
-=======
-          {completedRunId && tab === 'runner' && (
-            <div className="mb-4 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
-              <span className="font-semibold text-emerald-700 dark:text-emerald-300 flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4" /> Test completed ({completedRunId}). Your form inputs are preserved.
-              </span>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => { setCompletedRunId(null); setTab('results'); }}
-                  className="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold cursor-pointer"
-                >
-                  View Report &rarr;
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setCompletedRunId(null)}
-                  className="text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-white cursor-pointer"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-            </div>
-          )}
-
-          {/* Keep ApiRunnerPage always mounted so tab switches and test completion never wipe form inputs or console */}
-          <div className={tab === 'runner' ? 'block' : 'hidden'}>
-            <ApiRunnerPage
-              configs={configs}
-              running={running}
-              logs={logs}
-              onRunTest={handleRunTest}
-              onStopTest={handleStopTest}
-              onSaveApi={handleSaveApi}
-            />
-          </div>
-
-          {tab !== 'runner' && (
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={tab}
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -6 }}
-                transition={{ duration: 0.2 }}
-              >
-                {tab === 'results' && <ResultsDashboardPage report={activeReport} darkMode={darkMode} />}
-                {tab === 'database' && <DatabaseSeedPage configs={configs} onRefreshConfigs={loadConfigs} />}
-                {tab === 'history' && (
-                  <HistoryPage
-                    runs={runs}
-                    onSelectRun={async (runId) => {
-                      await loadReportById(runId);
-                      setTab('results');
-                    }}
-                  />
-                )}
-              </motion.div>
-            </AnimatePresence>
-          )}
->>>>>>> Stashed changes
         </main>
       </div>
     </div>

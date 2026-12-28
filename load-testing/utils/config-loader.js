@@ -136,6 +136,14 @@ function parseDurationSec(raw) {
   return Math.round(val);
 }
 
+function normalizeDurationStr(raw, fallback = '30s') {
+  if (!raw) return fallback;
+  const s = String(raw).trim().toLowerCase();
+  if (/^\d+$/.test(s)) return `${s}s`;
+  if (/^\d+(?:\.\d+)?(ms|s|m|h)$/.test(s)) return s;
+  return fallback;
+}
+
 export function buildK6Options(testType, envConfig, apiConfig) {
   const normalizedType = testType === 'soak'
     ? 'endurance'
@@ -177,7 +185,7 @@ export function buildK6Options(testType, envConfig, apiConfig) {
         executor: 'per-vu-iterations',
         vus,
         iterations,
-        maxDuration: __ENV.K6_OPT_DURATION || '5m',
+        maxDuration: normalizeDurationStr(__ENV.K6_OPT_DURATION, '5m'),
       },
     };
     return options;
@@ -190,7 +198,7 @@ export function buildK6Options(testType, envConfig, apiConfig) {
         executor: 'per-vu-iterations',
         vus,
         iterations: 1,
-        maxDuration: __ENV.K6_OPT_DURATION || '5m',
+        maxDuration: normalizeDurationStr(__ENV.K6_OPT_DURATION, '5m'),
       },
     };
     return options;
@@ -245,7 +253,7 @@ export function buildK6Options(testType, envConfig, apiConfig) {
     }));
   } else {
     options.vus = __ENV.K6_OPT_VUS ? parseInt(__ENV.K6_OPT_VUS, 10) : scenario.vus;
-    options.duration = __ENV.K6_OPT_DURATION || scenario.duration;
+    options.duration = normalizeDurationStr(__ENV.K6_OPT_DURATION, scenario.duration);
   }
 
   return options;

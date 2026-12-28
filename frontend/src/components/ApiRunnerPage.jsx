@@ -187,7 +187,6 @@ function createEmptyStep(idx) {
 }
 
 const STORAGE_KEY = 'k6_runner_form_v1';
-<<<<<<< Updated upstream
 
 function loadSavedForm() {
   try {
@@ -204,38 +203,15 @@ export function ApiRunnerPage({ configs, running, logs, traces = [], latestRunId
   const [channel, setChannel] = useState(saved.channel || 'website');
   const [runnerMode, setRunnerMode] = useState(saved.runnerMode || 'dynamic-single'); // 'dynamic-single' | 'dynamic-flow'
   const [scenarioName, setScenarioName] = useState(saved.scenarioName || 'Dynamic Multi-Step Flow');
-
-=======
-
-function loadSavedForm() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    return raw ? JSON.parse(raw) : {};
-  } catch {
-    return {};
-  }
-}
-
-export function ApiRunnerPage({ running, logs, onRunTest, onStopTest }) {
-  const { t } = useTranslation();
-  const [saved] = useState(() => loadSavedForm());
-  const [channel, setChannel] = useState(saved.channel || 'website');
-  const [runnerMode, setRunnerMode] = useState(saved.runnerMode || 'dynamic-single'); // 'dynamic-single' | 'dynamic-flow'
-  const [scenarioName, setScenarioName] = useState(saved.scenarioName || 'Dynamic Multi-Step Flow');
-
->>>>>>> Stashed changes
   const [method, setMethod] = useState(saved.method || 'POST');
   const [url, setUrl] = useState(saved.url || '');
   const [authMode, setAuthMode] = useState(saved.authMode || 'none');
   const [bearerToken, setBearerToken] = useState('');
   const [cookieHeader, setCookieHeader] = useState('');
-<<<<<<< Updated upstream
   const [multiAuthLoginUrl, setMultiAuthLoginUrl] = useState(saved.multiAuthLoginUrl || '');
   const [multiAuthRefreshUrl, setMultiAuthRefreshUrl] = useState(saved.multiAuthRefreshUrl || '');
   const [multiAuthTokenPath, setMultiAuthTokenPath] = useState(saved.multiAuthTokenPath || 'accessToken,data.accessToken');
   const [multiAuthRefreshPath, setMultiAuthRefreshPath] = useState(saved.multiAuthRefreshPath || 'refreshToken,data.refreshToken');
-=======
->>>>>>> Stashed changes
   const [expectedStatusStr, setExpectedStatusStr] = useState(saved.expectedStatusStr || '200,201');
   const [headersJson, setHeadersJson] = useState(saved.headersJson || '{\n  "Content-Type": "application/json"\n}');
   const [payloadJson, setPayloadJson] = useState(saved.payloadJson || '{\n  "email": "{{csv.email}}",\n  "password": "{{csv.password}}"\n}');
@@ -270,7 +246,6 @@ export function ApiRunnerPage({ running, logs, onRunTest, onStopTest }) {
   const [duration, setDuration] = useState(saved.duration || '15s');
   const [iterationsPerVu, setIterationsPerVu] = useState(saved.iterationsPerVu ?? 1);
 
-<<<<<<< Updated upstream
   const [targetRps, setTargetRps] = useState('50');
   const [targetVUs, setTargetVUs] = useState('10');
   const [expectedAvgMs, setExpectedAvgMs] = useState('500');
@@ -299,47 +274,6 @@ export function ApiRunnerPage({ running, logs, onRunTest, onStopTest }) {
       if (nextType === 'simultaneous') setIterationsPerVu(1);
     }
   }, [requestedScenario]);
-=======
-  const [targetRps, setTargetRps] = useState(saved.targetRps ?? '50');
-  const [targetVUs, setTargetVUs] = useState(saved.targetVUs ?? '10');
-  const [expectedAvgMs, setExpectedAvgMs] = useState(saved.expectedAvgMs ?? '500');
-  const [expectedP95Ms, setExpectedP95Ms] = useState(saved.expectedP95Ms ?? '1000');
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(
-        STORAGE_KEY,
-        JSON.stringify({
-          channel,
-          runnerMode,
-          scenarioName,
-          method,
-          url,
-          authMode,
-          expectedStatusStr,
-          headersJson,
-          payloadJson,
-          steps,
-          testType,
-          executionMode,
-          vus,
-          duration,
-          iterationsPerVu,
-          targetRps,
-          targetVUs,
-          expectedAvgMs,
-          expectedP95Ms,
-        })
-      );
-    } catch {
-      // ignore storage quota errors
-    }
-  }, [
-    channel, runnerMode, scenarioName, method, url, authMode, expectedStatusStr,
-    headersJson, payloadJson, steps, testType, executionMode, vus, duration,
-    iterationsPerVu, targetRps, targetVUs, expectedAvgMs, expectedP95Ms,
-  ]);
->>>>>>> Stashed changes
 
   const [terminalTab, setTerminalTab] = useState('console'); // 'console' | 'trace'
   const [copiedLogs, setCopiedLogs] = useState(false);
@@ -351,6 +285,19 @@ export function ApiRunnerPage({ running, logs, onRunTest, onStopTest }) {
     }
   });
   const [selectedPresetName, setSelectedPresetName] = useState('');
+  const [dbConnections, setDbConnections] = useState([]);
+  const [dbConnectionId, setDbConnectionId] = useState(saved.dbConnectionId || 'auto');
+
+  useEffect(() => {
+    fetch('/api/db/connections')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (data && Array.isArray(data.connections)) {
+          setDbConnections(data.connections);
+        }
+      })
+      .catch(() => {});
+  }, []);
   const [usePicker, setUsePicker] = useState(false); // false = type the URL, true = pick from the list
   const [endpointSearch, setEndpointSearch] = useState('');
   const [selectedEndpointIndex, setSelectedEndpointIndex] = useState('');
@@ -734,6 +681,7 @@ export function ApiRunnerPage({ running, logs, onRunTest, onStopTest }) {
         rateLimitStrategy: rlStrategy,
         rateLimitProtection: rlStrategy === 'respect',
         rateLimitMaxRetries: Number(rlMaxRetries) || 0,
+        dbConnectionId,
         trace: true,
         dynamicSpec: {
           id: 'dynamic',
@@ -1133,9 +1081,9 @@ export function ApiRunnerPage({ running, logs, onRunTest, onStopTest }) {
           ) : (
             /* Multi-Step Dynamic Scenario Flow */
             <div className="space-y-4">
-              <div className="flex flex-wrap items-end justify-between gap-3">
-                <div className="flex-1 min-w-[220px]">
-                  <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div>
+                  <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
                     Scenario Name
                   </label>
                   <input
@@ -1146,54 +1094,60 @@ export function ApiRunnerPage({ running, logs, onRunTest, onStopTest }) {
                     className="w-full rounded-xl border border-slate-300 dark:border-white/10 bg-white dark:bg-[#0B1020] text-slate-900 dark:text-white px-3.5 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500"
                   />
                 </div>
-                <div className="space-y-3">
-                  <div className="space-y-1.5">
-                    <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Project</div>
-                    <select
-                      value={projectId}
-                      onChange={(e) => {
-                        const id = e.target.value;
-                        const prof = profiles.find((p) => p.id === id) || null;
-                        setProjectId(id);
-                        if (prof) {
-                          // A project brings its own login type and steps; the environment decides which URLs fill in.
-                          const lt = prof.loginType === 'email' ? 'email' : 'otp';
-                          const useProf = envName !== 'ui' && prof ? { ...prof, environments: { dev: (prof.environments || {})[envName] } } : null;
-                          setLoginType(lt);
-                          setSteps(lt === 'email' ? createEmailLoginSteps(useProf) : createOtpLoginSteps(useProf));
-                        } else if (loginType) {
-                          setSteps(loginType === 'email' ? createEmailLoginSteps(null) : createOtpLoginSteps(null));
-                        }
-                      }}
-                      className="rounded-xl border border-slate-300 dark:border-white/10 bg-white dark:bg-[#0B1020] text-slate-900 dark:text-white px-3.5 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                    >
-                      {profiles.map((p) => (
-                        <option key={p.id} value={p.id}>
-                          {p.name}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                  <div className="space-y-1.5">
-                    <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Environment: which URLs to use?</div>
-                    <select
-                      value={envName}
-                      onChange={(e) => {
-                        const next = e.target.value;
-                        setEnvName(next);
-                        if (loginType) {
-                          const useProf = next !== 'ui' && activeProfile ? { ...activeProfile, environments: { dev: (activeProfile.environments || {})[next] } } : null;
-                          setSteps(loginType === 'email' ? createEmailLoginSteps(useProf) : createOtpLoginSteps(useProf));
-                        }
-                      }}
-                      className="rounded-xl border border-slate-300 dark:border-white/10 bg-white dark:bg-[#0B1020] text-slate-900 dark:text-white px-3.5 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                    >
-                      <option value="dev">Dev (from profile)</option>
-                      <option value="uat">UAT (from profile)</option>
-                      <option value="ui">Type the URL yourself</option>
-                    </select>
-                  </div>
-                  <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Login type</div>
+                <div>
+                  <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+                    Project
+                  </label>
+                  <select
+                    value={projectId}
+                    onChange={(e) => {
+                      const id = e.target.value;
+                      const prof = profiles.find((p) => p.id === id) || null;
+                      setProjectId(id);
+                      if (prof) {
+                        // A project brings its own login type and steps; the environment decides which URLs fill in.
+                        const lt = prof.loginType === 'email' ? 'email' : 'otp';
+                        const useProf = envName !== 'ui' && prof ? { ...prof, environments: { dev: (prof.environments || {})[envName] } } : null;
+                        setLoginType(lt);
+                        setSteps(lt === 'email' ? createEmailLoginSteps(useProf) : createOtpLoginSteps(useProf));
+                      } else if (loginType) {
+                        setSteps(loginType === 'email' ? createEmailLoginSteps(null) : createOtpLoginSteps(null));
+                      }
+                    }}
+                    className="w-full rounded-xl border border-slate-300 dark:border-white/10 bg-white dark:bg-[#0B1020] text-slate-900 dark:text-white px-3.5 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  >
+                    {profiles.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+                    Environment (URL Source)
+                  </label>
+                  <select
+                    value={envName}
+                    onChange={(e) => {
+                      const next = e.target.value;
+                      setEnvName(next);
+                      if (loginType) {
+                        const useProf = next !== 'ui' && activeProfile ? { ...activeProfile, environments: { dev: (activeProfile.environments || {})[next] } } : null;
+                        setSteps(loginType === 'email' ? createEmailLoginSteps(useProf) : createOtpLoginSteps(useProf));
+                      }
+                    }}
+                    className="w-full rounded-xl border border-slate-300 dark:border-white/10 bg-white dark:bg-[#0B1020] text-slate-900 dark:text-white px-3.5 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  >
+                    <option value="dev">Dev (from profile)</option>
+                    <option value="uat">UAT (from profile)</option>
+                    <option value="ui">Type the URL yourself</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Login type</div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     {[
                       {
@@ -1233,7 +1187,7 @@ export function ApiRunnerPage({ running, logs, onRunTest, onStopTest }) {
                     })}
                   </div>
                   {loginType && (
-                    <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                    <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-200/70 dark:border-slate-800">
                       <label className="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-300 cursor-pointer">
                         <input
                           type="checkbox"
@@ -1253,7 +1207,6 @@ export function ApiRunnerPage({ running, logs, onRunTest, onStopTest }) {
                     </div>
                   )}
                 </div>
-              </div>
 
               <div className="space-y-3">
                 {!loginType && (
@@ -1409,18 +1362,12 @@ export function ApiRunnerPage({ running, logs, onRunTest, onStopTest }) {
               onChange={(e) => {
                 const nextType = e.target.value;
                 setTestType(nextType);
-<<<<<<< Updated upstream
                 const def = SCENARIO_DEFAULTS[nextType];
                 if (def) {
                   setExecutionMode(def.executionMode);
                   setVus(def.vus);
                   setDuration(def.duration);
                   if (nextType === 'simultaneous') setIterationsPerVu(1);
-=======
-                if (nextType === 'simultaneous') {
-                  setExecutionMode('per-vu');
-                  setIterationsPerVu(1);
->>>>>>> Stashed changes
                 }
               }}
               className="w-full rounded-lg border px-3 py-2 text-sm font-medium"
@@ -1472,8 +1419,8 @@ export function ApiRunnerPage({ running, logs, onRunTest, onStopTest }) {
                     onClick={() => {
                       setVus(vCount);
                       if (vCount > 1 && executionMode === 'once') {
-                        setExecutionMode('per-vu');
-                        setIterationsPerVu(1);
+                        setExecutionMode(testType === 'simultaneous' ? 'per-vu' : 'loop');
+                        if (testType === 'simultaneous') setIterationsPerVu(1);
                       }
                     }}
                     className={`px-2 py-0.5 rounded text-[10px] font-bold cursor-pointer border ${
@@ -1500,13 +1447,37 @@ export function ApiRunnerPage({ running, logs, onRunTest, onStopTest }) {
                   className="w-full rounded-lg border px-3 py-2 text-sm"
                 />
               ) : (
-                <input
-                  type="text"
-                  value={duration}
-                  onChange={(e) => setDuration(e.target.value)}
-                  placeholder="30s"
-                  className="w-full rounded-lg border px-3 py-2 text-sm"
-                />
+                <>
+                  <input
+                    type="text"
+                    value={duration}
+                    onChange={(e) => {
+                      setDuration(e.target.value);
+                      if (executionMode === 'once') setExecutionMode('loop');
+                    }}
+                    placeholder="30s"
+                    className="w-full rounded-lg border px-3 py-2 text-sm"
+                  />
+                  <div className="flex flex-wrap gap-1 mt-1.5">
+                    {['15s', '30s', '1m', '5m', '10m', '30m'].map((durOpt) => (
+                      <button
+                        key={durOpt}
+                        type="button"
+                        onClick={() => {
+                          setDuration(durOpt);
+                          if (executionMode === 'once') setExecutionMode('loop');
+                        }}
+                        className={`px-2 py-0.5 rounded text-[10px] font-bold cursor-pointer border ${
+                          String(duration).trim() === durOpt
+                            ? 'bg-indigo-600 text-white border-indigo-500'
+                            : 'bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-white/10'
+                        }`}
+                      >
+                        {durOpt}
+                      </button>
+                    ))}
+                  </div>
+                </>
               )}
             </div>
           </div>
@@ -1606,6 +1577,31 @@ export function ApiRunnerPage({ running, logs, onRunTest, onStopTest }) {
                 )}
               </div>
             )}
+          </div>
+
+          {/* Inline Database Load Monitoring Selector */}
+          <div className="pt-3 border-t border-slate-200/70 dark:border-slate-800 space-y-1.5">
+            <label className="block text-xs font-bold text-slate-700 dark:text-indigo-200">
+              Database Load Monitoring (During REST API Test)
+            </label>
+            <select
+              value={dbConnectionId}
+              onChange={(e) => setDbConnectionId(e.target.value)}
+              className="w-full rounded-lg border px-2.5 py-2 text-xs font-medium"
+            >
+              <option value="auto">Auto (First Saved DB Connection / Env Default)</option>
+              <option value="none">None (Skip DB Monitoring)</option>
+              {dbConnections.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.type.toUpperCase()} — {c.name || c.database || c.host} ({c.host || 'URI'}{c.port ? `:${c.port}` : ''})
+                </option>
+              ))}
+            </select>
+            <p className="text-[11px] text-slate-500 dark:text-slate-400">
+              {dbConnections.length > 0
+                ? 'Captures live active/idle connections, pool utilization %, slow queries & locks while the API runs.'
+                : 'Add a DB connection in "Databases & Test Data" to monitor DB load during REST API runs.'}
+            </p>
           </div>
 
           {executionMode === 'per-vu' && configs?.users?.count > 0 && Number(vus) > configs.users.count && (

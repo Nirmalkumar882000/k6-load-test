@@ -60,6 +60,7 @@ function startK6Run(body) {
   if (body.duration) cmdArgs.push('--duration', body.duration);
   if (body.targetRps) cmdArgs.push('--target-rps', String(body.targetRps));
   if (body.targetVUs) cmdArgs.push('--target-vus', String(body.targetVUs));
+  if (body.dbConnectionId) cmdArgs.push('--db-id', String(body.dbConnectionId));
   if (body.trace) cmdArgs.push('--trace');
 
   const childEnv = Object.assign({}, process.env, { CONFIRM_HIGH_LOAD: 'true' });

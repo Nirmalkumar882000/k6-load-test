@@ -66,18 +66,11 @@ function splitUrl(rawUrl) {
 }
 
 export default function () {
-<<<<<<< Updated upstream
   const totalVUs = parseInt(__ENV.K6_TOTAL_VUS || __ENV.K6_OPT_VUS || __ENV.K6_PER_VU_VUS || '1', 10);
   const noDuplicate = __ENV.K6_NO_DUPLICATE === 'true';
   const user = getUserForVU(__VU, __ITER, totalVUs, noDuplicate);
   if (!user) {
     sleep(0.5);
-=======
-  const totalVUs = parseInt(__ENV.K6_TOTAL_VUS || __ENV.K6_VUS || __ENV.K6_PER_VU_VUS || '1', 10);
-  const noDuplicate = __ENV.K6_NO_DUPLICATE === 'true';
-  const user = getUserForVU(__VU, __ITER, totalVUs, noDuplicate);
-  if (!user) {
->>>>>>> Stashed changes
     return;
   }
   const vars = {

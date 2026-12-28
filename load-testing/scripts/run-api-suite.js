@@ -33,7 +33,7 @@ if (runAllApis) {
 }
 
 console.log('======================================================================');
-console.log('  Kanchi School — Running Full API Performance Suite (5 Test Types)');
+console.log(' Running Full API Performance Suite (5 Test Types)');
 console.log('  Types: smoke | load (tiered) | stress | spike | endurance (soak)');
 console.log('======================================================================\n');
 

@@ -1,12 +1,14 @@
 #!/usr/bin/env node
 /**
- * PostgreSQL Performance Monitoring Collector
- * Runs read-only SQL queries via psql or Docker exec without exposing passwords
- * in logs, and outputs structured JSON snapshots for the report generator.
+ * Database Performance Monitoring Collector (PostgreSQL, MySQL, MariaDB, MongoDB)
+ * Collects live DB connection pool & query load metrics during a K6 REST API test:
+ *   1. If --db-id <id> (or saved connection in db-connections.enc.json) is available,
+ *      uses native Node drivers via backend/modules/database adapters (no psql/Docker needed).
+ *   2. Otherwise falls back to local `psql` CLI or `docker exec`.
  *
  * Usage:
  *   node database/postgres-monitor.js --once
- *   node database/postgres-monitor.js --interval 5000 --out reports/raw/pg-metrics.json
+ *   node database/postgres-monitor.js --db-id postgres-abc123 --interval 5000 --out reports/raw/pg-metrics.json
  */
 'use strict';
 
@@ -15,12 +17,19 @@ const path = require('path');
 const { execFileSync } = require('child_process');
 
 function parseArgs(argv) {
-  const args = { once: false, interval: 5000, out: null, env: process.env.K6_ENV || 'local' };
+  const args = {
+    once: false,
+    interval: 5000,
+    out: null,
+    env: process.env.K6_ENV || 'local',
+    dbId: process.env.K6_DB_CONNECTION_ID || 'auto',
+  };
   for (let i = 2; i < argv.length; i++) {
     if (argv[i] === '--once') args.once = true;
     else if (argv[i] === '--interval' && argv[i + 1]) args.interval = parseInt(argv[++i], 10);
     else if (argv[i] === '--out' && argv[i + 1]) args.out = argv[++i];
     else if (argv[i] === '--env' && argv[i + 1]) args.env = argv[++i];
+    else if (argv[i] === '--db-id' && argv[i + 1]) args.dbId = argv[++i];
   }
   return args;
 }
@@ -74,11 +83,10 @@ SELECT json_build_object(
 )::text;
 `.trim();
 
-function queryPostgres(dbCfg) {
+function queryPostgresCli(dbCfg) {
   const env = Object.assign({}, process.env);
   if (dbCfg.password) env.PGPASSWORD = dbCfg.password;
 
-  // 1. Try local psql binary
   try {
     const out = execFileSync(
       'psql',
@@ -86,11 +94,8 @@ function queryPostgres(dbCfg) {
       { env, encoding: 'utf8', timeout: 5000, stdio: ['ignore', 'pipe', 'pipe'] }
     ).trim();
     if (out) return { status: 'collected', data: JSON.parse(out) };
-  } catch (_) {
-    // Fallback to docker exec
-  }
+  } catch (_) {}
 
-  // 2. Try docker exec on configured PostgreSQL container
   if (dbCfg.dockerContainer) {
     try {
       const out = execFileSync(
@@ -99,16 +104,73 @@ function queryPostgres(dbCfg) {
         { encoding: 'utf8', timeout: 5000, stdio: ['ignore', 'pipe', 'pipe'] }
       ).trim();
       if (out) return { status: 'collected', data: JSON.parse(out) };
-    } catch (_) {
-      // Docker container not reachable
-    }
+    } catch (_) {}
   }
 
   return {
     status: 'NOT_COLLECTED',
-    reason: 'PostgreSQL server unreachable via psql or Docker container (check PGHOST/PGUSER or Docker status).',
+    reason: 'Database monitor unreachable. Select a saved connection from Databases & Test Data or check PGHOST/PGUSER/Docker.',
     data: null,
   };
+}
+
+function loadSavedAdapter(dbId) {
+  try {
+    const connService = require('../../backend/modules/database/services/connection.service');
+    const savedList = connService.listConnections();
+    if (!savedList || savedList.length === 0) return null;
+
+    let targetId = dbId;
+    if (!targetId || targetId === 'auto') {
+      targetId = savedList[0].id;
+    }
+    const cfg = connService.getConnectionById(targetId);
+    if (!cfg) return null;
+    const adapter = connService.createAdapter(cfg);
+    return { adapter, cfg };
+  } catch (_) {
+    return null;
+  }
+}
+
+async function querySavedAdapter(entry) {
+  const { adapter, cfg } = entry;
+  try {
+    if (cfg.type === 'postgres') {
+      const pool = await adapter.connect();
+      const res = await pool.query(HEALTH_QUERY.replace(/::text;?$/, ' AS payload'));
+      const raw = res.rows[0] && (res.rows[0].payload || Object.values(res.rows[0])[0]);
+      const data = typeof raw === 'string' ? JSON.parse(raw) : raw;
+      return { status: 'collected', data };
+    }
+
+    const metrics = await adapter.getConnectionMetrics();
+    return {
+      status: 'collected',
+      data: {
+        timestamp: Date.now(),
+        available: true,
+        max_connections: metrics.maxConnections || 0,
+        total_connections: metrics.totalConnections || 0,
+        active_connections: metrics.activeConnections || 0,
+        idle_connections: metrics.idleConnections || 0,
+        idle_in_transaction: 0,
+        connection_utilization_pct: metrics.utilizationPercent || 0,
+        xact_commit: 0,
+        xact_rollback: 0,
+        deadlocks: 0,
+        blocked_locks: 0,
+        slow_queries_active: 0,
+        avg_query_time_ms: null,
+      },
+    };
+  } catch (err) {
+    return {
+      status: 'NOT_COLLECTED',
+      reason: `Saved ${cfg.type} connection (${cfg.name || cfg.host}) failed: ${err.message}`,
+      data: null,
+    };
+  }
 }
 
 function writeSnapshot(outPath, payload) {
@@ -117,47 +179,80 @@ function writeSnapshot(outPath, payload) {
   fs.writeFileSync(outPath, JSON.stringify(payload, null, 2), 'utf8');
 }
 
-function main() {
+async function main() {
   const args = parseArgs(process.argv);
+  if (args.dbId === 'none') {
+    const skipped = {
+      status: 'NOT_COLLECTED',
+      environment: args.env,
+      samples: [],
+      lastReason: 'Database monitoring skipped (None selected).',
+    };
+    if (args.out) writeSnapshot(args.out, skipped);
+    process.exit(0);
+  }
+
+  const savedEntry = loadSavedAdapter(args.dbId);
   const dbCfg = loadDbConfig(args.env);
   const store = {
     status: 'NOT_COLLECTED',
     environment: args.env,
-    host: dbCfg.host,
-    database: dbCfg.database,
+    dbType: savedEntry ? savedEntry.cfg.type : 'postgres',
+    connectionName: savedEntry ? (savedEntry.cfg.name || savedEntry.cfg.database || savedEntry.cfg.host) : null,
+    host: savedEntry ? (savedEntry.cfg.host || 'uri') : dbCfg.host,
+    database: savedEntry ? savedEntry.cfg.database : dbCfg.database,
     samples: [],
     lastReason: null,
   };
 
-  function collectOnce() {
-    const res = queryPostgres(dbCfg);
-    if (res.status === 'collected' && res.data) {
-      store.status = 'COLLECTED';
-      store.samples.push(res.data);
-      store.lastReason = null;
-    } else {
-      store.lastReason = res.reason;
+  let inFlight = false;
+  async function collectOnce() {
+    if (inFlight) return null;
+    inFlight = true;
+    try {
+      const res = savedEntry ? await querySavedAdapter(savedEntry) : queryPostgresCli(dbCfg);
+      if (res.status === 'collected' && res.data) {
+        store.status = 'COLLECTED';
+        store.samples.push(res.data);
+        store.lastReason = null;
+      } else {
+        store.lastReason = res.reason;
+      }
+      if (args.out) {
+        writeSnapshot(args.out, store);
+      }
+      return res;
+    } finally {
+      inFlight = false;
     }
-    if (args.out) {
-      writeSnapshot(args.out, store);
-    }
-    return res;
   }
 
-  const first = collectOnce();
+  const first = await collectOnce();
   if (args.once) {
     console.log(JSON.stringify(first, null, 2));
+    if (savedEntry) {
+      try { await savedEntry.adapter.disconnect(); } catch (_) {}
+    }
     process.exit(0);
   }
 
-  const timer = setInterval(collectOnce, args.interval);
-  const shutdown = () => {
+  const timer = setInterval(() => {
+    collectOnce().catch(() => {});
+  }, args.interval);
+
+  const shutdown = async () => {
     clearInterval(timer);
-    collectOnce();
+    await collectOnce().catch(() => {});
+    if (savedEntry) {
+      try { await savedEntry.adapter.disconnect(); } catch (_) {}
+    }
     process.exit(0);
   };
   process.on('SIGINT', shutdown);
   process.on('SIGTERM', shutdown);
 }
 
-main();
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});
