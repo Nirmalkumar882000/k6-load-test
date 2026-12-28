@@ -119,6 +119,11 @@ export default function () {
 
       const res = executeApiRequest(stepCfg, envConfig, user);
 
+      // Stop this user's remaining steps if this one failed (e.g. Send OTP -> Verify -> protected).
+      if (stepCfg.expectedStatus.indexOf(res.status) === -1) {
+        break;
+      }
+
       if (step.extractVars && typeof step.extractVars === 'object') {
         try {
           const jsonBody = res.json();

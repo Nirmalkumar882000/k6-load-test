@@ -1,0 +1,17 @@
+{
+  "id": "fleetmate",
+  "name": "Fleet Mate",
+  "loginType": "otp",
+  "environments": {
+    "dev": {
+      "baseUrl": "https://skanda-fleet-mate-dev.skandavelwebtech.com"
+    }
+  },
+  "paths": {
+    "otpRequest": "/api/v1/auth/otp/request",
+    "otpVerify": "/api/v1/auth/otp/verify",
+    "refresh": "/api/v1/auth/token/refresh",
+    "protected": "/api/v1/auth/me"
+  },
+  "notes": "Public URLs and paths only. Credentials and fixed OTP values never go in this file."
+}

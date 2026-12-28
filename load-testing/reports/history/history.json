@@ -913,6 +913,54 @@
       "finalResult": "FAIL",
       "htmlReport": "C:\\personal\\k6\\load-testing\\reports\\simultaneous\\post-https-skanda-fleet-mate-dev-skandavelwebtech-com-api-v1-auth-otp-request\\logistic-dynamic-simultaneous-2026-12-28T05-00-00-824Z.html",
       "jsonReport": "C:\\personal\\k6\\load-testing\\reports\\simultaneous\\post-https-skanda-fleet-mate-dev-skandavelwebtech-com-api-v1-auth-otp-request\\logistic-dynamic-simultaneous-2026-12-28T05-00-00-824Z.json"
+    },
+    {
+      "runId": "local-dynamic-load-2026-12-28T07-07-45-435Z",
+      "channel": "website",
+      "executedAt": "2026-12-28T07:08:32.308Z",
+      "environment": "local",
+      "apiName": "Dynamic Multi-Step Flow",
+      "testType": "load",
+      "totalRequests": 20,
+      "errorRatePercent": 100,
+      "rps": 0.44,
+      "avgMs": 7335.34,
+      "p95Ms": 13836.34,
+      "finalResult": "FAIL",
+      "htmlReport": "D:\\k6-load-test\\load-testing\\reports\\load\\dynamic-multi-step-flow\\local-dynamic-load-2026-12-28T07-07-45-435Z.html",
+      "jsonReport": "D:\\k6-load-test\\load-testing\\reports\\load\\dynamic-multi-step-flow\\local-dynamic-load-2026-12-28T07-07-45-435Z.json"
+    },
+    {
+      "runId": "local-dynamic-smoke-2026-12-28T07-23-50-817Z",
+      "channel": "website",
+      "executedAt": "2026-12-28T07:23:54.015Z",
+      "environment": "local",
+      "apiName": "Dynamic Multi-Step Flow",
+      "testType": "smoke",
+      "totalRequests": 60,
+      "errorRatePercent": 100,
+      "rps": 25.79,
+      "avgMs": 202.94,
+      "p95Ms": 268.67,
+      "finalResult": "FAIL",
+      "htmlReport": "D:\\k6-load-test\\load-testing\\reports\\smoke\\dynamic-multi-step-flow\\local-dynamic-smoke-2026-12-28T07-23-50-817Z.html",
+      "jsonReport": "D:\\k6-load-test\\load-testing\\reports\\smoke\\dynamic-multi-step-flow\\local-dynamic-smoke-2026-12-28T07-23-50-817Z.json"
+    },
+    {
+      "runId": "local-dynamic-smoke-2026-12-28T07-25-57-148Z",
+      "channel": "website",
+      "executedAt": "2026-12-28T07:25:59.483Z",
+      "environment": "local",
+      "apiName": "Dynamic Multi-Step Flow",
+      "testType": "smoke",
+      "totalRequests": 20,
+      "errorRatePercent": 100,
+      "rps": 12.96,
+      "avgMs": 239.95,
+      "p95Ms": 312.47,
+      "finalResult": "FAIL",
+      "htmlReport": "D:\\k6-load-test\\load-testing\\reports\\smoke\\dynamic-multi-step-flow\\local-dynamic-smoke-2026-12-28T07-25-57-148Z.html",
+      "jsonReport": "D:\\k6-load-test\\load-testing\\reports\\smoke\\dynamic-multi-step-flow\\local-dynamic-smoke-2026-12-28T07-25-57-148Z.json"
     }
   ]
 }

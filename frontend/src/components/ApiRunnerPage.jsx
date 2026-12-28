@@ -21,6 +21,79 @@ import {
 // FleetMate endpoint catalogue (generated from fleetmate-api-dev.csv)
 const FLEETMATE_ENDPOINTS = fleetmateEndpoints;
 
+// Multi-step login templates. Each login type fills in its steps; the user can still edit them.
+// Builds a step URL from a project profile; empty when no project is chosen.
+function stepUrl(profile, key) {
+  const base = profile && profile.environments && profile.environments.dev && profile.environments.dev.baseUrl;
+  return base && profile.paths && profile.paths[key] ? base + profile.paths[key] : '';
+}
+
+function createOtpLoginSteps(profile = null) {
+  return [
+    {
+      name: 'Step 1: Send OTP',
+      method: 'POST',
+      url: stepUrl(profile, 'otpRequest'),
+      headersText: '{\n  "Content-Type": "application/json"\n}',
+      payloadText: '{\n  "channel": "sms",\n  "phone": "{{csv.mobile}}"\n}',
+      extractVarsText: '{\n  "challengeId": "data.challengeId"\n}',
+      bearerToken: '',
+      expectedStatus: '200,201',
+      authRequired: false,
+    },
+    {
+      name: 'Step 2: Verify OTP',
+      method: 'POST',
+      url: stepUrl(profile, 'otpVerify'),
+      headersText: '{\n  "Content-Type": "application/json"\n}',
+      payloadText: '{\n  "challengeId": "{{challengeId}}",\n  "code": "{{csv.otp}}",\n  "platform": "unknown"\n}',
+      extractVarsText: '{\n  "authToken": "data.accessToken",\n  "refreshToken": "data.refreshToken"\n}',
+      bearerToken: '',
+      expectedStatus: '200,201',
+      authRequired: false,
+    },
+    {
+      name: 'Step 3: Protected Request',
+      method: 'GET',
+      url: stepUrl(profile, 'protected'),
+      headersText: '{\n  "Accept": "application/json"\n}',
+      payloadText: '',
+      extractVarsText: '{}',
+      bearerToken: '',
+      expectedStatus: '200',
+      authRequired: true,
+    },
+  ];
+}
+
+// Email & password: URL left blank on purpose, because no endpoint has been confirmed for this login type yet.
+function createEmailLoginSteps(profile = null) {
+  return [
+    {
+      name: 'Step 1: Login (email & password)',
+      method: 'POST',
+      url: '',
+      headersText: '{\n  "Content-Type": "application/json"\n}',
+      payloadText: '{\n  "email": "{{csv.email}}",\n  "password": "{{csv.password}}"\n}',
+      extractVarsText: '{\n  "authToken": "data.accessToken",\n  "refreshToken": "data.refreshToken"\n}',
+      bearerToken: '',
+      expectedStatus: '200,201',
+      authRequired: false,
+    },
+    {
+      name: 'Step 2: Protected Request',
+      method: 'GET',
+      url: '',
+      headersText: '{\n  "Accept": "application/json"\n}',
+      payloadText: '',
+      extractVarsText: '{}',
+      bearerToken: '',
+      expectedStatus: '200',
+      authRequired: true,
+    },
+  ];
+}
+
 // Same key format as the generator: METHOD /api/v1/path with path params normalised to ":p".
 function fleetmateKey(method, rawUrl) {
   const p = String(rawUrl || '')
@@ -85,41 +158,29 @@ export function ApiRunnerPage({ configs, running, logs, traces = [], latestRunId
   const [headersJson, setHeadersJson] = useState(saved.headersJson || '{\n  "Content-Type": "application/json"\n}');
   const [payloadJson, setPayloadJson] = useState(saved.payloadJson || '{\n  "email": "{{csv.email}}",\n  "password": "{{csv.password}}"\n}');
 
-  const [steps, setSteps] = useState(saved.steps || [
-    {
-      name: 'Step 1: Send OTP',
-      method: 'POST',
-      url: 'https://skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/auth/otp/request',
-      headersText: '{\n  "Content-Type": "application/json"\n}',
-      payloadText: '{\n  "channel": "sms",\n  "phone": "{{csv.mobile}}"\n}',
-      extractVarsText: '{\n  "challengeId": "data.challengeId"\n}',
-      bearerToken: '',
-      expectedStatus: '200,201',
-      authRequired: false,
-    },
-    {
-      name: 'Step 2: Verify OTP',
-      method: 'POST',
-      url: 'https://skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/auth/otp/verify',
-      headersText: '{\n  "Content-Type": "application/json"\n}',
-      payloadText: '{\n  "challengeId": "{{challengeId}}",\n  "code": "{{csv.otp}}",\n  "platform": "unknown"\n}',
-      extractVarsText: '{\n  "authToken": "data.accessToken",\n  "refreshToken": "data.refreshToken"\n}',
-      bearerToken: '',
-      expectedStatus: '200,201',
-      authRequired: false,
-    },
-    {
-      name: 'Step 3: Protected Request',
-      method: 'GET',
-      url: 'https://skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/auth/me',
-      headersText: '{\n  "Accept": "application/json"\n}',
-      payloadText: '',
-      extractVarsText: '{}',
-      bearerToken: '{{authToken}}',
-      expectedStatus: '200',
-      authRequired: true,
-    },
-  ]);
+  // No login type until the user picks one; the steps appear only after that.
+  const [loginType, setLoginType] = useState(saved.loginType || null);
+  const [profiles, setProfiles] = useState([]);
+  const [projectId, setProjectId] = useState(saved.projectId || '');
+  const activeProfile = profiles.find((p) => p.id === projectId) || null;
+  // Dev reads URLs from the profile; UI stays manual (blank URLs) until its URLs are provided.
+  const [envName, setEnvName] = useState(saved.envName || 'dev');
+  // The chosen environment's base URL is exposed as `dev` for stepUrl; UI means no profile URLs at all.
+  const stepProfile = activeProfile && envName !== 'ui'
+    ? { ...activeProfile, environments: { dev: (activeProfile.environments || {})[envName] } }
+    : null;
+  useEffect(() => {
+    fetch('/api/auth-profiles')
+      .then((r) => r.json())
+      .then((d) => {
+        const list = Array.isArray(d.profiles) ? d.profiles : [];
+        setProfiles(list);
+        // Fleet Mate is the only project for now, so it is selected by default.
+        if (list[0]) setProjectId((prev) => prev || list[0].id);
+      })
+      .catch(() => setProfiles([]));
+  }, []);
+  const [steps, setSteps] = useState(saved.steps || []);
 
   const [testType, setTestType] = useState(saved.testType || 'smoke');
   const [executionMode, setExecutionMode] = useState(saved.executionMode || 'once');
@@ -477,6 +538,10 @@ export function ApiRunnerPage({ configs, running, logs, traces = [], latestRunId
           },
         ];
       } else {
+        if (!loginType || steps.length === 0) {
+          alert('Choose a login type and build the steps before running Multi-Step Flow.');
+          return;
+        }
         if (steps.some((st) => !String(st.url || '').trim())) {
           alert('Please enter an Endpoint URL for every step in Multi-Step Flow.');
           return;
@@ -556,6 +621,30 @@ export function ApiRunnerPage({ configs, running, logs, traces = [], latestRunId
 
   const updateStep = (idx, field, val) => {
     setSteps((prev) => prev.map((s, i) => (i === idx ? { ...s, [field]: val } : s)));
+  };
+
+  // Optional refresh step: off by default, because the form runs every step on every iteration.
+  const hasRefreshStep = steps.some((s) => s.isRefresh);
+  const toggleRefreshStep = (on) => {
+    setSteps((prev) => {
+      if (!on) return prev.filter((s) => !s.isRefresh);
+      if (prev.some((s) => s.isRefresh)) return prev;
+      const refresh = {
+        name: 'Step: Refresh Token (optional)',
+        method: 'POST',
+        url: stepUrl(stepProfile, 'refresh'),
+        headersText: '{\n  "Content-Type": "application/json"\n}',
+        payloadText: '{\n  "refreshToken": "{{refreshToken}}",\n  "platform": "unknown"\n}',
+        extractVarsText: '{\n  "authToken": "data.accessToken",\n  "refreshToken": "data.refreshToken"\n}',
+        bearerToken: '',
+        expectedStatus: '200',
+        authRequired: false,
+        isRefresh: true,
+      };
+      // Insert before the last step, so the protected request still runs last.
+      const at = Math.max(prev.length - 1, 0);
+      return [...prev.slice(0, at), refresh, ...prev.slice(at)];
+    });
   };
 
   return (
@@ -919,17 +1008,122 @@ export function ApiRunnerPage({ configs, running, logs, traces = [], latestRunId
                     className="w-full rounded-xl border border-slate-300 dark:border-white/10 bg-white dark:bg-[#0B1020] text-slate-900 dark:text-white px-3.5 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500"
                   />
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setSteps((prev) => [...prev, createEmptyStep(prev.length + 1)])}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-sm shadow-indigo-500/20 transition cursor-pointer"
-                >
-                  <Plus className="w-4 h-4" /> Add Step
-                </button>
+                <div className="space-y-3">
+                  <div className="space-y-1.5">
+                    <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Project</div>
+                    <select
+                      value={projectId}
+                      onChange={(e) => {
+                        const id = e.target.value;
+                        const prof = profiles.find((p) => p.id === id) || null;
+                        setProjectId(id);
+                        if (prof) {
+                          // A project brings its own login type and steps; the environment decides which URLs fill in.
+                          const lt = prof.loginType === 'email' ? 'email' : 'otp';
+                          const useProf = envName !== 'ui' && prof ? { ...prof, environments: { dev: (prof.environments || {})[envName] } } : null;
+                          setLoginType(lt);
+                          setSteps(lt === 'email' ? createEmailLoginSteps(useProf) : createOtpLoginSteps(useProf));
+                        } else if (loginType) {
+                          setSteps(loginType === 'email' ? createEmailLoginSteps(null) : createOtpLoginSteps(null));
+                        }
+                      }}
+                      className="rounded-xl border border-slate-300 dark:border-white/10 bg-white dark:bg-[#0B1020] text-slate-900 dark:text-white px-3.5 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    >
+                      {profiles.map((p) => (
+                        <option key={p.id} value={p.id}>
+                          {p.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="space-y-1.5">
+                    <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Environment: which URLs to use?</div>
+                    <select
+                      value={envName}
+                      onChange={(e) => {
+                        const next = e.target.value;
+                        setEnvName(next);
+                        if (loginType) {
+                          const useProf = next !== 'ui' && activeProfile ? { ...activeProfile, environments: { dev: (activeProfile.environments || {})[next] } } : null;
+                          setSteps(loginType === 'email' ? createEmailLoginSteps(useProf) : createOtpLoginSteps(useProf));
+                        }
+                      }}
+                      className="rounded-xl border border-slate-300 dark:border-white/10 bg-white dark:bg-[#0B1020] text-slate-900 dark:text-white px-3.5 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    >
+                      <option value="dev">Dev (from profile)</option>
+                      <option value="uat">UAT (from profile)</option>
+                      <option value="ui">Type the URL yourself</option>
+                    </select>
+                  </div>
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Login type</div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {[
+                      {
+                        id: 'otp',
+                        label: 'OTP (mobile)',
+                        hint: 'Send OTP → Verify OTP → protected request',
+                      },
+                      {
+                        id: 'email',
+                        label: 'Email & password',
+                        hint: 'Login → protected request',
+                      },
+                    ].map((opt) => {
+                      const active = loginType === opt.id;
+                      return (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          aria-pressed={active}
+                          onClick={() => {
+                            if (loginType === opt.id) return;
+                            setLoginType(opt.id);
+                            setSteps(opt.id === 'email' ? createEmailLoginSteps(stepProfile) : createOtpLoginSteps(stepProfile));
+                          }}
+                          className={`text-left rounded-xl border px-4 py-3 transition cursor-pointer ${
+                            active
+                              ? 'border-indigo-500 bg-indigo-600/10 ring-2 ring-indigo-500/40'
+                              : 'border-slate-200 dark:border-white/10 bg-white dark:bg-white/5 hover:border-indigo-400/60'
+                          }`}
+                        >
+                          <div className={`text-sm font-bold ${active ? 'text-indigo-600 dark:text-indigo-300' : 'text-slate-800 dark:text-slate-100'}`}>
+                            {opt.label}
+                          </div>
+                          <div className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{opt.hint}</div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                  {loginType && (
+                    <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                      <label className="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-300 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={hasRefreshStep}
+                          onChange={(e) => toggleRefreshStep(e.target.checked)}
+                          className="rounded"
+                        />
+                        Include refresh-token step (optional)
+                      </label>
+                      <button
+                        type="button"
+                        onClick={() => setSteps((prev) => [...prev, createEmptyStep(prev.length + 1)])}
+                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-sm shadow-indigo-500/20 transition cursor-pointer"
+                      >
+                        <Plus className="w-4 h-4" /> Add Step
+                      </button>
+                    </div>
+                  )}
+                </div>
               </div>
 
               <div className="space-y-3">
-                {steps.map((st, idx) => {
+                {!loginType && (
+                  <div className="rounded-2xl border border-dashed border-slate-300 dark:border-white/15 p-6 text-center text-sm text-slate-500 dark:text-slate-400">
+                    Choose a login type above to build the flow.
+                  </div>
+                )}
+                {loginType && steps.map((st, idx) => {
                   const isBodyless = st.method === 'GET' || st.method === 'DELETE';
                   return (
                     <div key={idx} className="relative">

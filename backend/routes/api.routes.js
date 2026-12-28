@@ -21,6 +21,9 @@ async function dispatchApiRoute(req, res, pathname) {
   if (pathname.startsWith('/api/ratelimit/')) {
     return dispatchRateLimitRoute(req, res, pathname);
   }
+  if (req.method === 'GET' && pathname === '/api/auth-profiles') {
+    return sendJson(res, 200, { profiles: require('../services/auth-profile.service').listProfiles() });
+  }
   if (req.method === 'GET' && pathname === '/api/fleetmate/tokens/status') {
     return fleetmateTokensController.status(req, res);
   }
