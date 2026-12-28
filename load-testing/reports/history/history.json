@@ -865,6 +865,22 @@
       "finalResult": "FAIL",
       "htmlReport": "C:\\personal\\k6\\load-testing\\reports\\smoke\\post-https-skanda-fleet-mate-dev-skandavelwebtech-com-api-v1-auth-otp-request\\logistic-dynamic-smoke-2026-12-28T02-30-10-262Z.html",
       "jsonReport": "C:\\personal\\k6\\load-testing\\reports\\smoke\\post-https-skanda-fleet-mate-dev-skandavelwebtech-com-api-v1-auth-otp-request\\logistic-dynamic-smoke-2026-12-28T02-30-10-262Z.json"
+    },
+    {
+      "runId": "logistic-dynamic-simultaneous-2026-12-28T03-17-49-216Z",
+      "channel": "mobile",
+      "executedAt": "2026-12-28T03:18:01.472Z",
+      "environment": "logistic",
+      "apiName": "POST https://skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/auth/otp/request",
+      "testType": "simultaneous",
+      "totalRequests": 1000,
+      "errorRatePercent": 100,
+      "rps": 101.88,
+      "avgMs": 2513.47,
+      "p95Ms": 5333.09,
+      "finalResult": "FAIL",
+      "htmlReport": "C:\\personal\\k6\\load-testing\\reports\\simultaneous\\post-https-skanda-fleet-mate-dev-skandavelwebtech-com-api-v1-auth-otp-request\\logistic-dynamic-simultaneous-2026-12-28T03-17-49-216Z.html",
+      "jsonReport": "C:\\personal\\k6\\load-testing\\reports\\simultaneous\\post-https-skanda-fleet-mate-dev-skandavelwebtech-com-api-v1-auth-otp-request\\logistic-dynamic-simultaneous-2026-12-28T03-17-49-216Z.json"
     }
   ]
 }
