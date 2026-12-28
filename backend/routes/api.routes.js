@@ -7,6 +7,7 @@ const usersController = require('../controllers/users.controller');
 const dbController = require('../controllers/database.controller');
 const testRunnerController = require('../controllers/test-runner.controller');
 const reportController = require('../controllers/report.controller');
+const fleetmateTokensController = require('../controllers/fleetmate-tokens.controller');
 const { dispatchMultiDbRoute } = require('../modules/database/routes/multi-db.routes');
 const { dispatchRateLimitRoute } = require('../modules/ratelimit/ratelimit.routes');
 const reportFiles = require('../services/report-files.service');
@@ -19,6 +20,12 @@ async function dispatchApiRoute(req, res, pathname) {
   }
   if (pathname.startsWith('/api/ratelimit/')) {
     return dispatchRateLimitRoute(req, res, pathname);
+  }
+  if (req.method === 'GET' && pathname === '/api/fleetmate/tokens/status') {
+    return fleetmateTokensController.status(req, res);
+  }
+  if (req.method === 'POST' && pathname === '/api/fleetmate/tokens/ensure') {
+    return fleetmateTokensController.ensure(req, res);
   }
   if (req.method === 'GET' && pathname === '/api/report-files') {
     return sendJson(res, 200, reportFiles.listReportTree());
