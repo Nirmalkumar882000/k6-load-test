@@ -1,0 +1,2 @@
+runId,environment,apiName,testType,totalRequests,successfulRequests,failedRequests,errorRatePct,actualRps,successfulRps,p95Ms,p99Ms,overallResult
+local-dynamic-stress-2026-12-28T10-47-20-341Z,local,Dynamic Multi-Step Flow,stress,1027,27,1000,97.37,66.02,1.6,2075.87,2865.65,FAIL

@@ -1025,6 +1025,54 @@
       "finalResult": "FAIL",
       "htmlReport": "D:\\k6-load-test\\load-testing\\reports\\load\\dynamic-multi-step-flow\\local-dynamic-load-2026-12-28T10-24-54-877Z.html",
       "jsonReport": "D:\\k6-load-test\\load-testing\\reports\\load\\dynamic-multi-step-flow\\local-dynamic-load-2026-12-28T10-24-54-877Z.json"
+    },
+    {
+      "runId": "local-dynamic-load-2026-12-28T10-28-13-521Z",
+      "channel": "website",
+      "executedAt": "2026-12-28T10:28:21.010Z",
+      "environment": "local",
+      "apiName": "Dynamic Multi-Step Flow",
+      "testType": "load",
+      "totalRequests": 400,
+      "errorRatePercent": 0,
+      "rps": 61.02,
+      "avgMs": 1201.9,
+      "p95Ms": 1751.42,
+      "finalResult": "FAIL",
+      "htmlReport": "D:\\k6-load-test\\load-testing\\reports\\load\\dynamic-multi-step-flow\\local-dynamic-load-2026-12-28T10-28-13-521Z.html",
+      "jsonReport": "D:\\k6-load-test\\load-testing\\reports\\load\\dynamic-multi-step-flow\\local-dynamic-load-2026-12-28T10-28-13-521Z.json"
+    },
+    {
+      "runId": "local-dynamic-tiered-2026-12-28T10-35-22-869Z",
+      "channel": "website",
+      "executedAt": "2026-12-28T10:35:48.050Z",
+      "environment": "local",
+      "apiName": "Dynamic Multi-Step Flow",
+      "testType": "tiered",
+      "totalRequests": 1672,
+      "errorRatePercent": 1.61,
+      "rps": 69.55,
+      "avgMs": 5000.32,
+      "p95Ms": 7573.12,
+      "finalResult": "FAIL",
+      "htmlReport": "D:\\k6-load-test\\load-testing\\reports\\tiered\\dynamic-multi-step-flow\\local-dynamic-tiered-2026-12-28T10-35-22-869Z.html",
+      "jsonReport": "D:\\k6-load-test\\load-testing\\reports\\tiered\\dynamic-multi-step-flow\\local-dynamic-tiered-2026-12-28T10-35-22-869Z.json"
+    },
+    {
+      "runId": "local-dynamic-stress-2026-12-28T10-47-20-341Z",
+      "channel": "website",
+      "executedAt": "2026-12-28T10:47:37.273Z",
+      "environment": "local",
+      "apiName": "Dynamic Multi-Step Flow",
+      "testType": "stress",
+      "totalRequests": 1027,
+      "errorRatePercent": 97.37,
+      "rps": 66.02,
+      "avgMs": 1474.22,
+      "p95Ms": 2075.87,
+      "finalResult": "FAIL",
+      "htmlReport": "D:\\k6-load-test\\load-testing\\reports\\stress\\dynamic-multi-step-flow\\local-dynamic-stress-2026-12-28T10-47-20-341Z.html",
+      "jsonReport": "D:\\k6-load-test\\load-testing\\reports\\stress\\dynamic-multi-step-flow\\local-dynamic-stress-2026-12-28T10-47-20-341Z.json"
     }
   ]
 }
