@@ -1072,7 +1072,9 @@
       "p95Ms": 2075.87,
       "finalResult": "FAIL",
       "htmlReport": "D:\\k6-load-test\\load-testing\\reports\\stress\\dynamic-multi-step-flow\\local-dynamic-stress-2026-12-28T10-47-20-341Z.html",
-      "jsonReport": "D:\\k6-load-test\\load-testing\\reports\\stress\\dynamic-multi-step-flow\\local-dynamic-stress-2026-12-28T10-47-20-341Z.json",
+      "jsonReport": "D:\\k6-load-test\\load-testing\\reports\\stress\\dynamic-multi-step-flow\\local-dynamic-stress-2026-12-28T10-47-20-341Z.json"
+    },
+    {
       "runId": "local-dynamic-smoke-2026-12-26T07-26-05-519Z",
       "channel": "website",
       "executedAt": "2026-12-26T07:26:22.468Z",
@@ -1183,6 +1185,38 @@
       "finalResult": "FAIL",
       "htmlReport": "C:\\personal\\k6\\load-testing\\reports\\html\\mobile\\logistic-dynamic-tiered-2026-12-26T08-58-40-079Z.html",
       "jsonReport": "C:\\personal\\k6\\load-testing\\reports\\json\\logistic-dynamic-tiered-2026-12-26T08-58-40-079Z.json"
+    },
+    {
+      "runId": "local-dynamic-stress-2026-12-28T10-59-52-667Z",
+      "channel": "website",
+      "executedAt": "2026-12-28T11:00:20.520Z",
+      "environment": "local",
+      "apiName": "Dynamic Multi-Step Flow",
+      "testType": "stress",
+      "totalRequests": 2292,
+      "errorRatePercent": 25.09,
+      "rps": 86.78,
+      "avgMs": 4001.07,
+      "p95Ms": 7870.44,
+      "finalResult": "FAIL",
+      "htmlReport": "D:\\k6-load-test\\load-testing\\reports\\stress\\dynamic-multi-step-flow\\local-dynamic-stress-2026-12-28T10-59-52-667Z.html",
+      "jsonReport": "D:\\k6-load-test\\load-testing\\reports\\stress\\dynamic-multi-step-flow\\local-dynamic-stress-2026-12-28T10-59-52-667Z.json"
+    },
+    {
+      "runId": "local-dynamic-spike-2026-12-28T11-05-31-188Z",
+      "channel": "website",
+      "executedAt": "2026-12-28T11:05:48.261Z",
+      "environment": "local",
+      "apiName": "Dynamic Multi-Step Flow",
+      "testType": "spike",
+      "totalRequests": 1322,
+      "errorRatePercent": 68.61,
+      "rps": 84.55,
+      "avgMs": 1645.98,
+      "p95Ms": 2915.6,
+      "finalResult": "FAIL",
+      "htmlReport": "D:\\k6-load-test\\load-testing\\reports\\spike\\dynamic-multi-step-flow\\local-dynamic-spike-2026-12-28T11-05-31-188Z.html",
+      "jsonReport": "D:\\k6-load-test\\load-testing\\reports\\spike\\dynamic-multi-step-flow\\local-dynamic-spike-2026-12-28T11-05-31-188Z.json"
     }
   ]
 }
