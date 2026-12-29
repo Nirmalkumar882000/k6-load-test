@@ -1059,6 +1059,25 @@
       "jsonReport": "D:\\k6-load-test\\load-testing\\reports\\tiered\\dynamic-multi-step-flow\\local-dynamic-tiered-2026-12-28T10-35-22-869Z.json"
     },
     {
+<<<<<<< HEAD
+=======
+      "runId": "local-dynamic-stress-2026-12-28T10-47-20-341Z",
+      "channel": "website",
+      "executedAt": "2026-12-28T10:47:37.273Z",
+      "environment": "local",
+      "apiName": "Dynamic Multi-Step Flow",
+      "testType": "stress",
+      "totalRequests": 1027,
+      "errorRatePercent": 97.37,
+      "rps": 66.02,
+      "avgMs": 1474.22,
+      "p95Ms": 2075.87,
+      "finalResult": "FAIL",
+      "htmlReport": "D:\\k6-load-test\\load-testing\\reports\\stress\\dynamic-multi-step-flow\\local-dynamic-stress-2026-12-28T10-47-20-341Z.html",
+      "jsonReport": "D:\\k6-load-test\\load-testing\\reports\\stress\\dynamic-multi-step-flow\\local-dynamic-stress-2026-12-28T10-47-20-341Z.json"
+    },
+    {
+>>>>>>> e2115bedc43c2e52c05b5a6a19d6cff076da4a99
       "runId": "local-dynamic-smoke-2026-12-26T07-26-05-519Z",
       "channel": "website",
       "executedAt": "2026-12-26T07:26:22.468Z",
@@ -1171,6 +1190,7 @@
       "jsonReport": "C:\\personal\\k6\\load-testing\\reports\\json\\logistic-dynamic-tiered-2026-12-26T08-58-40-079Z.json"
     },
     {
+<<<<<<< HEAD
       "runId": "local-dynamic-simultaneous-2026-12-29T05-30-53-342Z",
       "channel": "website",
       "executedAt": "2026-12-29T05:31:12.922Z",
@@ -1185,6 +1205,38 @@
       "finalResult": "FAIL",
       "htmlReport": "C:\\personal\\k6\\load-testing\\reports\\simultaneous\\post-https-skanda-fleet-mate-dev-skandavelwebtech-com-api-v1-auth-otp-request\\local-dynamic-simultaneous-2026-12-29T05-30-53-342Z.html",
       "jsonReport": "C:\\personal\\k6\\load-testing\\reports\\simultaneous\\post-https-skanda-fleet-mate-dev-skandavelwebtech-com-api-v1-auth-otp-request\\local-dynamic-simultaneous-2026-12-29T05-30-53-342Z.json"
+=======
+      "runId": "local-dynamic-stress-2026-12-28T10-59-52-667Z",
+      "channel": "website",
+      "executedAt": "2026-12-28T11:00:20.520Z",
+      "environment": "local",
+      "apiName": "Dynamic Multi-Step Flow",
+      "testType": "stress",
+      "totalRequests": 2292,
+      "errorRatePercent": 25.09,
+      "rps": 86.78,
+      "avgMs": 4001.07,
+      "p95Ms": 7870.44,
+      "finalResult": "FAIL",
+      "htmlReport": "D:\\k6-load-test\\load-testing\\reports\\stress\\dynamic-multi-step-flow\\local-dynamic-stress-2026-12-28T10-59-52-667Z.html",
+      "jsonReport": "D:\\k6-load-test\\load-testing\\reports\\stress\\dynamic-multi-step-flow\\local-dynamic-stress-2026-12-28T10-59-52-667Z.json"
+    },
+    {
+      "runId": "local-dynamic-spike-2026-12-28T11-05-31-188Z",
+      "channel": "website",
+      "executedAt": "2026-12-28T11:05:48.261Z",
+      "environment": "local",
+      "apiName": "Dynamic Multi-Step Flow",
+      "testType": "spike",
+      "totalRequests": 1322,
+      "errorRatePercent": 68.61,
+      "rps": 84.55,
+      "avgMs": 1645.98,
+      "p95Ms": 2915.6,
+      "finalResult": "FAIL",
+      "htmlReport": "D:\\k6-load-test\\load-testing\\reports\\spike\\dynamic-multi-step-flow\\local-dynamic-spike-2026-12-28T11-05-31-188Z.html",
+      "jsonReport": "D:\\k6-load-test\\load-testing\\reports\\spike\\dynamic-multi-step-flow\\local-dynamic-spike-2026-12-28T11-05-31-188Z.json"
+>>>>>>> e2115bedc43c2e52c05b5a6a19d6cff076da4a99
     }
   ]
 }
