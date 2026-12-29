@@ -409,6 +409,52 @@ async function main() {
   const errorSamples = [];
   const responseSamples = [];
   const traceRows = [];
+  let liveTotal = 0;
+  let liveFailed = 0;
+  let liveSumMs = 0;
+  const liveRecentDurations = [];
+  let liveStartTs = 0;
+  const liveBuckets = new Map();
+  let lastFlushedSec = -1;
+
+  const computePct = (sorted, p) => (sorted.length ? sorted[Math.min(sorted.length - 1, Math.ceil(p * sorted.length) - 1)] : 0);
+
+  const emitLiveStats = (force = false) => {
+    if (!liveTotal) return;
+    const sortedAll = [...liveRecentDurations].sort((a, b) => a - b);
+    const avgMs = Math.round(liveSumMs / liveTotal);
+    const p95Ms = Math.round(computePct(sortedAll, 0.95));
+    const secs = [...liveBuckets.keys()].sort((a, b) => a - b);
+    const latestSec = secs.length ? secs[secs.length - 1] : 0;
+    const targetSec = force ? latestSec : (secs.length > 1 ? secs[secs.length - 2] : latestSec);
+    let point = null;
+    if (targetSec !== undefined && (force || targetSec > lastFlushedSec)) {
+      const b = liveBuckets.get(targetSec);
+      if (b) {
+        lastFlushedSec = targetSec;
+        const sDur = [...b.durations].sort((a, b) => a - b);
+        point = {
+          second: `${b.sec}s`,
+          rps: b.count,
+          successRps: b.success,
+          failedRps: b.failed,
+          http429: b.http429,
+          http500: b.http500,
+          avgMs: sDur.length ? Math.round(sDur.reduce((x, y) => x + y, 0) / sDur.length) : 0,
+          p95Ms: Math.round(computePct(sDur, 0.95)),
+          p99Ms: Math.round(computePct(sDur, 0.99)),
+        };
+        if (liveBuckets.size > 5) {
+          for (const k of secs) {
+            if (k < targetSec - 2) liveBuckets.delete(k);
+          }
+        }
+      }
+    }
+    console.log(`[K6_STATS] ${JSON.stringify({ total: liveTotal, failed: liveFailed, avgMs, p95Ms, point })}`);
+  };
+
+  const statsTimer = setInterval(() => emitLiveStats(false), 1000);
 
   const handleStderrLine = (l) => {
     if (!l) return;
@@ -431,8 +477,28 @@ async function main() {
         if (srcIdx !== -1) raw = raw.slice(0, srcIdx);
         if (raw.includes('\\"')) raw = raw.replace(/\\"/g, '"').replace(/\\\\/g, '\\');
         const parsedTrace = JSON.parse(raw);
-        traceRows.push(parsedTrace);
-        if (traceRows.length <= 2000) {
+
+        liveTotal += 1;
+        const dur = Number(parsedTrace.durationMs) || 0;
+        liveSumMs += dur;
+        if (parsedTrace.result !== 'PASS') liveFailed += 1;
+        liveRecentDurations.push(dur);
+        if (liveRecentDurations.length > 2000) liveRecentDurations.shift();
+
+        const ts = Number(parsedTrace.ts) || Date.now();
+        if (!liveStartTs) liveStartTs = ts;
+        const sec = Math.max(0, Math.floor((ts - liveStartTs) / 1000));
+        const b = liveBuckets.get(sec) || { sec, count: 0, success: 0, failed: 0, http429: 0, http500: 0, durations: [] };
+        b.count += 1;
+        if (parsedTrace.result === 'PASS') b.success += 1;
+        else b.failed += 1;
+        if (Number(parsedTrace.status) === 429) b.http429 += 1;
+        if (Number(parsedTrace.status) >= 500) b.http500 += 1;
+        b.durations.push(dur);
+        liveBuckets.set(sec, b);
+
+        if (traceRows.length < 2000) {
+          traceRows.push(parsedTrace);
           console.log(`[K6_TRACE] ${JSON.stringify(parsedTrace)}`);
         }
       } catch (_) {}
@@ -464,6 +530,8 @@ async function main() {
     });
     k6Child.on('close', (code) => {
       if (stderrBuf.trim()) handleStderrLine(stderrBuf.trim());
+      clearInterval(statsTimer);
+      emitLiveStats(true);
       resolve(code ?? 0);
     });
   });

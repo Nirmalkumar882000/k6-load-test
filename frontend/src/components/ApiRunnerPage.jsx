@@ -197,7 +197,7 @@ function loadSavedForm() {
   }
 }
 
-export function ApiRunnerPage({ configs, running, logs, traces = [], latestRunId = null, requestedScenario = null, onViewReport, onRunTest, onStopTest }) {
+export function ApiRunnerPage({ configs, running, logs, traces = [], liveStats = null, livePoints = [], latestRunId = null, requestedScenario = null, onViewReport, onRunTest, onStopTest }) {
   const { t } = useTranslation();
   const [saved] = useState(() => loadSavedForm());
   const [channel, setChannel] = useState(saved.channel || 'website');
@@ -365,8 +365,9 @@ export function ApiRunnerPage({ configs, running, logs, traces = [], latestRunId
     });
   }, [parsedTraces.length]);
 
-  // One point per second using real execution timestamps (row.ts) with arrival-time fallback.
+  // One point per second using live [K6_STATS] stream (unbounded) with trace-row fallback.
   const liveSeries = (() => {
+    if (!localCleared && livePoints.length > 0) return livePoints;
     if (!parsedTraces.length) return [];
     const times = parsedTraces.map((r, i) => Number(r.ts) || traceArrivals[i] || Date.now());
     const start = Math.min(...times);
@@ -472,8 +473,29 @@ export function ApiRunnerPage({ configs, running, logs, traces = [], latestRunId
     runnerMode === 'dynamic-single' && method !== 'GET' && method !== 'DELETE' ? getJsonError(payloadJson) : null;
   const hasJsonErrors = Boolean(headersError || payloadError);
 
-  // Run summary computed from the parsed K6 trace rows.
+  // Run summary computed from live [K6_STATS] (all requests) with trace-row fallback.
   const summary = (() => {
+    if (!localCleared && liveStats && liveStats.total > 0) {
+      const total = liveStats.total;
+      const failed = liveStats.failed;
+      const avg = liveStats.avgMs || 0;
+      const p95 = liveStats.p95Ms || 0;
+      const avgLimit = Number(expectedAvgMs);
+      const p95Limit = Number(expectedP95Ms);
+      const errorLimit = Number(expectedErrorPct);
+      const errorPct = (failed / total) * 100;
+      return {
+        total,
+        failed,
+        errorRate: errorPct,
+        avg: Math.round(avg),
+        p95: Math.round(p95),
+        avgLimit,
+        p95Limit,
+        errorLimit,
+        slaPass: avg <= avgLimit && p95 <= p95Limit && errorPct <= errorLimit,
+      };
+    }
     const rows = parsedTraces;
     if (!rows.length) return null;
     const durations = rows.map((r) => Number(r.durationMs)).filter((n) => !Number.isNaN(n)).sort((a, b) => a - b);

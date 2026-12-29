@@ -49,6 +49,8 @@ export default function App() {
   const [running, setRunning] = useState(false);
   const [logs, setLogs] = useState([]);
   const [traces, setTraces] = useState([]);
+  const [liveStats, setLiveStats] = useState(null);
+  const [livePoints, setLivePoints] = useState([]);
   const [completedRunId, setCompletedRunId] = useState(null);
   const [requestedScenario, setRequestedScenario] = useState(null);
 
@@ -123,6 +125,29 @@ export default function App() {
     es.addEventListener('log', (e) => {
       const d = JSON.parse(e.data);
       const line = String(d.line || '');
+      if (line.includes('[K6_STATS]')) {
+        try {
+          const parsed = JSON.parse(line.slice(line.indexOf('[K6_STATS]') + 10).trim());
+          setLiveStats({
+            total: parsed.total,
+            failed: parsed.failed,
+            avgMs: parsed.avgMs,
+            p95Ms: parsed.p95Ms,
+          });
+          if (parsed.point) {
+            setLivePoints((prev) => {
+              const idx = prev.findIndex((p) => p.second === parsed.point.second);
+              if (idx >= 0) {
+                const next = [...prev];
+                next[idx] = parsed.point;
+                return next;
+              }
+              return [...prev, parsed.point].slice(-600);
+            });
+          }
+        } catch (_) {}
+        return;
+      }
       setLogs((prev) => [...prev.slice(-4999), line]);
       if (line.includes('[K6_TRACE]')) {
         try {
@@ -151,6 +176,8 @@ export default function App() {
     setCompletedRunId(null);
     setLogs([]);
     setTraces([]);
+    setLiveStats(null);
+    setLivePoints([]);
     setRunning(true);
     const res = await fetch('/api/tests/run', {
       method: 'POST',
@@ -366,6 +393,8 @@ export default function App() {
                   running={running}
                   logs={logs}
                   traces={traces}
+                  liveStats={liveStats}
+                  livePoints={livePoints}
                   latestRunId={completedRunId}
                   requestedScenario={requestedScenario}
                   onViewReport={() => {

@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>K6 Load Testing — API Performance & Load Testing Report (local-dynamic-simultaneous-2026-12-29T05-30-53-342Z)</title>
+<style>
+  :root { --bg: #f1f5f9; --card: #ffffff; --text: #0f172a; --muted: #475569; --border: #e2e8f0; --primary: #1d4ed8; }
+  * { box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 24px; line-height: 1.5; }
+  .wrap { max-width: 1240px; margin: 0 auto; }
+  .topbar { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; }
+  .topbar h1 { margin: 0; font-size: 21px; }
+  .topbar p { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+  .btn-print { background: var(--primary); color: #fff; border: none; padding: 9px 14px; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 13px; }
+  .section { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px 24px; margin-bottom: 18px; }
+  .section h2 { margin: 0 0 14px; font-size: 17px; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+  .kv { background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; }
+  .kv .k { font-size: 11px; text-transform: uppercase; color: var(--muted); letter-spacing: 0.04em; }
+  .kv .v { font-size: 16px; font-weight: 700; margin-top: 2px; }
+  .badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+  .b-pass { background: #dcfce7; color: #166534; }
+  .b-fail { background: #fee2e2; color: #991b1b; }
+  .b-warn { background: #fef3c7; color: #92400e; }
+  .b-nc { background: #e2e8f0; color: #475569; }
+  .nc { color: #92400e; font-size: 13px; font-weight: 700; }
+  table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 13px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+  th { background: #f8fafc; font-weight: 600; color: var(--muted); font-size: 12px; text-transform: uppercase; }
+  .charts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(480px, 1fr)); gap: 16px; }
+  .chart-card { border: 1px solid var(--border); border-radius: 8px; padding: 12px; background: #fff; }
+  .chart-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+  .chart-card h4 { margin: 0; font-size: 14px; }
+  .legend { display: flex; gap: 10px; font-size: 11px; color: var(--muted); }
+  .legend-item i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: middle; }
+  .svg-chart { width: 100%; height: auto; display: block; }
+  .not-collected-box { padding: 34px 14px; text-align: center; background: #fffbeb; border: 1px dashed #f59e0b; border-radius: 6px; color: #92400e; font-size: 13px; font-weight: 600; }
+  .note { background: #f8fafc; border-left: 4px solid var(--primary); padding: 10px 14px; margin-top: 12px; font-size: 13px; color: var(--muted); }
+  .bn-card { border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; margin-bottom: 10px; background: #fffafa; }
+  .bn-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .bn-grid { display: grid; gap: 4px; font-size: 13px; }
+  .bn-grid span { font-weight: 600; color: var(--muted); }
+  .ok-msg { color: #166534; font-weight: 600; }
+  @media print { body { background: #fff; padding: 0; } .btn-print { display: none; } .section { break-inside: avoid; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div>
+      <h1>K6 Load Testing — API Performance & Load Testing Report</h1>
+      <p>Run ID: <strong>local-dynamic-simultaneous-2026-12-29T05-30-53-342Z</strong> | Environment: <strong>local</strong> | Scenario: <strong>SIMULTANEOUS</strong></p>
+    </div>
+    <div>
+      <span class="badge b-fail">FAIL</span>
+      <button class="btn-print" onclick="window.print()" style="margin-left:8px;">Export / Print PDF</button>
+    </div>
+  </div>
+
+  <!-- 1. Test Information -->
+  <div class="section">
+    <h2>1. Test Information</h2>
+    <div class="grid">
+      <div class="kv"><div class="k">Project Name</div><div class="v">K6 Load Testing</div></div>
+      <div class="kv"><div class="k">Environment</div><div class="v">local</div></div>
+      <div class="kv"><div class="k">API Name</div><div class="v">POST https://skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/auth/otp/request</div></div>
+      <div class="kv"><div class="k">HTTP Method & Endpoint</div><div class="v">POST https://skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/auth/otp/request</div></div>
+      <div class="kv"><div class="k">Start Time (UTC)</div><div class="v" style="font-size:13px;">2026-12-29T05:30:53.748Z</div></div>
+      <div class="kv"><div class="k">End Time (UTC)</div><div class="v" style="font-size:13px;">2026-12-29T05:31:12.922Z</div></div>
+      <div class="kv"><div class="k">Total Duration</div><div class="v">19.2 s</div></div>
+      <div class="kv"><div class="k">Configured Max VUs</div><div class="v">1000</div></div>
+      <div class="kv"><div class="k">Actual Max Active VUs</div><div class="v">1000</div></div>
+      <div class="kv"><div class="k">Configured Target RPS</div><div class="v">50 RPS</div></div>
+      <div class="kv"><div class="k">Test Scenario Type</div><div class="v">SIMULTANEOUS</div></div>
+      <div class="kv"><div class="k">Stages / Ramp-Up</div><div class="v" style="font-size:12px;">1000 VUs</div></div>
+    </div>
+  </div>
+
+  <!-- 2. Performance Summary -->
+  <div class="section">
+    <h2>2. Performance Summary</h2>
+    <div class="grid">
+      <div class="kv"><div class="k">Total Requests</div><div class="v">1000</div></div>
+      <div class="kv"><div class="k">Success Rate</div><div class="v">0%</div></div>
+      <div class="kv"><div class="k">Actual RPS</div><div class="v">63.08 RPS</div></div>
+      <div class="kv"><div class="k">Successful RPS</div><div class="v">0 RPS</div></div>
+      <div class="kv"><div class="k">P95 Latency</div><div class="v">5244.23 ms</div></div>
+      <div class="kv"><div class="k">Error Rate</div><div class="v">100%</div></div>
+      <div class="kv"><div class="k">Peak Concurrent Reqs</div><div class="v">555</div></div>
+      <div class="kv"><div class="k">Overall Verdict</div><div class="v"><span class="badge b-fail">FAIL</span></div></div>
+    </div>
+  </div>
+
+  <!-- 3. Throughput Analysis -->
+  <div class="section">
+    <h2>3. Throughput Analysis</h2>
+    <table>
+      <thead><tr><th>Metric</th><th>Measured / Configured Value</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td>Total Requests</td><td><strong>1000</strong></td><td>Total HTTP requests sent during the test</td></tr>
+        <tr><td>Successful Requests</td><td><strong>0</strong></td><td>Requests passing expected status/response checks</td></tr>
+        <tr><td>Failed Requests</td><td><strong>1000</strong></td><td>Requests failing HTTP status or transport</td></tr>
+        <tr><td>Actual RPS</td><td><strong>63.08 RPS</strong></td><td>Total requests processed per second</td></tr>
+        <tr><td>Successful RPS</td><td><strong>0 RPS</strong></td><td>Successful requests processed per second</td></tr>
+        <tr><td>Failed RPS</td><td><strong>52.15 RPS</strong></td><td>Failed requests per second</td></tr>
+        <tr><td>Peak RPS</td><td><strong>142 RPS</strong></td><td>Highest observed throughput in a measurement interval</td></tr>
+        <tr><td>Average RPS</td><td><strong>58.82 RPS</strong></td><td>Mean throughput across active intervals</td></tr>
+        <tr><td>Target RPS</td><td><strong>50 RPS</strong></td><td>Configured expected requests per second</td></tr>
+        <tr><td>RPS Achievement</td><td><strong>126.2%</strong></td><td>Actual throughput compared against target</td></tr>
+      </tbody>
+    </table>
+    <div class="note">API achieved 63.08 RPS (126.2% of 50 RPS target), with 0 successful RPS.</div>
+    <h4 style="margin:16px 0 6px;">Interval-by-Interval Throughput (1s buckets)</h4>
+    <table>
+      <thead><tr><th>Time</th><th>Active VUs</th><th>Concurrent Reqs</th><th>Total RPS</th><th>Successful RPS</th><th>Failed RPS</th><th>Avg Latency</th></tr></thead>
+      <tbody>
+    <tr>
+      <td>1s</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0 ms</td>
+    </tr>
+    <tr>
+      <td>2s</td>
+      <td>0</td>
+      <td>45</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0 ms</td>
+    </tr>
+    <tr>
+      <td>3s</td>
+      <td>1000</td>
+      <td>218</td>
+      <td>38</td>
+      <td>0</td>
+      <td>38</td>
+      <td>602.8 ms</td>
+    </tr>
+    <tr>
+      <td>4s</td>
+      <td>991</td>
+      <td>285</td>
+      <td>66</td>
+      <td>0</td>
+      <td>66</td>
+      <td>839.35 ms</td>
+    </tr>
+    <tr>
+      <td>5s</td>
+      <td>907</td>
+      <td>362</td>
+      <td>107</td>
+      <td>0</td>
+      <td>107</td>
+      <td>1054.14 ms</td>
+    </tr>
+    <tr>
+      <td>6s</td>
+      <td>873</td>
+      <td>430</td>
+      <td>136</td>
+      <td>0</td>
+      <td>136</td>
+      <td>1420.04 ms</td>
+    </tr>
+    <tr>
+      <td>7s</td>
+      <td>680</td>
+      <td>456</td>
+      <td>47</td>
+      <td>0</td>
+      <td>47</td>
+      <td>2962.89 ms</td>
+    </tr>
+    <tr>
+      <td>8s</td>
+      <td>624</td>
+      <td>555</td>
+      <td>64</td>
+      <td>0</td>
+      <td>64</td>
+      <td>3058.19 ms</td>
+    </tr>
+    <tr>
+      <td>9s</td>
+      <td>571</td>
+      <td>542</td>
+      <td>79</td>
+      <td>0</td>
+      <td>79</td>
+      <td>4327.56 ms</td>
+    </tr>
+    <tr>
+      <td>10s</td>
+      <td>502</td>
+      <td>463</td>
+      <td>71</td>
+      <td>0</td>
+      <td>71</td>
+      <td>4461.56 ms</td>
+    </tr>
+    <tr>
+      <td>11s</td>
+      <td>426</td>
+      <td>392</td>
+      <td>78</td>
+      <td>0</td>
+      <td>78</td>
+      <td>4716.49 ms</td>
+    </tr>
+    <tr>
+      <td>12s</td>
+      <td>350</td>
+      <td>314</td>
+      <td>84</td>
+      <td>0</td>
+      <td>84</td>
+      <td>5117.18 ms</td>
+    </tr>
+    <tr>
+      <td>13s</td>
+      <td>266</td>
+      <td>230</td>
+      <td>142</td>
+      <td>0</td>
+      <td>142</td>
+      <td>5218.01 ms</td>
+    </tr>
+    <tr>
+      <td>14s</td>
+      <td>141</td>
+      <td>88</td>
+      <td>72</td>
+      <td>0</td>
+      <td>72</td>
+      <td>5206.42 ms</td>
+    </tr>
+    <tr>
+      <td>15s</td>
+      <td>19</td>
+      <td>16</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0 ms</td>
+    </tr>
+    <tr>
+      <td>16s</td>
+      <td>16</td>
+      <td>16</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0 ms</td>
+    </tr>
+    <tr>
+      <td>17s</td>
+      <td>16</td>
+      <td>16</td>
+      <td>16</td>
+      <td>0</td>
+      <td>16</td>
+      <td>10253.91 ms</td>
+    </tr></tbody>
+    </table>
+  </div>
+
+  <!-- 4. Concurrent User & Connection Analysis -->
+  <div class="section">
+    <h2>4. Concurrent User & Connection Analysis</h2>
+    <div class="grid">
+      <div class="kv"><div class="k">Configured Max VUs</div><div class="v">1000</div></div>
+      <div class="kv"><div class="k">Actual Active VUs (Avg)</div><div class="v">434.2</div></div>
+      <div class="kv"><div class="k">Peak Active VUs</div><div class="v">1000</div></div>
+      <div class="kv"><div class="k">Peak Concurrent HTTP Reqs</div><div class="v">555</div></div>
+      <div class="kv"><div class="k">Avg Concurrent HTTP Reqs</div><div class="v">260.5</div></div>
+      <div class="kv"><div class="k">HTTP Connection Reuse</div><div class="v">0% (1000 new)</div></div>
+      <div class="kv"><div class="k">Connection Establish (Avg)</div><div class="v">1213.96 ms</div></div>
+      <div class="kv"><div class="k">Connection Wait (Blocked Avg)</div><div class="v">3218.8 ms</div></div>
+      <div class="kv"><div class="k">Connection Errors / Failures</div><div class="v">181</div></div>
+      <div class="kv"><div class="k">Connection Timeouts</div><div class="v">16</div></div>
+      <div class="kv"><div class="k">OS TCP Socket Count</div><div class="v"><span class="nc">NOT COLLECTED</span></div></div>
+      <div class="kv"><div class="k">PostgreSQL Active Conns</div><div class="v"><span class="nc">NOT COLLECTED</span></div></div>
+    </div>
+    <div class="note"><strong>Metric Distinction:</strong> K6 Virtual Users (1000 peak), Concurrent HTTP Requests in flight (555 peak), OS TCP Connections (NOT COLLECTED), and PostgreSQL Connections (NOT COLLECTED) are distinct layers and are never conflated.</div>
+  </div>
+
+  <!-- 5. Response Time Analysis -->
+  <div class="section">
+    <h2>5. Response Time Analysis</h2>
+    <div class="grid">
+      <div class="kv"><div class="k">Average Response Time</div><div class="v">3455.46 ms</div></div>
+      <div class="kv"><div class="k">Min / Max</div><div class="v">0 / 11516.18 ms</div></div>
+      <div class="kv"><div class="k">P50 / P90</div><div class="v">4368.8 / 5229.05 ms</div></div>
+      <div class="kv"><div class="k">P95 / P99</div><div class="v">5244.23 / 9831.41 ms</div></div>
+      <div class="kv"><div class="k">Avg Successful Latency</div><div class="v">N/A</div></div>
+      <div class="kv"><div class="k">Avg Failed Latency</div><div class="v">3455.46 ms</div></div>
+      <div class="kv"><div class="k">DNS Lookup (Avg)</div><div class="v">0 ms</div></div>
+      <div class="kv"><div class="k">TCP Connect (Avg)</div><div class="v">1213.96 ms</div></div>
+      <div class="kv"><div class="k">TLS Handshake (Avg)</div><div class="v">2326.13 ms</div></div>
+      <div class="kv"><div class="k">TTFB / Waiting (Avg)</div><div class="v">3454.38 ms</div></div>
+      <div class="kv"><div class="k">Download / Receiving (Avg)</div><div class="v">0.43 ms</div></div>
+    </div>
+    <div class="note">Response times exceeded configured thresholds (P95 5244.23 ms vs 1000 ms limit, P99 9831.41 ms vs 2000 ms limit).</div>
+  </div>
+
+  <!-- 6. HTTP Error & Status Code Analysis -->
+  <div class="section">
+    <h2>6. HTTP Error & Status Code Analysis</h2>
+    <table>
+      <thead><tr><th>Status Code</th><th>Count</th><th>Percentage</th></tr></thead>
+      <tbody><tr><td>HTTP 200 (OK)</td><td>0</td><td>0.00%</td></tr><tr><td>HTTP 201 (Created)</td><td>0</td><td>0.00%</td></tr><tr><td>HTTP 400 (Bad Request)</td><td>0</td><td>0.00%</td></tr><tr><td>HTTP 401 (Unauthorized)</td><td>0</td><td>0.00%</td></tr><tr><td>HTTP 403 (Forbidden)</td><td>0</td><td>0.00%</td></tr><tr><td>HTTP 404 (Not Found)</td><td>0</td><td>0.00%</td></tr><tr><td>HTTP 408 (Request Timeout)</td><td>0</td><td>0.00%</td></tr><tr><td>HTTP 429 (Rate Limited)</td><td>0</td><td>0.00%</td></tr><tr><td>HTTP 500 (Internal Server Error)</td><td>803</td><td>80.30%</td></tr><tr><td>HTTP 502 (Bad Gateway)</td><td>0</td><td>0.00%</td></tr><tr><td>HTTP 503 (Service Unavailable)</td><td>0</td><td>0.00%</td></tr><tr><td>Other HTTP Status Codes</td><td>0</td><td>0.00%</td></tr></tbody>
+    </table>
+    <div class="note">
+      <strong>Most Frequent Error:</strong> HTTP 500 (Internal Error) — Unhandled backend exception or DB error.<br/>
+      
+    </div>
+    <h4 style="margin:14px 0 6px;">Failed Requests (first 25)</h4><table><thead><tr><th>VU</th><th>Account</th><th>Method</th><th>URL</th><th>Status</th><th>Time</th><th>Response</th></tr></thead><tbody><tr><td>63</td><td>8888880064</td><td>POST</td><td style="font-family:monospace;font-size:12px;">https://skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/auth/otp/request</td><td>500</td><td>393 ms</td><td><code style="font-size:11px;word-break:break-all;">An unexpected error occurred</code></td></tr><tr><td>324</td><td>8888880328</td><td>POST</td><td style="font-family:monospace;font-size:12px;">https://skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/auth/otp/request</td><td>500</td><td>432 ms</td><td><code style="font-size:11px;word-break:break-all;">An unexpected error occurred</code></td></tr><tr><td>796</td><td>8888880801</td><td>POST</td><td style="font-family:monospace;font-size:12px;">https://skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/auth/otp/request</td><td>500</td><td>428 ms</td><td><code style="font-size:11px;word-break:break-all;">An unexpected error occurred</code></td></tr><tr><td>418</td><td>8888880423</td><td>POST</td><td style="font-family:monospace;font-size:12px;">https://skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/auth/otp/request</td><td>500</td><td>452 ms</td><td><code style="font-size:11px;word-break:break-all;">An unexpected error occurred</code></td></tr><tr><td>351</td><td>8888880355</td><td>POST</td><td style="font-family:monospace;font-size:12px;">https://skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/auth/otp/request</td><td>500</td><td>489 ms</td><td><code style="font-size:11px;word-break:break-all;">An unexpected error occurred</code></td></tr><tr><td>492</td><td>8888880497</td><td>POST</td><td style="font-family:monospace;font-size:12px;">https://skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/auth/otp/request</td><td>500</td><td>556 ms</td><td><code style="font-size:11px;word-break:break-all;">An unexpected error occurred</code></td></tr><tr><td>177</td><td>8888880180</td><td>POST</td><td style="font-family:monospace;font-size:12px;">https://skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/auth/otp/request</td><td>500</td><td>563 ms</td><td><code style="font-size:11px;word-break:break-all;">An unexpected error occurred</code></td></tr><tr><td>43</td><td>8888880044</td><td>POST</td><td style="font-family:monospace;font-size:12px;">https://skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/auth/otp/request</td><td>500</td><td>589 ms</td><td><code style="font-size:11px;word-break:break-all;">An unexpected error occurred</code></td></tr><tr><td>740</td><td>8888880745</td><td>POST</td><td style="font-family:monospace;font-size:12px;">https://skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/auth/otp/request</td><td>500</td><td>585 ms</td><td><code style="font-size:11px;word-break:break-all;">An unexpected error occurred</code></td></tr><tr><td>468</td><td>8888880473</td><td>POST</td><td style="font-family:monospace;font-size:12px;">https://skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/auth/otp/request</td><td>500</td><td>612 ms</td><td><code style="font-size:11px;word-break:break-all;">An unexpected error occurred</code></td></tr><tr><td>378</td><td>8888880382</td><td>POST</td><td style="font-family:monospace;font-size:12px;">https://skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/auth/otp/request</td><td>500</td><td>622 ms</td><td><code style="font-size:11px;word-break:break-all;">An unexpected error occurred</code></td></tr><tr><td>343</td><td>8888880347</td><td>POST</td><td style="font-family:monospace;font-size:12px;">https://skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/auth/otp/request</td><td>500</td><td>765 ms</td><td><code style="font-size:11px;word-break:break-all;">An unexpected error occurred</code></td></tr><tr><td>397</td><td>8888880401</td><td>POST</td><td style="font-family:monospace;font-size:12px;">https://skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/auth/otp/request</td><td>500</td><td>719 ms</td><td><code style="font-size:11px;word-break:break-all;">An unexpected error occurred</code></td></tr><tr><td>82</td><td>8888880083</td><td>POST</td><td style="font-family:monospace;font-size:12px;">https://skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/auth/otp/request</td><td>500</td><td>717 ms</td><td><code style="font-size:11px;word-break:break-all;">An unexpected error occurred</code></td></tr><tr><td>241</td><td>8888880245</td><td>POST</td><td style="font-family:monospace;font-size:12px;">https://skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/auth/otp/request</td><td>500</td><td>731 ms</td><td><code style="font-size:11px;word-break:break-all;">An unexpected error occurred</code></td></tr><tr><td>29</td><td>8888880030</td><td>POST</td><td style="font-family:monospace;font-size:12px;">https://skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/auth/otp/request</td><td>500</td><td>703 ms</td><td><code style="font-size:11px;word-break:break-all;">An unexpected error occurred</code></td></tr><tr><td>152</td><td>8888880155</td><td>POST</td><td style="font-family:monospace;font-size:12px;">https://skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/auth/otp/request</td><td>500</td><td>747 ms</td><td><code style="font-size:11px;word-break:break-all;">An unexpected error occurred</code></td></tr><tr><td>231</td><td>8888880235</td><td>POST</td><td style="font-family:monospace;font-size:12px;">https://skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/auth/otp/request</td><td>500</td><td>771 ms</td><td><code style="font-size:11px;word-break:break-all;">An unexpected error occurred</code></td></tr><tr><td>129</td><td>8888880132</td><td>POST</td><td style="font-family:monospace;font-size:12px;">https://skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/auth/otp/request</td><td>500</td><td>717 ms</td><td><code style="font-size:11px;word-break:break-all;">An unexpected error occurred</code></td></tr><tr><td>525</td><td>8888880530</td><td>POST</td><td style="font-family:monospace;font-size:12px;">https://skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/auth/otp/request</td><td>0</td><td>0 ms</td><td><code style="font-size:11px;word-break:break-all;">read: connection reset by peer</code></td></tr><tr><td>174</td><td>8888880177</td><td>POST</td><td style="font-family:monospace;font-size:12px;">https://skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/auth/otp/request</td><td>500</td><td>718 ms</td><td><code style="font-size:11px;word-break:break-all;">An unexpected error occurred</code></td></tr><tr><td>556</td><td>8888880561</td><td>POST</td><td style="font-family:monospace;font-size:12px;">https://skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/auth/otp/request</td><td>0</td><td>0 ms</td><td><code style="font-size:11px;word-break:break-all;">read: connection reset by peer</code></td></tr><tr><td>664</td><td>8888880669</td><td>POST</td><td style="font-family:monospace;font-size:12px;">https://skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/auth/otp/request</td><td>0</td><td>0 ms</td><td><code style="font-size:11px;word-break:break-all;">read: connection reset by peer</code></td></tr><tr><td>237</td><td>8888880241</td><td>POST</td><td style="font-family:monospace;font-size:12px;">https://skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/auth/otp/request</td><td>500</td><td>735 ms</td><td><code style="font-size:11px;word-break:break-all;">An unexpected error occurred</code></td></tr><tr><td>144</td><td>8888880147</td><td>POST</td><td style="font-family:monospace;font-size:12px;">https://skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/auth/otp/request</td><td>500</td><td>892 ms</td><td><code style="font-size:11px;word-break:break-all;">An unexpected error occurred</code></td></tr></tbody></table>
+    
+    <h4 style="margin:14px 0 6px;">API Request & Response Samples (Sanitized)</h4><table><thead><tr><th>Method</th><th>URL</th><th>Request Payload</th><th>Status</th><th>Time</th><th>Result</th><th>Response Body</th></tr></thead><tbody><tr><td>POST</td><td style="font-family:monospace;font-size:12px;">https://skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/auth/otp/request</td><td><code style="font-size:11px;word-break:break-all;">{"channel":"sms","phone":"8888880001"}</code></td><td>500</td><td>1357 ms</td><td><span class="badge b-fail">FAIL</span></td><td><code style="font-size:11px;word-break:break-all;">{"success":false,"error":{"code":"INTERNAL_SERVER_ERROR","message":"An unexpected error occurred"}}</code></td></tr><tr><td>POST</td><td style="font-family:monospace;font-size:12px;">https://skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/auth/otp/request</td><td><code style="font-size:11px;word-break:break-all;">{"channel":"sms","phone":"8888880003"}</code></td><td>500</td><td>2765 ms</td><td><span class="badge b-fail">FAIL</span></td><td><code style="font-size:11px;word-break:break-all;">{"success":false,"error":{"code":"INTERNAL_SERVER_ERROR","message":"An unexpected error occurred"}}</code></td></tr><tr><td>POST</td><td style="font-family:monospace;font-size:12px;">https://skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/auth/otp/request</td><td><code style="font-size:11px;word-break:break-all;">{"channel":"sms","phone":"8888880004"}</code></td><td>500</td><td>3424 ms</td><td><span class="badge b-fail">FAIL</span></td><td><code style="font-size:11px;word-break:break-all;">{"success":false,"error":{"code":"INTERNAL_SERVER_ERROR","message":"An unexpected error occurred"}}</code></td></tr><tr><td>POST</td><td style="font-family:monospace;font-size:12px;">https://skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/auth/otp/request</td><td><code style="font-size:11px;word-break:break-all;">{"channel":"sms","phone":"8888880005"}</code></td><td>500</td><td>4696 ms</td><td><span class="badge b-fail">FAIL</span></td><td><code style="font-size:11px;word-break:break-all;">{"success":false,"error":{"code":"INTERNAL_SERVER_ERROR","message":"An unexpected error occurred"}}</code></td></tr><tr><td>POST</td><td style="font-family:monospace;font-size:12px;">https://skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/auth/otp/request</td><td><code style="font-size:11px;word-break:break-all;">{"channel":"sms","phone":"8888880002"}</code></td><td>0</td><td>9166 ms</td><td><span class="badge b-fail">FAIL</span></td><td><code style="font-size:11px;word-break:break-all;">request timeout</code></td></tr></tbody></table>
+  </div>
+
+  <!-- 7. Expected vs Actual Comparison -->
+  <div class="section">
+    <h2>7. Expected vs Actual API Performance</h2>
+    <table>
+      <thead><tr><th>Performance Metric</th><th>Expected</th><th>Actual</th><th>Status</th></tr></thead>
+      <tbody><tr><td>Concurrent Users (Peak VUs)</td><td>1000 VUs</td><td>1000 VUs</td><td><span class="badge b-pass">PASS</span></td></tr><tr><td>Total Requests Per Second</td><td>50 RPS</td><td>63.08 RPS</td><td><span class="badge b-pass">PASS</span></td></tr><tr><td>Successful Requests Per Second</td><td>50 RPS</td><td>0 RPS</td><td><span class="badge b-fail">FAIL</span></td></tr><tr><td>P95 Response Time</td><td>< 1000 ms</td><td>5244.23 ms</td><td><span class="badge b-fail">FAIL</span></td></tr><tr><td>P99 Response Time</td><td>< 2000 ms</td><td>9831.41 ms</td><td><span class="badge b-fail">FAIL</span></td></tr><tr><td>Error Rate</td><td>< 1%</td><td>100%</td><td><span class="badge b-fail">FAIL</span></td></tr><tr><td>Successful Request Percentage</td><td>>= 99%</td><td>0%</td><td><span class="badge b-fail">FAIL</span></td></tr></tbody>
+    </table>
+  </div>
+
+  <!-- 8. Database Performance -->
+  <div class="section">
+    <h2>8. Database Performance (PostgreSQL)</h2>
+    <div class="grid">
+      <div class="kv"><div class="k">Max Connections Limit</div><div class="v"><span class="nc">NOT COLLECTED</span></div></div>
+      <div class="kv"><div class="k">Active Connections (Peak)</div><div class="v"><span class="nc">NOT COLLECTED</span></div></div>
+      <div class="kv"><div class="k">Idle Connections (Avg)</div><div class="v"><span class="nc">NOT COLLECTED</span></div></div>
+      <div class="kv"><div class="k">Peak Total Connections</div><div class="v"><span class="nc">NOT COLLECTED</span></div></div>
+      <div class="kv"><div class="k">Connection Utilization</div><div class="v"><span class="nc">NOT COLLECTED</span></div></div>
+      <div class="kv"><div class="k">Waiting / Blocked Queries</div><div class="v"><span class="nc">NOT COLLECTED</span></div></div>
+      <div class="kv"><div class="k">Avg Query Execution Time</div><div class="v"><span class="nc">NOT COLLECTED</span></div></div>
+      <div class="kv"><div class="k">Slow / Long-Running Queries</div><div class="v"><span class="nc">NOT COLLECTED</span></div></div>
+      <div class="kv"><div class="k">Deadlocks</div><div class="v"><span class="nc">NOT COLLECTED</span></div></div>
+      <div class="kv"><div class="k">Database CPU / Memory</div><div class="v"><span class="nc">NOT COLLECTED</span> / <span class="nc">NOT COLLECTED</span></div></div>
+    </div>
+    <div class="note"><strong>PostgreSQL Status: NOT COLLECTED</strong> — Database monitor unreachable. Select a saved connection from Databases & Test Data or check PGHOST/PGUSER/Docker.</div>
+  </div>
+
+  <!-- 9. Infrastructure Performance -->
+  <div class="section">
+    <h2>9. Infrastructure Performance (Docker)</h2>
+    <div class="grid">
+      <div class="kv"><div class="k">Backend CPU (Peak)</div><div class="v"><span class="nc">NOT COLLECTED</span></div></div>
+      <div class="kv"><div class="k">Backend Memory (Peak)</div><div class="v"><span class="nc">NOT COLLECTED</span></div></div>
+      <div class="kv"><div class="k">Database CPU (Peak)</div><div class="v"><span class="nc">NOT COLLECTED</span></div></div>
+      <div class="kv"><div class="k">Database Memory (Peak)</div><div class="v"><span class="nc">NOT COLLECTED</span></div></div>
+      <div class="kv"><div class="k">Network I/O</div><div class="v"><span class="nc">NOT COLLECTED</span></div></div>
+      <div class="kv"><div class="k">Container Restarts</div><div class="v"><span class="nc">NOT COLLECTED</span></div></div>
+      <div class="kv"><div class="k">Health Status</div><div class="v"><span class="nc">NOT COLLECTED</span></div></div>
+      <div class="kv"><div class="k">Resource Limits</div><div class="v"><span class="nc">NOT COLLECTED</span></div></div>
+    </div>
+    <div class="note"><strong>Infrastructure Status: NOT COLLECTED</strong> — Docker daemon or target containers not running.</div>
+  </div>
+
+  <!-- 10. Performance Charts (12 Charts) -->
+  <div class="section">
+    <h2>10. Performance Charts</h2>
+    <div class="charts-grid">
+      
+  <div class="chart-card">
+    <div class="chart-head"><h4>1. Virtual Users Over Time</h4><div class="legend"><span class="legend-item"><i style="background:#2563eb"></i>Active VUs</span></div></div>
+    <svg viewBox="0 0 520 190" class="svg-chart" role="img" aria-label="1. Virtual Users Over Time">
+      <line x1="52" y1="18" x2="52" y2="160" stroke="#cbd5e1" stroke-width="1"/>
+      <line x1="52" y1="160" x2="504" y2="160" stroke="#cbd5e1" stroke-width="1"/>
+      <text x="4" y="26" font-size="10" fill="#64748b">1000.0</text>
+      <text x="4" y="160" font-size="10" fill="#64748b">0</text>
+      <text x="52" y="182" font-size="10" fill="#64748b">05:30:55</text>
+      <text x="456" y="182" font-size="10" fill="#64748b">05:31:11</text>
+      <polyline fill="none" stroke="#2563eb" stroke-width="2.2" points="52.0,160.0 80.3,160.0 108.5,18.0 136.8,19.3 165.0,31.2 193.3,36.0 221.5,63.4 249.8,71.4 278.0,78.9 306.3,88.7 334.5,99.5 362.8,110.3 391.0,122.2 419.3,140.0 447.5,157.3 475.8,157.7 504.0,157.7"/>
+    </svg>
+  </div>
+      
+  <div class="chart-card">
+    <div class="chart-head"><h4>2. Concurrent Requests Over Time</h4><div class="legend"><span class="legend-item"><i style="background:#0ea5e9"></i>In-Flight Reqs</span></div></div>
+    <svg viewBox="0 0 520 190" class="svg-chart" role="img" aria-label="2. Concurrent Requests Over Time">
+      <line x1="52" y1="18" x2="52" y2="160" stroke="#cbd5e1" stroke-width="1"/>
+      <line x1="52" y1="160" x2="504" y2="160" stroke="#cbd5e1" stroke-width="1"/>
+      <text x="4" y="26" font-size="10" fill="#64748b">555.0</text>
+      <text x="4" y="160" font-size="10" fill="#64748b">0</text>
+      <text x="52" y="182" font-size="10" fill="#64748b">05:30:55</text>
+      <text x="456" y="182" font-size="10" fill="#64748b">05:31:11</text>
+      <polyline fill="none" stroke="#0ea5e9" stroke-width="2.2" points="52.0,160.0 80.3,148.5 108.5,104.2 136.8,87.1 165.0,67.4 193.3,50.0 221.5,43.3 249.8,18.0 278.0,21.3 306.3,41.5 334.5,59.7 362.8,79.7 391.0,101.2 419.3,137.5 447.5,155.9 475.8,155.9 504.0,155.9"/>
+    </svg>
+  </div>
+      
+  <div class="chart-card">
+    <div class="chart-head"><h4>3. Requests Per Second Over Time</h4><div class="legend"><span class="legend-item"><i style="background:#059669"></i>Total RPS</span></div></div>
+    <svg viewBox="0 0 520 190" class="svg-chart" role="img" aria-label="3. Requests Per Second Over Time">
+      <line x1="52" y1="18" x2="52" y2="160" stroke="#cbd5e1" stroke-width="1"/>
+      <line x1="52" y1="160" x2="504" y2="160" stroke="#cbd5e1" stroke-width="1"/>
+      <text x="4" y="26" font-size="10" fill="#64748b">142.0</text>
+      <text x="4" y="160" font-size="10" fill="#64748b">0</text>
+      <text x="52" y="182" font-size="10" fill="#64748b">05:30:55</text>
+      <text x="456" y="182" font-size="10" fill="#64748b">05:31:11</text>
+      <polyline fill="none" stroke="#059669" stroke-width="2.2" points="52.0,160.0 80.3,160.0 108.5,122.0 136.8,94.0 165.0,53.0 193.3,24.0 221.5,113.0 249.8,96.0 278.0,81.0 306.3,89.0 334.5,82.0 362.8,76.0 391.0,18.0 419.3,88.0 447.5,160.0 475.8,160.0 504.0,144.0"/>
+    </svg>
+  </div>
+      
+  <div class="chart-card">
+    <div class="chart-head"><h4>4. Successful vs Failed RPS</h4><div class="legend"><span class="legend-item"><i style="background:#16a34a"></i>Success RPS</span><span class="legend-item"><i style="background:#dc2626"></i>Failed RPS</span></div></div>
+    <svg viewBox="0 0 520 190" class="svg-chart" role="img" aria-label="4. Successful vs Failed RPS">
+      <line x1="52" y1="18" x2="52" y2="160" stroke="#cbd5e1" stroke-width="1"/>
+      <line x1="52" y1="160" x2="504" y2="160" stroke="#cbd5e1" stroke-width="1"/>
+      <text x="4" y="26" font-size="10" fill="#64748b">142.0</text>
+      <text x="4" y="160" font-size="10" fill="#64748b">0</text>
+      <text x="52" y="182" font-size="10" fill="#64748b">05:30:55</text>
+      <text x="456" y="182" font-size="10" fill="#64748b">05:31:11</text>
+      <polyline fill="none" stroke="#16a34a" stroke-width="2.2" points="52.0,160.0 80.3,160.0 108.5,160.0 136.8,160.0 165.0,160.0 193.3,160.0 221.5,160.0 249.8,160.0 278.0,160.0 306.3,160.0 334.5,160.0 362.8,160.0 391.0,160.0 419.3,160.0 447.5,160.0 475.8,160.0 504.0,160.0"/>
+      <polyline fill="none" stroke="#dc2626" stroke-width="2.2" points="52.0,160.0 80.3,160.0 108.5,122.0 136.8,94.0 165.0,53.0 193.3,24.0 221.5,113.0 249.8,96.0 278.0,81.0 306.3,89.0 334.5,82.0 362.8,76.0 391.0,18.0 419.3,88.0 447.5,160.0 475.8,160.0 504.0,144.0"/>
+    </svg>
+  </div>
+      
+  <div class="chart-card">
+    <div class="chart-head"><h4>5. Response Time Over Time (ms)</h4><div class="legend"><span class="legend-item"><i style="background:#7c3aed"></i>Avg (ms)</span><span class="legend-item"><i style="background:#d97706"></i>P95 (ms)</span></div></div>
+    <svg viewBox="0 0 520 190" class="svg-chart" role="img" aria-label="5. Response Time Over Time (ms)">
+      <line x1="52" y1="18" x2="52" y2="160" stroke="#cbd5e1" stroke-width="1"/>
+      <line x1="52" y1="160" x2="504" y2="160" stroke="#cbd5e1" stroke-width="1"/>
+      <text x="4" y="26" font-size="10" fill="#64748b">11516.2ms</text>
+      <text x="4" y="160" font-size="10" fill="#64748b">0ms</text>
+      <text x="52" y="182" font-size="10" fill="#64748b">05:30:55</text>
+      <text x="456" y="182" font-size="10" fill="#64748b">05:31:11</text>
+      <polyline fill="none" stroke="#7c3aed" stroke-width="2.2" points="52.0,160.0 80.3,160.0 108.5,152.6 136.8,149.7 165.0,147.0 193.3,142.5 221.5,123.5 249.8,122.3 278.0,106.6 306.3,105.0 334.5,101.8 362.8,96.9 391.0,95.7 419.3,95.8 447.5,160.0 475.8,160.0 504.0,33.6"/>
+      <polyline fill="none" stroke="#d97706" stroke-width="2.2" points="52.0,160.0 80.3,160.0 108.5,148.0 136.8,139.5 165.0,125.2 193.3,116.1 221.5,103.2 249.8,96.4 278.0,77.6 306.3,103.3 334.5,100.4 362.8,95.0 391.0,95.3 419.3,95.4 447.5,160.0 475.8,160.0 504.0,18.0"/>
+    </svg>
+  </div>
+      
+  <div class="chart-card">
+    <div class="chart-head"><h4>6. P50 / P90 / P95 / P99 Latency</h4></div>
+    <svg viewBox="0 0 520 190" class="svg-chart" role="img" aria-label="6. P50 / P90 / P95 / P99 Latency">
+      <line x1="44" y1="18" x2="44" y2="156" stroke="#cbd5e1" stroke-width="1"/>
+      <line x1="44" y1="156" x2="504" y2="156" stroke="#cbd5e1" stroke-width="1"/>
+      
+      <rect x="79.5" y="94.7" width="44.0" height="61.3" fill="#2563eb" rx="3"/>
+      <text x="101.5" y="90.7" text-anchor="middle" font-size="10" fill="#334155">4368.8ms</text>
+      <text x="101.5" y="180" text-anchor="middle" font-size="10" fill="#475569">P50</text>
+
+      <rect x="194.5" y="82.6" width="44.0" height="73.4" fill="#7c3aed" rx="3"/>
+      <text x="216.5" y="78.6" text-anchor="middle" font-size="10" fill="#334155">5229.05ms</text>
+      <text x="216.5" y="180" text-anchor="middle" font-size="10" fill="#475569">P90</text>
+
+      <rect x="309.5" y="82.4" width="44.0" height="73.6" fill="#d97706" rx="3"/>
+      <text x="331.5" y="78.4" text-anchor="middle" font-size="10" fill="#334155">5244.23ms</text>
+      <text x="331.5" y="180" text-anchor="middle" font-size="10" fill="#475569">P95</text>
+
+      <rect x="424.5" y="18.0" width="44.0" height="138.0" fill="#dc2626" rx="3"/>
+      <text x="446.5" y="14.0" text-anchor="middle" font-size="10" fill="#334155">9831.41ms</text>
+      <text x="446.5" y="180" text-anchor="middle" font-size="10" fill="#475569">P99</text>
+    </svg>
+  </div>
+      
+  <div class="chart-card">
+    <div class="chart-head"><h4>7. HTTP Status Code Distribution</h4></div>
+    <svg viewBox="0 0 520 190" class="svg-chart" role="img" aria-label="7. HTTP Status Code Distribution">
+      <line x1="44" y1="18" x2="44" y2="156" stroke="#cbd5e1" stroke-width="1"/>
+      <line x1="44" y1="156" x2="504" y2="156" stroke="#cbd5e1" stroke-width="1"/>
+      
+      <rect x="55.5" y="156.0" width="42.7" height="0.0" fill="#16a34a" rx="3"/>
+      <text x="76.9" y="152.0" text-anchor="middle" font-size="10" fill="#334155">0</text>
+      <text x="76.9" y="180" text-anchor="middle" font-size="10" fill="#475569">200</text>
+
+      <rect x="121.2" y="156.0" width="42.7" height="0.0" fill="#22c55e" rx="3"/>
+      <text x="142.6" y="152.0" text-anchor="middle" font-size="10" fill="#334155">0</text>
+      <text x="142.6" y="180" text-anchor="middle" font-size="10" fill="#475569">201</text>
+
+      <rect x="186.9" y="156.0" width="42.7" height="0.0" fill="#f59e0b" rx="3"/>
+      <text x="208.3" y="152.0" text-anchor="middle" font-size="10" fill="#334155">0</text>
+      <text x="208.3" y="180" text-anchor="middle" font-size="10" fill="#475569">400</text>
+
+      <rect x="252.6" y="156.0" width="42.7" height="0.0" fill="#eab308" rx="3"/>
+      <text x="274.0" y="152.0" text-anchor="middle" font-size="10" fill="#334155">0</text>
+      <text x="274.0" y="180" text-anchor="middle" font-size="10" fill="#475569">401</text>
+
+      <rect x="318.4" y="156.0" width="42.7" height="0.0" fill="#ea580c" rx="3"/>
+      <text x="339.7" y="152.0" text-anchor="middle" font-size="10" fill="#334155">0</text>
+      <text x="339.7" y="180" text-anchor="middle" font-size="10" fill="#475569">429</text>
+
+      <rect x="384.1" y="18.0" width="42.7" height="138.0" fill="#dc2626" rx="3"/>
+      <text x="405.4" y="14.0" text-anchor="middle" font-size="10" fill="#334155">803</text>
+      <text x="405.4" y="180" text-anchor="middle" font-size="10" fill="#475569">5xx</text>
+
+      <rect x="449.8" y="156.0" width="42.7" height="0.0" fill="#64748b" rx="3"/>
+      <text x="471.1" y="152.0" text-anchor="middle" font-size="10" fill="#334155">0</text>
+      <text x="471.1" y="180" text-anchor="middle" font-size="10" fill="#475569">Other</text>
+    </svg>
+  </div>
+      
+  <div class="chart-card">
+    <div class="chart-head"><h4>8. Error Rate Over Time (%)</h4><div class="legend"><span class="legend-item"><i style="background:#dc2626"></i>Error %</span></div></div>
+    <svg viewBox="0 0 520 190" class="svg-chart" role="img" aria-label="8. Error Rate Over Time (%)">
+      <line x1="52" y1="18" x2="52" y2="160" stroke="#cbd5e1" stroke-width="1"/>
+      <line x1="52" y1="160" x2="504" y2="160" stroke="#cbd5e1" stroke-width="1"/>
+      <text x="4" y="26" font-size="10" fill="#64748b">100.0%</text>
+      <text x="4" y="160" font-size="10" fill="#64748b">0%</text>
+      <text x="52" y="182" font-size="10" fill="#64748b">05:30:55</text>
+      <text x="456" y="182" font-size="10" fill="#64748b">05:31:11</text>
+      <polyline fill="none" stroke="#dc2626" stroke-width="2.2" points="52.0,160.0 80.3,160.0 108.5,18.0 136.8,18.0 165.0,18.0 193.3,18.0 221.5,18.0 249.8,18.0 278.0,18.0 306.3,18.0 334.5,18.0 362.8,18.0 391.0,18.0 419.3,18.0 447.5,160.0 475.8,160.0 504.0,18.0"/>
+    </svg>
+  </div>
+      <div class="chart-card"><h4>9. PostgreSQL Connections Over Time</h4><div class="not-collected-box">NOT COLLECTED — No time-series samples available</div></div>
+      <div class="chart-card"><h4>10. Backend CPU Usage Over Time (%)</h4><div class="not-collected-box">NOT COLLECTED — No time-series samples available</div></div>
+      <div class="chart-card"><h4>11. Backend Memory Usage Over Time (%)</h4><div class="not-collected-box">NOT COLLECTED — No time-series samples available</div></div>
+      <div class="chart-card"><h4>12. Database CPU & Memory Over Time (%)</h4><div class="not-collected-box">NOT COLLECTED — No time-series samples available</div></div>
+    </div>
+  </div>
+
+  <!-- 11. Bottleneck Analysis -->
+  <div class="section">
+    <h2>11. Bottleneck Analysis</h2>
+    
+      <div class="bn-card">
+        <div class="bn-head"><strong>High HTTP Failure Rate</strong> <span class="badge b-fail">FAIL</span></div>
+        <div class="bn-grid">
+          <div><span>Observed:</span> 100% (1000 failed of 1000)</div>
+          <div><span>Expected:</span> < 1%</div>
+          <div><span>Root Cause:</span> Confirmed elevated non-2xx responses (dominant error: HTTP 500 (Internal Error)).</div>
+          <div><span>Investigation:</span> Inspect sanitized error samples in Section 6 and NestJS application logs.</div>
+          <div><span>Optimization:</span> Fix failing request validation, auth token handling, or upstream service errors.</div>
+        </div>
+      </div>
+      <div class="bn-card">
+        <div class="bn-head"><strong>Elevated Tail Latency (P95 / P99)</strong> <span class="badge b-fail">FAIL</span></div>
+        <div class="bn-grid">
+          <div><span>Observed:</span> P95=5244.23 ms, P99=9831.41 ms</div>
+          <div><span>Expected:</span> P95 < 1000 ms, P99 < 2000 ms</div>
+          <div><span>Root Cause:</span> Confirmed latency above threshold (TTFB avg=3454.38 ms). Possible causes: unindexed queries, N+1 TypeORM relations, or event-loop blocking.</div>
+          <div><span>Investigation:</span> Inspect TTFB vs download time and profile slow NestJS endpoints.</div>
+          <div><span>Optimization:</span> Add Redis caching for read-heavy routes and optimize TypeORM query joins/indexes.</div>
+        </div>
+      </div>
+      <div class="bn-card">
+        <div class="bn-head"><strong>Connection Failures or Timeouts</strong> <span class="badge b-fail">FAIL</span></div>
+        <div class="bn-grid">
+          <div><span>Observed:</span> 181 failures, 16 timeouts</div>
+          <div><span>Expected:</span> 0 failures / 0 timeouts</div>
+          <div><span>Root Cause:</span> Confirmed transport-level connection failures or request timeouts.</div>
+          <div><span>Investigation:</span> Check TLS certificates, load balancer keep-alive timeouts, and OS ephemeral port limits.</div>
+          <div><span>Optimization:</span> Enable HTTP keep-alive, increase socket backlog, and tune NestJS server timeouts.</div>
+        </div>
+      </div>
+  </div>
+
+  <!-- 12. Optimization Recommendations -->
+  <div class="section">
+    <h2>12. Optimization Recommendations</h2>
+    <ul><li>Fix failing request validation, auth token handling, or upstream service errors.</li><li>Add Redis caching for read-heavy routes and optimize TypeORM query joins/indexes.</li><li>Enable HTTP keep-alive, increase socket backlog, and tune NestJS server timeouts.</li><li>Inspect backend application logs for the exact HTTP 500 stack trace and check DB connection pool acquisition timeouts and external SMS provider latency.</li><li>Investigate database connection pool exhaustion and server socket backlog when connection timeouts increase.</li></ul>
+  </div>
+
+  <!-- 13. Final Verdict -->
+  <div class="section">
+    <h2>13. Final Verdict</h2>
+    <div class="grid" style="margin-bottom:14px;">
+      <div class="kv"><div class="k">Overall Test Result</div><div class="v"><span class="badge b-fail">FAIL</span></div></div>
+      <div class="kv"><div class="k">API Performance</div><div class="v"><span class="badge b-fail">FAIL</span></div></div>
+      <div class="kv"><div class="k">Throughput Status</div><div class="v"><span class="badge b-fail">FAIL</span></div></div>
+      <div class="kv"><div class="k">Concurrency Status</div><div class="v"><span class="badge b-pass">PASS</span></div></div>
+      <div class="kv"><div class="k">Response Time Status</div><div class="v"><span class="badge b-fail">FAIL</span></div></div>
+      <div class="kv"><div class="k">Error Rate Status</div><div class="v"><span class="badge b-fail">FAIL</span></div></div>
+      <div class="kv"><div class="k">Database Monitoring</div><div class="v"><span class="badge b-nc">NOT COLLECTED</span></div></div>
+      <div class="kv"><div class="k">Infrastructure Monitoring</div><div class="v"><span class="badge b-nc">NOT COLLECTED</span></div></div>
+    </div>
+    <div class="note">
+      <strong>Executive Summary:</strong>
+      Applied up to <strong>1000 active VUs</strong> (peak <strong>555 concurrent HTTP requests</strong>) over <strong>19.2s</strong>.
+      The API processed <strong>1000 total requests</strong> at <strong>63.08 RPS</strong>, successfully handling <strong>0 requests (0 RPS)</strong> with <strong>1000 failures (100%)</strong>.
+      Configured target of <strong>50 RPS</strong> was <strong>MET</strong>.
+      Primary bottleneck: <strong>High HTTP Failure Rate</strong>.
+    </div>
+  </div>
+</div>
+</body>
+</html>
