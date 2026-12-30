@@ -1,0 +1,45 @@
+{
+  "_note": "Demo URLs offered in the Create project dropdowns. Only the Fleet Mate dev URL is real; every other entry uses the reserved example.com domain, which never resolves, so a run cannot hit a wrong host by accident. Replace them with the real URLs.",
+  "Fleet Mate": {
+    "dev": "https://skanda-fleet-mate-dev.skandavelwebtech.com",
+    "uat": "https://fleet-mate-uat.example.com",
+    "staging": "https://fleet-mate-staging.example.com",
+    "production": "https://fleet-mate.example.com"
+  },
+  "Velaan Cargo": {
+    "dev": "https://velaan-cargo-dev.example.com",
+    "uat": "https://velaan-cargo-uat.example.com",
+    "staging": "https://velaan-cargo-staging.example.com",
+    "production": "https://velaan-cargo.example.com"
+  },
+  "Poult Mate": {
+    "dev": "https://poult-mate-dev.example.com",
+    "uat": "https://poult-mate-uat.example.com",
+    "staging": "https://poult-mate-staging.example.com",
+    "production": "https://poult-mate.example.com"
+  },
+  "Velaan Bay": {
+    "dev": "https://velaan-bay-dev.example.com",
+    "uat": "https://velaan-bay-uat.example.com",
+    "staging": "https://velaan-bay-staging.example.com",
+    "production": "https://velaan-bay.example.com"
+  },
+  "Agent Portal": {
+    "dev": "https://agent-portal-dev.example.com",
+    "uat": "https://agent-portal-uat.example.com",
+    "staging": "https://agent-portal-staging.example.com",
+    "production": "https://agent-portal.example.com"
+  },
+  "Kattuman": {
+    "dev": "https://kattuman-dev.example.com",
+    "uat": "https://kattuman-uat.example.com",
+    "staging": "https://kattuman-staging.example.com",
+    "production": "https://kattuman.example.com"
+  },
+  "Velaan Herd": {
+    "dev": "https://velaan-herd-dev.example.com",
+    "uat": "https://velaan-herd-uat.example.com",
+    "staging": "https://velaan-herd-staging.example.com",
+    "production": "https://velaan-herd.example.com"
+  }
+}

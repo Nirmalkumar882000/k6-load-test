@@ -1,0 +1,1545 @@
+{
+  "id": "velaan-herd",
+  "name": "Velaan Herd",
+  "loginType": "otp",
+  "tokenHandling": "bearer",
+  "environments": {
+    "dev": {
+      "baseUrl": "https://velaan-herd-dev.example.com"
+    },
+    "uat": {
+      "baseUrl": "https://velaan-herd-uat.example.com"
+    },
+    "staging": {
+      "baseUrl": "https://velaan-herd-staging.example.com"
+    },
+    "production": {
+      "baseUrl": "https://velaan-herd.example.com"
+    }
+  },
+  "paths": {
+    "otpRequest": "/api/v1/herds",
+    "otpVerify": "/api/v1/herds/:id",
+    "refresh": "/api/v1/animals",
+    "protected": "/api/v1/herds",
+    "dashboard": "/api/v1/animals"
+  },
+  "endpoints": [
+    {
+      "module": "activity-logs",
+      "method": "GET",
+      "path": "/api/v1/activity-logs/:entityType/:entityId"
+    },
+    {
+      "module": "ai-chat",
+      "method": "POST",
+      "path": "/api/v1/ai-chat/ask"
+    },
+    {
+      "module": "ai-chat",
+      "method": "GET",
+      "path": "/api/v1/ai-chat/exports/:exportId/csv"
+    },
+    {
+      "module": "ai-chat",
+      "method": "GET",
+      "path": "/api/v1/ai-chat/usage"
+    },
+    {
+      "module": "attendance",
+      "method": "GET",
+      "path": "/api/v1/attendance"
+    },
+    {
+      "module": "attendance",
+      "method": "GET",
+      "path": "/api/v1/attendance/overloaded"
+    },
+    {
+      "module": "auth",
+      "method": "POST",
+      "path": "/api/v1/auth/handoff/preview"
+    },
+    {
+      "module": "auth",
+      "method": "POST",
+      "path": "/api/v1/auth/link/request"
+    },
+    {
+      "module": "auth",
+      "method": "POST",
+      "path": "/api/v1/auth/link/verify"
+    },
+    {
+      "module": "auth",
+      "method": "POST",
+      "path": "/api/v1/auth/logout"
+    },
+    {
+      "module": "auth",
+      "method": "POST",
+      "path": "/api/v1/auth/logout-all"
+    },
+    {
+      "module": "auth",
+      "method": "GET",
+      "path": "/api/v1/auth/me"
+    },
+    {
+      "module": "auth",
+      "method": "PATCH",
+      "path": "/api/v1/auth/me"
+    },
+    {
+      "module": "auth",
+      "method": "POST",
+      "path": "/api/v1/auth/me/erase"
+    },
+    {
+      "module": "auth",
+      "method": "GET",
+      "path": "/api/v1/auth/me/export"
+    },
+    {
+      "module": "auth",
+      "method": "POST",
+      "path": "/api/v1/auth/otp/request"
+    },
+    {
+      "module": "auth",
+      "method": "POST",
+      "path": "/api/v1/auth/otp/verify"
+    },
+    {
+      "module": "auth",
+      "method": "POST",
+      "path": "/api/v1/auth/register"
+    },
+    {
+      "module": "auth",
+      "method": "POST",
+      "path": "/api/v1/auth/register/name-available"
+    },
+    {
+      "module": "auth",
+      "method": "GET",
+      "path": "/api/v1/auth/sessions"
+    },
+    {
+      "module": "auth",
+      "method": "DELETE",
+      "path": "/api/v1/auth/sessions/:id"
+    },
+    {
+      "module": "auth",
+      "method": "POST",
+      "path": "/api/v1/auth/sso/exchange"
+    },
+    {
+      "module": "auth",
+      "method": "POST",
+      "path": "/api/v1/auth/token/refresh"
+    },
+    {
+      "module": "cities",
+      "method": "GET",
+      "path": "/api/v1/cities"
+    },
+    {
+      "module": "cleaners",
+      "method": "GET",
+      "path": "/api/v1/cleaners"
+    },
+    {
+      "module": "cleaners",
+      "method": "POST",
+      "path": "/api/v1/cleaners"
+    },
+    {
+      "module": "cleaners",
+      "method": "PATCH",
+      "path": "/api/v1/cleaners/:id/payment"
+    },
+    {
+      "module": "conductors",
+      "method": "GET",
+      "path": "/api/v1/conductors"
+    },
+    {
+      "module": "conductors",
+      "method": "POST",
+      "path": "/api/v1/conductors"
+    },
+    {
+      "module": "conductors",
+      "method": "PATCH",
+      "path": "/api/v1/conductors/:id/payment"
+    },
+    {
+      "module": "dashboard",
+      "method": "GET",
+      "path": "/api/v1/dashboard/compliance"
+    },
+    {
+      "module": "dashboard",
+      "method": "GET",
+      "path": "/api/v1/dashboard/fleet-status"
+    },
+    {
+      "module": "dashboard",
+      "method": "GET",
+      "path": "/api/v1/dashboard/recent-trips"
+    },
+    {
+      "module": "dashboard",
+      "method": "GET",
+      "path": "/api/v1/dashboard/stats"
+    },
+    {
+      "module": "dashboard",
+      "method": "GET",
+      "path": "/api/v1/dashboard/vehicle-health"
+    },
+    {
+      "module": "dashboard-layout",
+      "method": "DELETE",
+      "path": "/api/v1/dashboard-layout"
+    },
+    {
+      "module": "dashboard-layout",
+      "method": "GET",
+      "path": "/api/v1/dashboard-layout"
+    },
+    {
+      "module": "dashboard-layout",
+      "method": "PUT",
+      "path": "/api/v1/dashboard-layout"
+    },
+    {
+      "module": "delivery-plans",
+      "method": "GET",
+      "path": "/api/v1/delivery-plans"
+    },
+    {
+      "module": "delivery-plans",
+      "method": "GET",
+      "path": "/api/v1/delivery-plans/:id"
+    },
+    {
+      "module": "delivery-plans",
+      "method": "GET",
+      "path": "/api/v1/delivery-plans/:id/stops/:stopId/proofs"
+    },
+    {
+      "module": "delivery-plans",
+      "method": "PATCH",
+      "path": "/api/v1/delivery-plans/:id/trip"
+    },
+    {
+      "module": "delivery-plans",
+      "method": "POST",
+      "path": "/api/v1/delivery-plans/:id/trip"
+    },
+    {
+      "module": "drivers",
+      "method": "GET",
+      "path": "/api/v1/drivers"
+    },
+    {
+      "module": "drivers",
+      "method": "POST",
+      "path": "/api/v1/drivers"
+    },
+    {
+      "module": "drivers",
+      "method": "GET",
+      "path": "/api/v1/drivers/:id"
+    },
+    {
+      "module": "drivers",
+      "method": "PATCH",
+      "path": "/api/v1/drivers/:id/payment"
+    },
+    {
+      "module": "drivers",
+      "method": "POST",
+      "path": "/api/v1/drivers/:id/verify"
+    },
+    {
+      "module": "drivers",
+      "method": "GET",
+      "path": "/api/v1/drivers/license-check"
+    },
+    {
+      "module": "expenses",
+      "method": "GET",
+      "path": "/api/v1/expenses"
+    },
+    {
+      "module": "expenses",
+      "method": "POST",
+      "path": "/api/v1/expenses"
+    },
+    {
+      "module": "expenses",
+      "method": "DELETE",
+      "path": "/api/v1/expenses/:id"
+    },
+    {
+      "module": "expenses",
+      "method": "GET",
+      "path": "/api/v1/expenses/:id"
+    },
+    {
+      "module": "expenses",
+      "method": "PATCH",
+      "path": "/api/v1/expenses/:id"
+    },
+    {
+      "module": "expenses",
+      "method": "POST",
+      "path": "/api/v1/expenses/:id/cancel"
+    },
+    {
+      "module": "expenses",
+      "method": "GET",
+      "path": "/api/v1/expenses/duplicate-check"
+    },
+    {
+      "module": "fuel-entries",
+      "method": "GET",
+      "path": "/api/v1/fuel-entries"
+    },
+    {
+      "module": "fuel-entries",
+      "method": "POST",
+      "path": "/api/v1/fuel-entries"
+    },
+    {
+      "module": "fuel-entries",
+      "method": "DELETE",
+      "path": "/api/v1/fuel-entries/:id"
+    },
+    {
+      "module": "fuel-entries",
+      "method": "GET",
+      "path": "/api/v1/fuel-entries/:id"
+    },
+    {
+      "module": "fuel-entries",
+      "method": "PATCH",
+      "path": "/api/v1/fuel-entries/:id"
+    },
+    {
+      "module": "fuel-entries",
+      "method": "POST",
+      "path": "/api/v1/fuel-entries/:id/cancel"
+    },
+    {
+      "module": "fuel-entries",
+      "method": "GET",
+      "path": "/api/v1/fuel-entries/duplicate-check"
+    },
+    {
+      "module": "fuel-entries",
+      "method": "GET",
+      "path": "/api/v1/fuel-entries/mileage-report/:vehicleId"
+    },
+    {
+      "module": "fuel-entries",
+      "method": "GET",
+      "path": "/api/v1/fuel-entries/odometer-context"
+    },
+    {
+      "module": "integrations",
+      "method": "DELETE",
+      "path": "/api/v1/integrations/kattuman"
+    },
+    {
+      "module": "integrations",
+      "method": "GET",
+      "path": "/api/v1/integrations/kattuman"
+    },
+    {
+      "module": "integrations",
+      "method": "DELETE",
+      "path": "/api/v1/integrations/kattuman/:id"
+    },
+    {
+      "module": "integrations",
+      "method": "POST",
+      "path": "/api/v1/integrations/kattuman/:id/reconnect"
+    },
+    {
+      "module": "integrations",
+      "method": "POST",
+      "path": "/api/v1/integrations/kattuman/:id/sync"
+    },
+    {
+      "module": "integrations",
+      "method": "POST",
+      "path": "/api/v1/integrations/kattuman/access-events"
+    },
+    {
+      "module": "integrations",
+      "method": "GET",
+      "path": "/api/v1/integrations/kattuman/banks"
+    },
+    {
+      "module": "integrations",
+      "method": "GET",
+      "path": "/api/v1/integrations/kattuman/branches"
+    },
+    {
+      "module": "integrations",
+      "method": "POST",
+      "path": "/api/v1/integrations/kattuman/connect"
+    },
+    {
+      "module": "integrations",
+      "method": "GET",
+      "path": "/api/v1/integrations/kattuman/linked"
+    },
+    {
+      "module": "integrations",
+      "method": "POST",
+      "path": "/api/v1/integrations/kattuman/reconnect"
+    },
+    {
+      "module": "integrations",
+      "method": "POST",
+      "path": "/api/v1/integrations/kattuman/sync"
+    },
+    {
+      "module": "integrations",
+      "method": "GET",
+      "path": "/api/v1/integrations/kattuman/sync-runs"
+    },
+    {
+      "module": "integrations",
+      "method": "POST",
+      "path": "/api/v1/integrations/vanigam/handoff"
+    },
+    {
+      "module": "integrations",
+      "method": "POST",
+      "path": "/api/v1/integrations/vanigam/imports/:importId/apply"
+    },
+    {
+      "module": "invoices",
+      "method": "GET",
+      "path": "/api/v1/invoices"
+    },
+    {
+      "module": "invoices",
+      "method": "POST",
+      "path": "/api/v1/invoices"
+    },
+    {
+      "module": "invoices",
+      "method": "GET",
+      "path": "/api/v1/invoices/:id"
+    },
+    {
+      "module": "invoices",
+      "method": "PATCH",
+      "path": "/api/v1/invoices/:id"
+    },
+    {
+      "module": "invoices",
+      "method": "POST",
+      "path": "/api/v1/invoices/:id/cancel"
+    },
+    {
+      "module": "invoices",
+      "method": "POST",
+      "path": "/api/v1/invoices/:id/pdf"
+    },
+    {
+      "module": "invoices",
+      "method": "POST",
+      "path": "/api/v1/invoices/design-preview"
+    },
+    {
+      "module": "invoices",
+      "method": "GET",
+      "path": "/api/v1/invoices/settings"
+    },
+    {
+      "module": "invoices",
+      "method": "PUT",
+      "path": "/api/v1/invoices/settings"
+    },
+    {
+      "module": "my-children",
+      "method": "GET",
+      "path": "/api/v1/my-children"
+    },
+    {
+      "module": "my-children",
+      "method": "GET",
+      "path": "/api/v1/my-children/:studentId/admin-details"
+    },
+    {
+      "module": "my-children",
+      "method": "POST",
+      "path": "/api/v1/my-children/:studentId/boarding-scan"
+    },
+    {
+      "module": "my-children",
+      "method": "POST",
+      "path": "/api/v1/my-children/:studentId/feedback"
+    },
+    {
+      "module": "my-children",
+      "method": "GET",
+      "path": "/api/v1/my-children/:studentId/fees"
+    },
+    {
+      "module": "my-children",
+      "method": "GET",
+      "path": "/api/v1/my-children/:studentId/history"
+    },
+    {
+      "module": "my-children",
+      "method": "GET",
+      "path": "/api/v1/my-children/:studentId/leaves"
+    },
+    {
+      "module": "my-children",
+      "method": "POST",
+      "path": "/api/v1/my-children/:studentId/leaves"
+    },
+    {
+      "module": "my-children",
+      "method": "DELETE",
+      "path": "/api/v1/my-children/:studentId/leaves/:id"
+    },
+    {
+      "module": "my-children",
+      "method": "GET",
+      "path": "/api/v1/my-children/:studentId/live"
+    },
+    {
+      "module": "my-children",
+      "method": "GET",
+      "path": "/api/v1/my-children/:studentId/messages"
+    },
+    {
+      "module": "my-children",
+      "method": "POST",
+      "path": "/api/v1/my-children/:studentId/messages"
+    },
+    {
+      "module": "my-children",
+      "method": "GET",
+      "path": "/api/v1/my-children/:studentId/nearby-trips"
+    },
+    {
+      "module": "my-children",
+      "method": "POST",
+      "path": "/api/v1/my-children/:studentId/runs/:runId/arrival"
+    },
+    {
+      "module": "my-children",
+      "method": "POST",
+      "path": "/api/v1/my-children/:studentId/runs/:runId/board"
+    },
+    {
+      "module": "my-children",
+      "method": "GET",
+      "path": "/api/v1/my-children/:studentId/temporary-boarding"
+    },
+    {
+      "module": "my-children",
+      "method": "POST",
+      "path": "/api/v1/my-children/:studentId/temporary-boarding"
+    },
+    {
+      "module": "my-children",
+      "method": "POST",
+      "path": "/api/v1/my-children/:studentId/temporary-boarding/:id/cancel"
+    },
+    {
+      "module": "my-children",
+      "method": "GET",
+      "path": "/api/v1/my-children/fee-restriction"
+    },
+    {
+      "module": "my-children",
+      "method": "GET",
+      "path": "/api/v1/my-children/notifications"
+    },
+    {
+      "module": "organizations",
+      "method": "GET",
+      "path": "/api/v1/organizations"
+    },
+    {
+      "module": "organizations",
+      "method": "POST",
+      "path": "/api/v1/organizations"
+    },
+    {
+      "module": "organizations",
+      "method": "GET",
+      "path": "/api/v1/organizations/:id"
+    },
+    {
+      "module": "organizations",
+      "method": "GET",
+      "path": "/api/v1/organizations/:id/provisioning"
+    },
+    {
+      "module": "organizations",
+      "method": "POST",
+      "path": "/api/v1/organizations/:id/provisioning/retry"
+    },
+    {
+      "module": "organizations",
+      "method": "PATCH",
+      "path": "/api/v1/organizations/fleet-profile"
+    },
+    {
+      "module": "organizations",
+      "method": "GET",
+      "path": "/api/v1/organizations/invitations"
+    },
+    {
+      "module": "organizations",
+      "method": "POST",
+      "path": "/api/v1/organizations/invitations"
+    },
+    {
+      "module": "organizations",
+      "method": "DELETE",
+      "path": "/api/v1/organizations/invitations/:id"
+    },
+    {
+      "module": "organizations",
+      "method": "POST",
+      "path": "/api/v1/organizations/invitations/accept"
+    },
+    {
+      "module": "organizations",
+      "method": "GET",
+      "path": "/api/v1/organizations/invitations/check"
+    },
+    {
+      "module": "organizations",
+      "method": "GET",
+      "path": "/api/v1/organizations/invitations/mine"
+    },
+    {
+      "module": "organizations",
+      "method": "GET",
+      "path": "/api/v1/organizations/logo"
+    },
+    {
+      "module": "organizations",
+      "method": "PUT",
+      "path": "/api/v1/organizations/logo"
+    },
+    {
+      "module": "organizations",
+      "method": "GET",
+      "path": "/api/v1/organizations/members"
+    },
+    {
+      "module": "organizations",
+      "method": "POST",
+      "path": "/api/v1/organizations/members"
+    },
+    {
+      "module": "organizations",
+      "method": "GET",
+      "path": "/api/v1/organizations/members/:id/activity"
+    },
+    {
+      "module": "organizations",
+      "method": "PATCH",
+      "path": "/api/v1/organizations/members/:id/portal-access"
+    },
+    {
+      "module": "organizations",
+      "method": "PATCH",
+      "path": "/api/v1/organizations/members/:id/role"
+    },
+    {
+      "module": "organizations",
+      "method": "PATCH",
+      "path": "/api/v1/organizations/members/:id/status"
+    },
+    {
+      "module": "organizations",
+      "method": "GET",
+      "path": "/api/v1/organizations/members/activity"
+    },
+    {
+      "module": "organizations",
+      "method": "PATCH",
+      "path": "/api/v1/organizations/name"
+    },
+    {
+      "module": "organizations",
+      "method": "GET",
+      "path": "/api/v1/organizations/name-available"
+    },
+    {
+      "module": "organizations",
+      "method": "GET",
+      "path": "/api/v1/organizations/roles"
+    },
+    {
+      "module": "organizations",
+      "method": "POST",
+      "path": "/api/v1/organizations/roles"
+    },
+    {
+      "module": "organizations",
+      "method": "DELETE",
+      "path": "/api/v1/organizations/roles/:id"
+    },
+    {
+      "module": "organizations",
+      "method": "PATCH",
+      "path": "/api/v1/organizations/roles/:id"
+    },
+    {
+      "module": "organizations",
+      "method": "DELETE",
+      "path": "/api/v1/organizations/roles/system/:role"
+    },
+    {
+      "module": "organizations",
+      "method": "PUT",
+      "path": "/api/v1/organizations/roles/system/:role"
+    },
+    {
+      "module": "organizations",
+      "method": "POST",
+      "path": "/api/v1/organizations/switch"
+    },
+    {
+      "module": "parent-feedback",
+      "method": "GET",
+      "path": "/api/v1/parent-feedback"
+    },
+    {
+      "module": "pnl",
+      "method": "GET",
+      "path": "/api/v1/pnl/compare"
+    },
+    {
+      "module": "pnl",
+      "method": "GET",
+      "path": "/api/v1/pnl/summary"
+    },
+    {
+      "module": "pnl",
+      "method": "GET",
+      "path": "/api/v1/pnl/trend"
+    },
+    {
+      "module": "pnl",
+      "method": "GET",
+      "path": "/api/v1/pnl/vehicle-scorecard"
+    },
+    {
+      "module": "pnl",
+      "method": "GET",
+      "path": "/api/v1/pnl/year-to-date"
+    },
+    {
+      "module": "pricing",
+      "method": "GET",
+      "path": "/api/v1/pricing/catalogue"
+    },
+    {
+      "module": "pricing",
+      "method": "POST",
+      "path": "/api/v1/pricing/subscription-payments"
+    },
+    {
+      "module": "pricing",
+      "method": "POST",
+      "path": "/api/v1/pricing/subscription-payments/:id/verify"
+    },
+    {
+      "module": "pricing",
+      "method": "POST",
+      "path": "/api/v1/pricing/subscription-payments/sync"
+    },
+    {
+      "module": "pricing",
+      "method": "GET",
+      "path": "/api/v1/pricing/subscription-status"
+    },
+    {
+      "module": "route-schedules",
+      "method": "GET",
+      "path": "/api/v1/route-schedules"
+    },
+    {
+      "module": "route-schedules",
+      "method": "POST",
+      "path": "/api/v1/route-schedules"
+    },
+    {
+      "module": "route-schedules",
+      "method": "PATCH",
+      "path": "/api/v1/route-schedules/:id"
+    },
+    {
+      "module": "route-schedules",
+      "method": "PUT",
+      "path": "/api/v1/route-schedules/:id/exceptions/:date"
+    },
+    {
+      "module": "routes",
+      "method": "GET",
+      "path": "/api/v1/routes"
+    },
+    {
+      "module": "routes",
+      "method": "POST",
+      "path": "/api/v1/routes"
+    },
+    {
+      "module": "routes",
+      "method": "GET",
+      "path": "/api/v1/routes/:id"
+    },
+    {
+      "module": "routes",
+      "method": "PATCH",
+      "path": "/api/v1/routes/:id"
+    },
+    {
+      "module": "routes",
+      "method": "PUT",
+      "path": "/api/v1/routes/:id/stops"
+    },
+    {
+      "module": "run-incidents",
+      "method": "GET",
+      "path": "/api/v1/run-incidents"
+    },
+    {
+      "module": "run-incidents",
+      "method": "POST",
+      "path": "/api/v1/run-incidents/:id/resolve"
+    },
+    {
+      "module": "run-incidents",
+      "method": "POST",
+      "path": "/api/v1/run-incidents/acknowledge"
+    },
+    {
+      "module": "run-incidents",
+      "method": "GET",
+      "path": "/api/v1/run-incidents/alerts"
+    },
+    {
+      "module": "school-calendar",
+      "method": "GET",
+      "path": "/api/v1/school-calendar"
+    },
+    {
+      "module": "school-calendar",
+      "method": "PUT",
+      "path": "/api/v1/school-calendar"
+    },
+    {
+      "module": "school-permissions",
+      "method": "GET",
+      "path": "/api/v1/school-permissions"
+    },
+    {
+      "module": "school-permissions",
+      "method": "POST",
+      "path": "/api/v1/school-permissions"
+    },
+    {
+      "module": "school-permissions",
+      "method": "DELETE",
+      "path": "/api/v1/school-permissions/:id"
+    },
+    {
+      "module": "school-permissions",
+      "method": "PATCH",
+      "path": "/api/v1/school-permissions/:id"
+    },
+    {
+      "module": "school-runs",
+      "method": "GET",
+      "path": "/api/v1/school-runs"
+    },
+    {
+      "module": "school-runs",
+      "method": "GET",
+      "path": "/api/v1/school-runs/:id"
+    },
+    {
+      "module": "school-runs",
+      "method": "POST",
+      "path": "/api/v1/school-runs/:id/arrived-school"
+    },
+    {
+      "module": "school-runs",
+      "method": "PATCH",
+      "path": "/api/v1/school-runs/:id/assignment"
+    },
+    {
+      "module": "school-runs",
+      "method": "POST",
+      "path": "/api/v1/school-runs/:id/attendance"
+    },
+    {
+      "module": "school-runs",
+      "method": "GET",
+      "path": "/api/v1/school-runs/:id/availability"
+    },
+    {
+      "module": "school-runs",
+      "method": "POST",
+      "path": "/api/v1/school-runs/:id/cancel"
+    },
+    {
+      "module": "school-runs",
+      "method": "POST",
+      "path": "/api/v1/school-runs/:id/conductor/end"
+    },
+    {
+      "module": "school-runs",
+      "method": "POST",
+      "path": "/api/v1/school-runs/:id/conductor/locations"
+    },
+    {
+      "module": "school-runs",
+      "method": "POST",
+      "path": "/api/v1/school-runs/:id/conductor/start"
+    },
+    {
+      "module": "school-runs",
+      "method": "POST",
+      "path": "/api/v1/school-runs/:id/end"
+    },
+    {
+      "module": "school-runs",
+      "method": "POST",
+      "path": "/api/v1/school-runs/:id/incidents"
+    },
+    {
+      "module": "school-runs",
+      "method": "POST",
+      "path": "/api/v1/school-runs/:id/locations"
+    },
+    {
+      "module": "school-runs",
+      "method": "GET",
+      "path": "/api/v1/school-runs/:id/manifest"
+    },
+    {
+      "module": "school-runs",
+      "method": "GET",
+      "path": "/api/v1/school-runs/:id/messages"
+    },
+    {
+      "module": "school-runs",
+      "method": "POST",
+      "path": "/api/v1/school-runs/:id/messages"
+    },
+    {
+      "module": "school-runs",
+      "method": "POST",
+      "path": "/api/v1/school-runs/:id/missing"
+    },
+    {
+      "module": "school-runs",
+      "method": "POST",
+      "path": "/api/v1/school-runs/:id/sos"
+    },
+    {
+      "module": "school-runs",
+      "method": "POST",
+      "path": "/api/v1/school-runs/:id/start"
+    },
+    {
+      "module": "school-runs",
+      "method": "GET",
+      "path": "/api/v1/school-runs/:id/tracking"
+    },
+    {
+      "module": "school-runs",
+      "method": "POST",
+      "path": "/api/v1/school-runs/:id/transfer"
+    },
+    {
+      "module": "school-runs",
+      "method": "GET",
+      "path": "/api/v1/school-runs/live"
+    },
+    {
+      "module": "school-runs",
+      "method": "GET",
+      "path": "/api/v1/school-runs/mine"
+    },
+    {
+      "module": "school-runs",
+      "method": "GET",
+      "path": "/api/v1/school-runs/mine/conductor"
+    },
+    {
+      "module": "school-settings",
+      "method": "GET",
+      "path": "/api/v1/school-settings"
+    },
+    {
+      "module": "school-settings",
+      "method": "PUT",
+      "path": "/api/v1/school-settings"
+    },
+    {
+      "module": "schools",
+      "method": "GET",
+      "path": "/api/v1/schools"
+    },
+    {
+      "module": "schools",
+      "method": "POST",
+      "path": "/api/v1/schools"
+    },
+    {
+      "module": "schools",
+      "method": "GET",
+      "path": "/api/v1/schools/:id"
+    },
+    {
+      "module": "schools",
+      "method": "PATCH",
+      "path": "/api/v1/schools/:id"
+    },
+    {
+      "module": "schools",
+      "method": "POST",
+      "path": "/api/v1/schools/:id/fee-payments"
+    },
+    {
+      "module": "schools",
+      "method": "POST",
+      "path": "/api/v1/schools/:id/fee-payments/:paymentId/cancel"
+    },
+    {
+      "module": "schools",
+      "method": "GET",
+      "path": "/api/v1/schools/:id/fee-plan"
+    },
+    {
+      "module": "schools",
+      "method": "PUT",
+      "path": "/api/v1/schools/:id/fee-plan"
+    },
+    {
+      "module": "schools",
+      "method": "GET",
+      "path": "/api/v1/schools/:id/fee-students"
+    },
+    {
+      "module": "schools",
+      "method": "GET",
+      "path": "/api/v1/schools/:id/payments"
+    },
+    {
+      "module": "schools",
+      "method": "POST",
+      "path": "/api/v1/schools/:id/payments"
+    },
+    {
+      "module": "schools",
+      "method": "POST",
+      "path": "/api/v1/schools/:id/payments/:paymentId/cancel"
+    },
+    {
+      "module": "schools",
+      "method": "GET",
+      "path": "/api/v1/schools/:id/students/:studentId/fees"
+    },
+    {
+      "module": "staff",
+      "method": "GET",
+      "path": "/api/v1/staff/attendance"
+    },
+    {
+      "module": "staff",
+      "method": "PUT",
+      "path": "/api/v1/staff/attendance"
+    },
+    {
+      "module": "staff",
+      "method": "GET",
+      "path": "/api/v1/staff/leaves"
+    },
+    {
+      "module": "staff",
+      "method": "POST",
+      "path": "/api/v1/staff/leaves"
+    },
+    {
+      "module": "staff",
+      "method": "POST",
+      "path": "/api/v1/staff/leaves/:id/cancel"
+    },
+    {
+      "module": "staff",
+      "method": "GET",
+      "path": "/api/v1/staff/payments"
+    },
+    {
+      "module": "staff",
+      "method": "POST",
+      "path": "/api/v1/staff/payments"
+    },
+    {
+      "module": "staff",
+      "method": "GET",
+      "path": "/api/v1/staff/roster"
+    },
+    {
+      "module": "staff",
+      "method": "GET",
+      "path": "/api/v1/staff/salaries"
+    },
+    {
+      "module": "staff",
+      "method": "GET",
+      "path": "/api/v1/staff/settlements"
+    },
+    {
+      "module": "staff",
+      "method": "POST",
+      "path": "/api/v1/staff/settlements"
+    },
+    {
+      "module": "student-leaves",
+      "method": "GET",
+      "path": "/api/v1/student-leaves"
+    },
+    {
+      "module": "student-leaves",
+      "method": "POST",
+      "path": "/api/v1/student-leaves"
+    },
+    {
+      "module": "students",
+      "method": "GET",
+      "path": "/api/v1/students"
+    },
+    {
+      "module": "students",
+      "method": "POST",
+      "path": "/api/v1/students"
+    },
+    {
+      "module": "students",
+      "method": "GET",
+      "path": "/api/v1/students/:id"
+    },
+    {
+      "module": "students",
+      "method": "PATCH",
+      "path": "/api/v1/students/:id"
+    },
+    {
+      "module": "students",
+      "method": "PUT",
+      "path": "/api/v1/students/:id/assignments"
+    },
+    {
+      "module": "students",
+      "method": "PUT",
+      "path": "/api/v1/students/:id/guardians"
+    },
+    {
+      "module": "students",
+      "method": "POST",
+      "path": "/api/v1/students/:id/guardians/:guardianId/app-access"
+    },
+    {
+      "module": "students",
+      "method": "GET",
+      "path": "/api/v1/students/filter-options"
+    },
+    {
+      "module": "students",
+      "method": "GET",
+      "path": "/api/v1/students/guardians"
+    },
+    {
+      "module": "students",
+      "method": "POST",
+      "path": "/api/v1/students/import"
+    },
+    {
+      "module": "temporary-boarding",
+      "method": "GET",
+      "path": "/api/v1/temporary-boarding"
+    },
+    {
+      "module": "temporary-boarding",
+      "method": "POST",
+      "path": "/api/v1/temporary-boarding/:id/decision"
+    },
+    {
+      "module": "temporary-boarding",
+      "method": "GET",
+      "path": "/api/v1/temporary-boarding/mine/driver"
+    },
+    {
+      "module": "transport-notices",
+      "method": "GET",
+      "path": "/api/v1/transport-notices"
+    },
+    {
+      "module": "transport-notices",
+      "method": "POST",
+      "path": "/api/v1/transport-notices"
+    },
+    {
+      "module": "transport-notices",
+      "method": "DELETE",
+      "path": "/api/v1/transport-notices/:id"
+    },
+    {
+      "module": "transport-notices",
+      "method": "GET",
+      "path": "/api/v1/transport-notices/mine/conductor"
+    },
+    {
+      "module": "transport-notices",
+      "method": "GET",
+      "path": "/api/v1/transport-notices/mine/parent"
+    },
+    {
+      "module": "trips",
+      "method": "GET",
+      "path": "/api/v1/trips"
+    },
+    {
+      "module": "trips",
+      "method": "POST",
+      "path": "/api/v1/trips"
+    },
+    {
+      "module": "trips",
+      "method": "DELETE",
+      "path": "/api/v1/trips/:id"
+    },
+    {
+      "module": "trips",
+      "method": "GET",
+      "path": "/api/v1/trips/:id"
+    },
+    {
+      "module": "trips",
+      "method": "PATCH",
+      "path": "/api/v1/trips/:id"
+    },
+    {
+      "module": "trips",
+      "method": "GET",
+      "path": "/api/v1/trips/:id/cargo"
+    },
+    {
+      "module": "trips",
+      "method": "PUT",
+      "path": "/api/v1/trips/:id/cargo"
+    },
+    {
+      "module": "trips",
+      "method": "POST",
+      "path": "/api/v1/trips/:id/cargo/bookings"
+    },
+    {
+      "module": "trips",
+      "method": "DELETE",
+      "path": "/api/v1/trips/:id/cargo/bookings/:rowId"
+    },
+    {
+      "module": "trips",
+      "method": "PATCH",
+      "path": "/api/v1/trips/:id/cargo/bookings/:rowId"
+    },
+    {
+      "module": "trips",
+      "method": "POST",
+      "path": "/api/v1/trips/:id/cargo/items"
+    },
+    {
+      "module": "trips",
+      "method": "DELETE",
+      "path": "/api/v1/trips/:id/cargo/items/:rowId"
+    },
+    {
+      "module": "trips",
+      "method": "PATCH",
+      "path": "/api/v1/trips/:id/cargo/items/:rowId"
+    },
+    {
+      "module": "trips",
+      "method": "POST",
+      "path": "/api/v1/trips/:id/complete"
+    },
+    {
+      "module": "trips",
+      "method": "POST",
+      "path": "/api/v1/trips/:id/locations"
+    },
+    {
+      "module": "trips",
+      "method": "GET",
+      "path": "/api/v1/trips/:id/photos"
+    },
+    {
+      "module": "trips",
+      "method": "POST",
+      "path": "/api/v1/trips/:id/photos"
+    },
+    {
+      "module": "trips",
+      "method": "GET",
+      "path": "/api/v1/trips/:id/signatures"
+    },
+    {
+      "module": "trips",
+      "method": "POST",
+      "path": "/api/v1/trips/:id/start"
+    },
+    {
+      "module": "trips",
+      "method": "POST",
+      "path": "/api/v1/trips/:id/stops/:stopId/deliver"
+    },
+    {
+      "module": "trips",
+      "method": "POST",
+      "path": "/api/v1/trips/:id/stops/:stopId/proofs"
+    },
+    {
+      "module": "trips",
+      "method": "GET",
+      "path": "/api/v1/trips/:id/tracking"
+    },
+    {
+      "module": "trips",
+      "method": "GET",
+      "path": "/api/v1/trips/availability"
+    },
+    {
+      "module": "trips",
+      "method": "GET",
+      "path": "/api/v1/trips/bill-number-check"
+    },
+    {
+      "module": "trips",
+      "method": "GET",
+      "path": "/api/v1/trips/board"
+    },
+    {
+      "module": "trips",
+      "method": "GET",
+      "path": "/api/v1/trips/business-types"
+    },
+    {
+      "module": "trips",
+      "method": "GET",
+      "path": "/api/v1/trips/mine"
+    },
+    {
+      "module": "trips",
+      "method": "GET",
+      "path": "/api/v1/trips/mine/:id"
+    },
+    {
+      "module": "uploads",
+      "method": "POST",
+      "path": "/api/v1/uploads/confirm"
+    },
+    {
+      "module": "uploads",
+      "method": "POST",
+      "path": "/api/v1/uploads/presign"
+    },
+    {
+      "module": "uploads",
+      "method": "GET",
+      "path": "/api/v1/uploads/presigned-download"
+    },
+    {
+      "module": "vehicles",
+      "method": "GET",
+      "path": "/api/v1/vehicles"
+    },
+    {
+      "module": "vehicles",
+      "method": "POST",
+      "path": "/api/v1/vehicles"
+    },
+    {
+      "module": "vehicles",
+      "method": "DELETE",
+      "path": "/api/v1/vehicles/:vehicleId"
+    },
+    {
+      "module": "vehicles",
+      "method": "GET",
+      "path": "/api/v1/vehicles/:vehicleId"
+    },
+    {
+      "module": "vehicles",
+      "method": "PATCH",
+      "path": "/api/v1/vehicles/:vehicleId"
+    },
+    {
+      "module": "vehicles",
+      "method": "GET",
+      "path": "/api/v1/vehicles/:vehicleId/batta-config"
+    },
+    {
+      "module": "vehicles",
+      "method": "PUT",
+      "path": "/api/v1/vehicles/:vehicleId/batta-config"
+    },
+    {
+      "module": "vehicles",
+      "method": "GET",
+      "path": "/api/v1/vehicles/:vehicleId/documents"
+    },
+    {
+      "module": "vehicles",
+      "method": "POST",
+      "path": "/api/v1/vehicles/:vehicleId/documents"
+    },
+    {
+      "module": "vehicles",
+      "method": "DELETE",
+      "path": "/api/v1/vehicles/:vehicleId/documents/:documentId"
+    },
+    {
+      "module": "vehicles",
+      "method": "GET",
+      "path": "/api/v1/vehicles/:vehicleId/documents/:documentId"
+    },
+    {
+      "module": "vehicles",
+      "method": "PATCH",
+      "path": "/api/v1/vehicles/:vehicleId/documents/:documentId"
+    },
+    {
+      "module": "vehicles",
+      "method": "GET",
+      "path": "/api/v1/vehicles/:vehicleId/lease-profile"
+    },
+    {
+      "module": "vehicles",
+      "method": "PUT",
+      "path": "/api/v1/vehicles/:vehicleId/lease-profile"
+    },
+    {
+      "module": "vehicles",
+      "method": "GET",
+      "path": "/api/v1/vehicles/:vehicleId/loan-profile"
+    },
+    {
+      "module": "vehicles",
+      "method": "PUT",
+      "path": "/api/v1/vehicles/:vehicleId/loan-profile"
+    },
+    {
+      "module": "vehicles",
+      "method": "POST",
+      "path": "/api/v1/vehicles/:vehicleId/photos"
+    },
+    {
+      "module": "vehicles",
+      "method": "GET",
+      "path": "/api/v1/vehicles/fleet-allowance"
+    },
+    {
+      "module": "vehicles",
+      "method": "GET",
+      "path": "/api/v1/vehicles/fleet-documents"
+    },
+    {
+      "module": "vehicles",
+      "method": "GET",
+      "path": "/api/v1/vehicles/fleet-leases"
+    },
+    {
+      "module": "vehicles",
+      "method": "GET",
+      "path": "/api/v1/vehicles/fleet-loans"
+    },
+    {
+      "module": "vehicles",
+      "method": "GET",
+      "path": "/api/v1/vehicles/identity-check"
+    },
+    {
+      "module": "vehicles",
+      "method": "GET",
+      "path": "/api/v1/vehicles/master-data/all"
+    },
+    {
+      "module": "vehicles",
+      "method": "GET",
+      "path": "/api/v1/vehicles/master-data/makes"
+    },
+    {
+      "module": "vehicles",
+      "method": "GET",
+      "path": "/api/v1/vehicles/master-data/models"
+    },
+    {
+      "module": "vehicles",
+      "method": "GET",
+      "path": "/api/v1/vehicles/overview"
+    },
+    {
+      "module": "vendors",
+      "method": "GET",
+      "path": "/api/v1/vendors"
+    },
+    {
+      "module": "vendors",
+      "method": "POST",
+      "path": "/api/v1/vendors"
+    },
+    {
+      "module": "vendors",
+      "method": "GET",
+      "path": "/api/v1/vendors/:id"
+    },
+    {
+      "module": "vendors",
+      "method": "PATCH",
+      "path": "/api/v1/vendors/:id"
+    },
+    {
+      "module": "vendors",
+      "method": "GET",
+      "path": "/api/v1/vendors/:id/ledger"
+    },
+    {
+      "module": "vendors",
+      "method": "POST",
+      "path": "/api/v1/vendors/:id/payments"
+    },
+    {
+      "module": "vendors",
+      "method": "POST",
+      "path": "/api/v1/vendors/:id/payments/:paymentId/cancel"
+    }
+  ],
+  "notes": "Public URLs and paths only. Credentials and fixed OTP values never go in this file."
+}

@@ -24,6 +24,26 @@ async function dispatchApiRoute(req, res, pathname) {
   if (req.method === 'GET' && pathname === '/api/auth-profiles') {
     return sendJson(res, 200, { profiles: require('../services/auth-profile.service').listProfiles() });
   }
+  if (req.method === 'POST' && pathname === '/api/auth-profiles') {
+    const { readBody } = require('../utils/http.util');
+    try {
+      const body = await readBody(req);
+      const result = require('../services/auth-profile.service').saveProfile(body);
+      return sendJson(res, result.ok ? 200 : 400, result);
+    } catch (err) {
+      return sendJson(res, 400, { ok: false, error: err.message });
+    }
+  }
+  if (req.method === 'GET' && pathname === '/api/auth-profiles/fetch-spec') {
+    const target = new URL(req.url, 'http://localhost').searchParams.get('url');
+    const result = await require('../services/auth-profile.service').fetchSpec(target);
+    return sendJson(res, result.ok ? 200 : 400, result);
+  }
+  if (req.method === 'DELETE' && pathname === '/api/auth-profiles') {
+    const id = new URL(req.url, 'http://localhost').searchParams.get('id');
+    const result = require('../services/auth-profile.service').deleteProfile(id);
+    return sendJson(res, result.ok ? 200 : 400, result);
+  }
   if (req.method === 'GET' && pathname === '/api/fleetmate/tokens/status') {
     return fleetmateTokensController.status(req, res);
   }

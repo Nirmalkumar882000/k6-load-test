@@ -207,6 +207,9 @@ export function executeApiRequest(apiConfig, envConfig, userCredentials, overrid
     tags,
     timeout: overrides.timeout || '15s',
   };
+  // A Cookie header we set ourselves is the only cookie source. Without this, k6 also sends the cookies it stored
+  // from the login response and the server receives every cookie twice.
+  if (headers['Cookie']) params.jar = new http.CookieJar();
 
   const rlCoordUrl = __ENV.K6_RL_COORDINATOR || '';
   const rlStrategy = __ENV.K6_RL_STRATEGY || (__ENV.K6_RL_PROTECTION === 'true' ? 'respect' : 'observe');

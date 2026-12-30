@@ -1,0 +1,56 @@
+{
+  "id": "velaan-cargo",
+  "name": "Velaan Cargo",
+  "loginType": "otp",
+  "tokenHandling": "bearer",
+  "environments": {
+    "dev": {
+      "baseUrl": "https://logistic-dev.skandavelwebtech.com"
+    },
+    "uat": {
+      "baseUrl": "https://velaan-cargo-uat.example.com"
+    },
+    "staging": {
+      "baseUrl": "https://velaan-cargo-staging.example.com"
+    },
+    "production": {
+      "baseUrl": "https://velaan-cargo.example.com"
+    }
+  },
+  "paths": {
+    "otpRequest": "/auth/send-otp",
+    "otpVerify": "/auth/verify-otp",
+    "protected": "/auth/check-token"
+  },
+  "endpoints": [
+    {
+      "module": "auth",
+      "method": "POST",
+      "path": "/auth/send-otp"
+    },
+    {
+      "module": "auth",
+      "method": "POST",
+      "path": "/auth/verify-otp"
+    },
+    {
+      "module": "auth",
+      "method": "POST",
+      "path": "/auth/check-token"
+    }
+  ],
+  "notes": "Public URLs and paths only. Credentials and fixed OTP values never go in this file.",
+  "bodies": {
+    "otpRequest": {
+      "payload": "{\n  \"mobile\": \"{{csv.mobile}}\"\n}",
+      "extract": "{}"
+    },
+    "otpVerify": {
+      "payload": "{\n  \"mobile\": \"{{csv.mobile}}\",\n  \"otp\": \"{{csv.otp}}\",\n  \"languageCode\": \"en\"\n}",
+      "extract": "{\n  \"authToken\": \"data.accessToken\"\n}"
+    },
+    "protected": {
+      "payload": "{\n  \"token\": \"{{authToken}}\"\n}"
+    }
+  }
+}

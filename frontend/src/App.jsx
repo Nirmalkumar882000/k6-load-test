@@ -22,6 +22,7 @@ import {
   User,
   Shield,
   BookOpen,
+  FolderPlus,
 } from 'lucide-react';
 import { ApiRunnerPage } from './components/ApiRunnerPage.jsx';
 import { TestGuidePage } from './components/TestGuidePage.jsx';
@@ -30,6 +31,7 @@ import { DatabaseSeedPage } from './components/DatabaseSeedPage.jsx';
 import { HistoryPage } from './components/HistoryPage.jsx';
 import { ReportsBrowserPage } from './components/ReportsBrowserPage.jsx';
 import { RateLimitManagerPage } from './components/RateLimitManagerPage.jsx';
+import { ProjectsPage } from './components/ProjectsPage.jsx';
 import { LanguageSwitcher } from './components/LanguageSwitcher.jsx';
 
 export default function App() {
@@ -59,6 +61,7 @@ export default function App() {
       group: t('nav.loadTesting'),
       items: [
         { id: 'runner', label: t('nav.runner'), icon: PlayCircle },
+        { id: 'projects', label: 'Projects', icon: FolderPlus },
         { id: 'guide', label: t('nav.testGuide'), icon: BookOpen },
       ],
     },
@@ -78,6 +81,7 @@ export default function App() {
 
   const PAGE_TITLES = {
     runner: { title: t('pages.runnerTitle'), subtitle: t('pages.runnerSub') },
+    projects: { title: 'Projects', subtitle: 'Create projects, set their environment URLs and add their API endpoints' },
     guide: { title: t('pages.testGuideTitle'), subtitle: t('pages.testGuideSub') },
     ratelimit: { title: t('pages.ratelimitTitle'), subtitle: t('pages.ratelimitSub') },
     results: { title: t('pages.resultsTitle'), subtitle: t('pages.resultsSub') },
@@ -212,7 +216,7 @@ export default function App() {
   const userCount = configs?.users?.count ?? 0;
 
   return (
-    <div className="min-h-screen flex bg-gradient-to-br from-slate-50 via-indigo-50/40 to-purple-50/30 dark:from-[#060918] dark:via-[#0b1026] dark:to-[#101230] text-slate-900 dark:text-slate-100 transition-colors duration-300">
+    <div className="min-h-screen flex bg-[#F4F6FA] dark:bg-[#0A0F1E] text-slate-900 dark:text-slate-100 transition-colors duration-300">
       {mobileMenuOpen && (
         <div
           className="fixed inset-0 z-40 bg-slate-950/70 backdrop-blur-sm md:hidden"
@@ -406,6 +410,7 @@ export default function App() {
                   onSaveApi={handleSaveApi}
                 />
               )}
+              {tab === 'projects' && <ProjectsPage />}
               {tab === 'guide' && (
                 <TestGuidePage
                   onUseScenario={(type) => {

@@ -1,0 +1,65 @@
+{
+  "id": "velaan-bay",
+  "name": "Velaan Bay",
+  "loginType": "otp",
+  "tokenHandling": "bearer",
+  "environments": {
+    "dev": {
+      "baseUrl": "https://velaan-bay-dev.example.com"
+    },
+    "uat": {
+      "baseUrl": "https://velaan-bay-uat.example.com"
+    },
+    "staging": {
+      "baseUrl": "https://velaan-bay-staging.example.com"
+    },
+    "production": {
+      "baseUrl": "https://velaan-bay.example.com"
+    }
+  },
+  "paths": {
+    "otpRequest": "/api/v1/auth/otp/request",
+    "otpVerify": "/api/v1/auth/otp/verify",
+    "refresh": "/api/v1/auth/token/refresh",
+    "protected": "/api/v1/auth/me",
+    "dashboard": "/api/v1/dashboard/stats"
+  },
+  "endpoints": [
+    {
+      "module": "users",
+      "method": "GET",
+      "path": "/api/v1/users"
+    },
+    {
+      "module": "users",
+      "method": "GET",
+      "path": "/api/v1/users/:id"
+    },
+    {
+      "module": "orders",
+      "method": "POST",
+      "path": "/api/v1/orders"
+    },
+    {
+      "module": "orders",
+      "method": "GET",
+      "path": "/api/v1/orders"
+    },
+    {
+      "module": "orders",
+      "method": "GET",
+      "path": "/api/v1/orders/:id"
+    },
+    {
+      "module": "orders",
+      "method": "PUT",
+      "path": "/api/v1/orders/:id"
+    },
+    {
+      "module": "reports",
+      "method": "GET",
+      "path": "/api/v1/reports/summary"
+    }
+  ],
+  "notes": "Public URLs and paths only. Credentials and fixed OTP values never go in this file."
+}

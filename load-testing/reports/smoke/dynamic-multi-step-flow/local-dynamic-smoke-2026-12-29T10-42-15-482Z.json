@@ -1,0 +1,359 @@
+{
+  "runId": "local-dynamic-smoke-2026-12-29T10-42-15-482Z",
+  "thresholds": {
+    "api": {
+      "p95Ms": 1000,
+      "p99Ms": 2000,
+      "avgMs": 500,
+      "errorRatePercent": 1,
+      "checkPassRatePercent": 99,
+      "minSuccessRatePercent": 99,
+      "targetRps": null,
+      "targetConcurrentUsers": null
+    },
+    "database": {
+      "maxConnectionUtilizationPercent": 80,
+      "avgQueryTimeMs": 50,
+      "slowQueryThresholdMs": 200,
+      "maxSlowQueriesCount": 5,
+      "maxBlockedLocks": 0,
+      "maxDeadlocks": 0
+    },
+    "infrastructure": {
+      "maxBackendCpuPercent": 85,
+      "maxBackendMemoryPercent": 85,
+      "maxDatabaseCpuPercent": 85,
+      "maxDatabaseMemoryPercent": 85,
+      "maxContainerRestarts": 0
+    }
+  },
+  "targets": {
+    "targetRps": 10,
+    "targetConcurrentUsers": 1
+  },
+  "userSummary": {
+    "collected": true,
+    "credentialMode": "SINGLE_USER_MULTI_REQUEST",
+    "uniqueUsersTested": 1,
+    "usersPassed": 1,
+    "usersFailed": 0,
+    "userSuccessRatePct": 100,
+    "userFailureRatePct": 0,
+    "users": [
+      {
+        "account": "4444444444",
+        "vu": 1,
+        "requestsSent": 2,
+        "successCount": 2,
+        "failCount": 0,
+        "lastStatus": 200,
+        "authStatus": "PUBLIC",
+        "loginStatus": "PASS",
+        "avgDurationMs": 207.5,
+        "errorDetails": "-"
+      }
+    ]
+  },
+  "authSummary": {
+    "loginsSuccess": 0,
+    "loginsFailed": 0,
+    "tokenRefreshes": 0,
+    "refreshFailures": 0,
+    "unauthorized401": 0,
+    "forbidden403": 0
+  },
+  "rateLimitAnalysis": {
+    "collected": true,
+    "actualRps": 1.37,
+    "total429": 61,
+    "retryCount": 0,
+    "queuedRequests": 0,
+    "avgQueueWaitMs": 0,
+    "remainingBudget": 0,
+    "totalCapacity": 0,
+    "unknownCount": 7,
+    "endpoints": [
+      {
+        "key": "POST https://skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/auth/otp/request",
+        "url": "https://skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/auth/otp/request",
+        "method": "POST",
+        "mode": "auto",
+        "detectionStatus": "UNKNOWN",
+        "detectionSource": "NONE",
+        "detectedLimit": null,
+        "configuredLimit": null,
+        "effectiveLimit": null,
+        "remaining": null,
+        "scope": "user",
+        "throttled429Count": 61,
+        "retryCount": 0,
+        "totalQueueWaitMs": 0
+      },
+      {
+        "key": "POST https://skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/auth/otp/verify",
+        "url": "https://skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/auth/otp/verify",
+        "method": "POST",
+        "mode": "auto",
+        "detectionStatus": "UNKNOWN",
+        "detectionSource": "NONE",
+        "detectedLimit": null,
+        "configuredLimit": null,
+        "effectiveLimit": null,
+        "remaining": null,
+        "scope": "user",
+        "throttled429Count": 0,
+        "retryCount": 0,
+        "totalQueueWaitMs": 0
+      },
+      {
+        "key": "GET https://skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/auth/me",
+        "url": "https://skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/auth/me",
+        "method": "GET",
+        "mode": "auto",
+        "detectionStatus": "UNKNOWN",
+        "detectionSource": "NONE",
+        "detectedLimit": null,
+        "configuredLimit": null,
+        "effectiveLimit": null,
+        "remaining": null,
+        "scope": "user",
+        "throttled429Count": 0,
+        "retryCount": 0,
+        "totalQueueWaitMs": 0
+      },
+      {
+        "key": "GET https://skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/dashboard/stats",
+        "url": "https://skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/dashboard/stats",
+        "method": "GET",
+        "mode": "auto",
+        "detectionStatus": "UNKNOWN",
+        "detectionSource": "NONE",
+        "detectedLimit": null,
+        "configuredLimit": null,
+        "effectiveLimit": null,
+        "remaining": null,
+        "scope": "user",
+        "throttled429Count": 0,
+        "retryCount": 0,
+        "totalQueueWaitMs": 0
+      },
+      {
+        "key": "POST https://logistic-dev.skandavelwebtech.com/auth/send-otp",
+        "url": "https://logistic-dev.skandavelwebtech.com/auth/send-otp",
+        "method": "POST",
+        "mode": "auto",
+        "detectionStatus": "UNKNOWN",
+        "detectionSource": "NONE",
+        "detectedLimit": null,
+        "configuredLimit": null,
+        "effectiveLimit": null,
+        "remaining": null,
+        "scope": "unknown",
+        "throttled429Count": 0,
+        "retryCount": 0,
+        "totalQueueWaitMs": 0
+      },
+      {
+        "key": "POST https://logistic-dev.skandavelwebtech.com/auth/verify-otp",
+        "url": "https://logistic-dev.skandavelwebtech.com/auth/verify-otp",
+        "method": "POST",
+        "mode": "auto",
+        "detectionStatus": "UNKNOWN",
+        "detectionSource": "NONE",
+        "detectedLimit": null,
+        "configuredLimit": null,
+        "effectiveLimit": null,
+        "remaining": null,
+        "scope": "unknown",
+        "throttled429Count": 0,
+        "retryCount": 0,
+        "totalQueueWaitMs": 0
+      },
+      {
+        "key": "POST https://logistic-dev.skandavelwebtech.com/auth/check-token",
+        "url": "https://logistic-dev.skandavelwebtech.com/auth/check-token",
+        "method": "POST",
+        "mode": "auto",
+        "detectionStatus": "UNKNOWN",
+        "detectionSource": "NONE",
+        "detectedLimit": null,
+        "configuredLimit": null,
+        "effectiveLimit": null,
+        "remaining": null,
+        "scope": "unknown",
+        "throttled429Count": 0,
+        "retryCount": 0,
+        "totalQueueWaitMs": 0
+      }
+    ]
+  },
+  "errorSamples": [],
+  "responseSamples": [
+    {
+      "method": "POST",
+      "url": "https://logistic-dev.skandavelwebtech.com/auth/send-otp",
+      "reqPayload": "{\"mobile\":\"4444444444\"}",
+      "status": 200,
+      "durationMs": 200,
+      "result": "PASS",
+      "body": "{\"success\":true,\"message\":\"OTP sent successfully\",\"data\":{\"mobile\":\"4444444444\",\"type\":\"success\",\"userId\":415}}"
+    },
+    {
+      "method": "POST",
+      "url": "https://logistic-dev.skandavelwebtech.com/auth/verify-otp",
+      "reqPayload": "{\"mobile\":\"4444444444\",\"otp\":\"[REDACTED]\",\"languageCode\":\"en\"}",
+      "status": 200,
+      "durationMs": 215,
+      "result": "PASS",
+      "body": "{\"success\":true,\"message\":\"OTP verified successfully\",\"data\":{\"mobile\":\"4444444444\",\"userId\":415,\"username\":\"4444444444\",\"isVerified\":true,\"verificationStatus\":\"VERIFIED\",\"accessToken:[REDACTED]\",\"preferredLanguage\":\"en\",\"requiresLanguageSe"
+    }
+  ],
+  "failedRequests": [],
+  "testInfo": {
+    "projectName": "K6 Load Testing",
+    "environment": "local",
+    "apiName": "Dynamic Multi-Step Flow",
+    "endpoint": "3-Step Dynamic Flow (POST https://logistic-dev.skandavelwebtech.com/auth/send-otp -> POST https://logistic-dev.skandavelwebtech.com/auth/verify-otp -> POST https://logistic-dev.skandavelwebtech.com/auth/check-token)",
+    "httpMethod": "FLOW",
+    "testType": "smoke",
+    "startTime": "2026-12-29T10:42:15.549Z",
+    "endTime": "2026-12-29T10:42:17.790Z",
+    "durationSeconds": 2.2,
+    "configuredVUs": 1,
+    "stages": null
+  },
+  "throughput": {
+    "totalRequests": 2,
+    "successfulRequests": 2,
+    "failedRequests": 0,
+    "successRatePercent": 100,
+    "errorRatePercent": 0,
+    "actualRps": 1.37,
+    "successfulRps": 0.89,
+    "failedRps": 0,
+    "peakRps": 2,
+    "avgBucketRps": 1,
+    "rpsAchievementPct": 13.7,
+    "assessment": "API achieved 1.37 RPS (13.7% of 10 RPS target), with 0.89 successful RPS."
+  },
+  "concurrency": {
+    "avgActiveVUs": 0.5,
+    "peakActiveVUs": 1,
+    "peakConcurrentReqs": 2,
+    "avgConcurrentReqs": 1,
+    "newConnections": 1,
+    "connectionReusePct": 50,
+    "connectionFailures": 0,
+    "connectionTimeouts": 0
+  },
+  "responseTime": {
+    "avgMs": 207.11,
+    "minMs": 199.66,
+    "maxMs": 214.55,
+    "p50Ms": 207.11,
+    "p90Ms": 213.06,
+    "p95Ms": 213.81,
+    "p99Ms": 214.4,
+    "avgSuccessMs": 207.11,
+    "avgFailedMs": null,
+    "dnsLookupAvgMs": 0,
+    "tcpConnectAvgMs": 85.32,
+    "tlsHandshakeAvgMs": 146.54,
+    "blockedAvgMs": 267.75,
+    "ttfbAvgMs": 207.11,
+    "downloadAvgMs": 0,
+    "assessment": "Response times are within configured thresholds (P95 213.81 ms <= 1000 ms, P99 214.4 ms <= 2000 ms)."
+  },
+  "statusCodes": {
+    "http200": 2,
+    "http201": 0,
+    "http400": 0,
+    "http401": 0,
+    "http403": 0,
+    "http404": 0,
+    "http408": 0,
+    "http429": 0,
+    "http500": 0,
+    "http502": 0,
+    "http503": 0,
+    "other": 0,
+    "mostFrequentError": "None",
+    "mostFrequentCause": "All requests succeeded with expected status codes."
+  },
+  "database": {
+    "status": "NOT COLLECTED",
+    "reason": "Database monitor unreachable. Select a saved connection from Databases & Test Data or check PGHOST/PGUSER/Docker."
+  },
+  "infrastructure": {
+    "status": "NOT COLLECTED",
+    "reason": "Docker daemon or target containers not running."
+  },
+  "timeSeries": {
+    "bucketSec": 1,
+    "k6": [
+      {
+        "secOffset": 1,
+        "ts": 1798540936000,
+        "vus": 1,
+        "concurrentReqs": 2,
+        "totalReqs": 2,
+        "successfulReqs": 2,
+        "failedReqs": 0,
+        "rps": 2,
+        "successRps": 2,
+        "failedRps": 0,
+        "errorRatePct": 0,
+        "avgDurationMs": 207.11,
+        "p95DurationMs": 214.55
+      },
+      {
+        "secOffset": 2,
+        "ts": 1798540937000,
+        "vus": 0,
+        "concurrentReqs": 0,
+        "totalReqs": 0,
+        "successfulReqs": 0,
+        "failedReqs": 0,
+        "rps": 0,
+        "successRps": 0,
+        "failedRps": 0,
+        "errorRatePct": 0,
+        "avgDurationMs": 0,
+        "p95DurationMs": 0
+      }
+    ],
+    "pg": [],
+    "docker": []
+  },
+  "verdict": {
+    "overallResult": "FAIL",
+    "apiStatus": "FAIL",
+    "throughputStatus": "FAIL",
+    "concurrencyStatus": "PASS",
+    "responseTimeStatus": "PASS",
+    "errorRateStatus": "PASS",
+    "dbStatus": "NOT COLLECTED",
+    "infraStatus": "NOT COLLECTED",
+    "verdictReasons": [
+      "HTTP Reliability PASS: 2/2 requests (100%) succeeded with 0%–0% errors.",
+      "Throughput FAIL: Expected >= 10 RPS, Received 1.37 RPS (with 1 active VU(s) and 207.11 ms avg latency).",
+      "Database Monitoring NOT COLLECTED: PostgreSQL server was not connected.",
+      "Infrastructure Monitoring NOT COLLECTED: Docker container metrics were not collected."
+    ],
+    "bottlenecks": [
+      {
+        "issue": "Low Requests Per Second (Below Target)",
+        "observed": "1.37 RPS (Successful: 0.89 RPS)",
+        "expected": ">= 10 RPS",
+        "severity": "CRITICAL",
+        "cause": "Confirmed throughput shortfall. Possible causes: VU think-time/ramp limits, slow downstream latency, or rate-limiting.",
+        "investigation": "Compare iteration duration vs response time and inspect HTTP 429/5xx responses.",
+        "optimization": "Reduce artificial think-time if benchmarking max throughput, or scale backend workers/caching."
+      }
+    ],
+    "rootCauseAnalysis": [],
+    "recommendations": [
+      "Reduce artificial think-time if benchmarking max throughput, or scale backend workers/caching."
+    ]
+  }
+}

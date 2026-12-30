@@ -8,6 +8,7 @@
  *   {{csv.email}}, {{csv.mobile}}, {{csv.username}}, {{csv.password}},
  *   plus any variable extracted from previous steps (e.g. {{userId}}, {{authToken}}).
  */
+import http from 'k6/http';
 import { group, sleep } from 'k6';
 import {
   loadEnvironmentConfig,
@@ -65,15 +66,36 @@ function splitUrl(rawUrl) {
   };
 }
 
+// "Login once" mode (spec.loginOnce). Each VU runs its login-phase steps (the steps that do not need auth)
+// in its first iteration only and keeps the session (token or cookies) here. Later iterations run only the
+// steps that need auth, so a timed test sends one real OTP per user instead of one per iteration.
+// Module-level state is per VU in k6.
+let vuState = null;
+const REFRESH_EVERY_MS = spec.refreshEveryMs || 10 * 60 * 1000; // access tokens last 15 minutes
+
 export default function () {
-  const totalVUs = parseInt(__ENV.K6_TOTAL_VUS || __ENV.K6_OPT_VUS || __ENV.K6_PER_VU_VUS || '1', 10);
-  const noDuplicate = __ENV.K6_NO_DUPLICATE === 'true';
-  const user = getUserForVU(__VU, __ITER, totalVUs, noDuplicate);
-  if (!user) {
-    sleep(0.5);
+  const loginOnce = spec.loginOnce === true;
+  const resumed = loginOnce && vuState !== null;
+
+  // The login failed for this user earlier: do not retry, every retry would send another real OTP.
+  if (resumed && vuState.failed) {
+    sleep(1);
     return;
   }
-  const vars = {
+
+  let user;
+  if (resumed) {
+    user = vuState.user; // keep the same user for the whole run
+  } else {
+    const totalVUs = parseInt(__ENV.K6_TOTAL_VUS || __ENV.K6_OPT_VUS || __ENV.K6_PER_VU_VUS || '1', 10);
+    const noDuplicate = __ENV.K6_NO_DUPLICATE === 'true';
+    user = getUserForVU(__VU, __ITER, totalVUs, noDuplicate);
+    if (!user) {
+      sleep(0.5);
+      return;
+    }
+  }
+  const vars = resumed ? vuState.vars : {
     vu: __VU,
     iter: __ITER,
     timestamp: Date.now(),
@@ -84,13 +106,50 @@ export default function () {
     'csv.username': user.username || '',
     'csv.password': user.password || '',
   };
+  if (resumed) {
+    vars.iter = __ITER;
+    vars.timestamp = Date.now();
+    vars.random = Math.floor(Math.random() * 1000000);
+  }
+  let loginFailed = false;
+
+  // Cookie / session handling: cookies set by a step are collected into {{cookieHeader}} for later steps.
+  // A fresh login starts with an empty cookie jar, so one user's session never carries over to the next.
+  const sessionCookies = resumed ? vuState.sessionCookies : {};
+  if (!resumed) {
+    try {
+      const jar = http.cookieJar();
+      (spec.steps || []).forEach((s) => {
+        const m = interpolate(s.url || '', vars).match(/^(https?:\/\/[^/]+)/i);
+        if (m) jar.clear(m[1]);
+      });
+    } catch (_) {}
+  }
 
   group(spec.name || 'Dynamic Scenario', function () {
     for (let i = 0; i < (spec.steps || []).length; i++) {
       const step = spec.steps[i];
+      // Login-once mode, later iterations: skip the login-phase steps. A refresh step is the exception and
+      // runs again once the token is old.
+      if (resumed && !step.authRequired) {
+        const refreshDue = step.isRefresh && Date.now() - vuState.authAt > REFRESH_EVERY_MS;
+        if (!refreshDue) continue;
+      }
       // Some roles are not allowed to call this step (e.g. no dashboard:read); skip it for them.
       if (Array.isArray(step.skipForRoles) && user.role && step.skipForRoles.indexOf(user.role) !== -1) {
         continue;
+      }
+      // This step needs a token from an earlier step (e.g. {{authToken}}) but none was extracted, such as
+      // a verify call that returned no token. Stop this user's flow instead of letting the request builder
+      // fall back to its own login.
+      if (step.bearerToken && !interpolate(step.bearerToken, vars)) {
+        loginFailed = true;
+        break;
+      }
+      // Same rule for the cookie / session mode: no cookie was set by an earlier step.
+      if (step.cookieHeader && !interpolate(step.cookieHeader, vars)) {
+        loginFailed = true;
+        break;
       }
       const resolvedUrl = interpolate(step.url || '/', vars);
       const { baseUrl, endpoint } = splitUrl(resolvedUrl);
@@ -105,7 +164,8 @@ export default function () {
         queryParams: interpolate(step.queryParams || {}, vars),
         payload: step.payload !== undefined ? interpolate(step.payload, vars) : null,
         authRequired: Boolean(step.authRequired),
-        authMode: step.authMode || null,
+        // A step that sends a cookie must not fall back to the per-user login on a 401.
+        authMode: step.authMode || (step.cookieHeader ? 'cookie-manual' : null),
         dynamicAuth: step.dynamicAuth ? interpolate(step.dynamicAuth, vars) : null,
         reuseSessionToken: step.reuseSessionToken !== false,
         bearerToken: step.bearerToken ? interpolate(step.bearerToken, vars) : null,
@@ -125,7 +185,20 @@ export default function () {
 
       // Stop this user's remaining steps if this one failed (e.g. Send OTP -> Verify -> protected).
       if (stepCfg.expectedStatus.indexOf(res.status) === -1) {
+        // A failed login-phase step means this user never got a session.
+        if (!step.authRequired && !step.isRefresh) loginFailed = true;
         break;
+      }
+      if (step.isRefresh && vuState) vuState.authAt = Date.now();
+
+      // Collect Set-Cookie values from this response (latest value per cookie name).
+      if (res.cookies) {
+        for (const name of Object.keys(res.cookies)) {
+          const list = res.cookies[name];
+          if (list && list.length) sessionCookies[name] = list[list.length - 1].value;
+        }
+        const pairs = Object.keys(sessionCookies).map((k) => `${k}=${sessionCookies[k]}`);
+        if (pairs.length) vars.cookieHeader = pairs.join('; ');
       }
 
       if (step.extractVars && typeof step.extractVars === 'object') {
@@ -145,6 +218,11 @@ export default function () {
       }
     }
   });
+
+  // First iteration in login-once mode: remember the user and the session for the later iterations.
+  if (loginOnce && !resumed) {
+    vuState = { user, vars, sessionCookies, failed: loginFailed, authAt: Date.now() };
+  }
 
   const defaultThink = testConfig.defaults.thinkTimeMinMs || 300;
   sleep(defaultThink / 1000);

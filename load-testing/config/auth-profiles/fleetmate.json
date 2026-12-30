@@ -2,9 +2,19 @@
   "id": "fleetmate",
   "name": "Fleet Mate",
   "loginType": "otp",
+  "tokenHandling": "bearer",
   "environments": {
     "dev": {
       "baseUrl": "https://skanda-fleet-mate-dev.skandavelwebtech.com"
+    },
+    "uat": {
+      "baseUrl": "https://fleet-mate-uat.example.com"
+    },
+    "staging": {
+      "baseUrl": "https://fleet-mate-staging.example.com"
+    },
+    "production": {
+      "baseUrl": "https://fleet-mate.example.com"
     }
   },
   "paths": {
@@ -14,5 +24,6 @@
     "protected": "/api/v1/auth/me",
     "dashboard": "/api/v1/dashboard/stats"
   },
+  "endpoints": [],
   "notes": "Public URLs and paths only. Credentials and fixed OTP values never go in this file."
 }

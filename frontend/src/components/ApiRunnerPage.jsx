@@ -1,7 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import fleetmateEndpoints from '../data/fleetmate-endpoints.json';
+import { bodiesFor, isFleetMate } from '../data/login-bodies';
 import fleetmateExamples from '../data/fleetmate-examples.json';
+import { ENVIRONMENTS } from './ProjectsPage.jsx';
 import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import {
   Play,
@@ -29,14 +31,15 @@ function stepUrl(profile, key) {
 }
 
 function createOtpLoginSteps(profile = null) {
-  return [
+  const bodies = bodiesFor(profile);
+  const allSteps = [
     {
       name: 'Step 1: Send OTP',
       method: 'POST',
       url: stepUrl(profile, 'otpRequest'),
       headersText: '{\n  "Content-Type": "application/json"\n}',
-      payloadText: '{\n  "channel": "sms",\n  "phone": "{{csv.mobile}}"\n}',
-      extractVarsText: '{\n  "challengeId": "data.challengeId"\n}',
+      payloadText: bodies.otpRequest.payload,
+      extractVarsText: bodies.otpRequest.extract,
       bearerToken: '',
       expectedStatus: '200,201',
       authRequired: false,
@@ -46,20 +49,22 @@ function createOtpLoginSteps(profile = null) {
       method: 'POST',
       url: stepUrl(profile, 'otpVerify'),
       headersText: '{\n  "Content-Type": "application/json"\n}',
-      payloadText: '{\n  "challengeId": "{{challengeId}}",\n  "code": "{{csv.otp}}",\n  "platform": "unknown"\n}',
-      extractVarsText: '{\n  "authToken": "data.accessToken",\n  "refreshToken": "data.refreshToken"\n}',
+      payloadText: bodies.otpVerify.payload,
+      extractVarsText: bodies.otpVerify.extract,
       bearerToken: '',
       expectedStatus: '200,201',
       authRequired: false,
     },
     {
       name: 'Step 3: Protected Request',
-      method: 'GET',
+      // A project can give this call a body (for example a "check token" POST); without one it is a GET.
+      method: bodies.protected.payload.trim() ? 'POST' : 'GET',
       url: stepUrl(profile, 'protected'),
-      headersText: '{\n  "Accept": "application/json"\n}',
-      payloadText: '',
+      headersText: bodies.protected.payload.trim() ? '{\n  "Content-Type": "application/json"\n}' : '{\n  "Accept": "application/json"\n}',
+      payloadText: bodies.protected.payload,
       extractVarsText: '{}',
-      bearerToken: '',
+      // Token handling "Bearer": the token extracted in Step 2 is sent as the Authorization header.
+      bearerToken: '{{authToken}}',
       expectedStatus: '200',
       authRequired: true,
     },
@@ -70,43 +75,62 @@ function createOtpLoginSteps(profile = null) {
       headersText: '{\n  "Accept": "application/json"\n}',
       payloadText: '',
       extractVarsText: '{}',
-      bearerToken: '',
+      bearerToken: '{{authToken}}',
       expectedStatus: '200',
       authRequired: true,
       // Fleet Mate: conductor and parent roles have no dashboard:read, so skip the call for them.
-      skipForRoles: ['conductor', 'parent'],
+      ...(isFleetMate(profile) ? { skipForRoles: ['conductor', 'parent'] } : {}),
     },
   ];
+  // A project without a dashboard path has no Step 4 (the dashboard call is optional).
+  const hasDashboard = !profile || Boolean(profile.paths && profile.paths.dashboard);
+  return hasDashboard ? allSteps : allSteps.filter((st) => !st.name.startsWith('Step 4'));
 }
 
 // Email & password: the login path comes from the profile's paths.emailLogin. If the profile does not
 // define it yet, the URL stays blank and the run guard blocks the run, so nothing is called by accident.
 function createEmailLoginSteps(profile = null) {
+  const bodies = bodiesFor(profile);
   return [
     {
       name: 'Step 1: Login (email & password)',
       method: 'POST',
       url: stepUrl(profile, 'emailLogin'),
       headersText: '{\n  "Content-Type": "application/json"\n}',
-      payloadText: '{\n  "email": "{{csv.email}}",\n  "password": "{{csv.password}}"\n}',
-      extractVarsText: '{\n  "authToken": "data.accessToken",\n  "refreshToken": "data.refreshToken"\n}',
+      payloadText: bodies.emailLogin.payload,
+      extractVarsText: bodies.emailLogin.extract,
       bearerToken: '',
       expectedStatus: '200,201',
       authRequired: false,
     },
     {
       name: 'Step 2: Protected Request',
-      method: 'GET',
+      method: bodies.protected.payload.trim() ? 'POST' : 'GET',
       url: stepUrl(profile, 'protected'),
-      headersText: '{\n  "Accept": "application/json"\n}',
-      payloadText: '',
+      headersText: bodies.protected.payload.trim() ? '{\n  "Content-Type": "application/json"\n}' : '{\n  "Accept": "application/json"\n}',
+      payloadText: bodies.protected.payload,
       extractVarsText: '{}',
-      bearerToken: '',
+      bearerToken: '{{authToken}}',
       expectedStatus: '200',
       authRequired: true,
     },
   ];
 }
+
+// Token handling decides how a protected step gets its credentials:
+//  - bearer:  the token extracted at login goes out as Authorization: Bearer {{authToken}}
+//  - cookie / session: cookies set at login are sent back as the Cookie header ({{cookieHeader}}).
+// Only steps that need auth are touched; refresh and login steps stay as they are.
+function applyTokenHandling(stepList, mode) {
+  return stepList.map((st) => {
+    if (!st.authRequired || st.isRefresh) return st;
+    if (mode === 'bearer') return { ...st, bearerToken: '{{authToken}}', cookieHeader: '' };
+    return { ...st, bearerToken: '', cookieHeader: '{{cookieHeader}}' };
+  });
+}
+
+// Environments a user can select for a run. Change this list to enable UAT or Production later.
+const RUNNABLE_ENVS = ['dev', 'uat', 'staging', 'production'];
 
 // Same key format as the generator: METHOD /api/v1/path with path params normalised to ":p".
 function fleetmateKey(method, rawUrl) {
@@ -216,28 +240,101 @@ export function ApiRunnerPage({ configs, running, logs, traces = [], liveStats =
   const [headersJson, setHeadersJson] = useState(saved.headersJson || '{\n  "Content-Type": "application/json"\n}');
   const [payloadJson, setPayloadJson] = useState(saved.payloadJson || '{\n  "email": "{{csv.email}}",\n  "password": "{{csv.password}}"\n}');
 
+  // How the login token reaches the API: 'bearer' (Authorization header, token read from the login
+  // response body), 'cookie' (Set-Cookie from login sent back as Cookie) or 'session' (session cookie).
+  const [tokenHandling, setTokenHandling] = useState('');
+  // Login once per user, then repeat only the steps that need auth. Off by default.
+  const [loginOnce, setLoginOnce] = useState(false);
+
   // No login type until the user picks one; the steps appear only after that.
   const [loginType, setLoginType] = useState(saved.loginType || null);
   const [profiles, setProfiles] = useState([]);
   const [projectId, setProjectId] = useState(saved.projectId || '');
   const activeProfile = profiles.find((p) => p.id === projectId) || null;
   // Dev reads URLs from the profile; UI stays manual (blank URLs) until its URLs are provided.
-  const [envName, setEnvName] = useState(saved.envName || 'dev');
+  const [envName, setEnvName] = useState(saved.envName || '');
   // The chosen environment's base URL is exposed as `dev` for stepUrl; UI means no profile URLs at all.
   const stepProfile = activeProfile && envName !== 'ui'
     ? { ...activeProfile, environments: { dev: (activeProfile.environments || {})[envName] } }
     : null;
-  useEffect(() => {
-    fetch('/api/auth-profiles')
-      .then((r) => r.json())
-      .then((d) => {
-        const list = Array.isArray(d.profiles) ? d.profiles : [];
-        setProfiles(list);
-        // Fleet Mate is the only project for now, so it is selected by default.
-        if (list[0]) setProjectId((prev) => prev || list[0].id);
+  // Loads the project list from the backend and returns it.
+  const [profilesError, setProfilesError] = useState('');
+  const loadProfiles = () => {
+    setProfilesError('');
+    return fetch('/api/auth-profiles')
+      .then((r) => {
+        if (!r.ok) throw new Error(`status ${r.status}`);
+        return r.json();
       })
-      .catch(() => setProfiles([]));
+      .then((d) => {
+        if (!Array.isArray(d.profiles)) throw new Error('unexpected reply');
+        setProfiles(d.profiles);
+        return d.profiles;
+      })
+      .catch(() => {
+        setProfiles([]);
+        setProfilesError('Could not load the projects. Check that the backend is running (npm start), then press Retry.');
+        return [];
+      });
+  };
+  useEffect(() => {
+    // Nothing is selected on open. The user picks a project, then an environment, and only then do the
+    // project's login steps fill in.
+    loadProfiles();
   }, []);
+
+  // Only these environments can be picked for a run. UAT and Production stay configurable in Projects
+  // but are not selectable here.
+  const envOptionState = (id) => {
+    if (!RUNNABLE_ENVS.includes(id)) return { disabled: true, note: ' — not enabled for load tests' };
+    if (activeProfile && !(activeProfile.environments || {})[id]) return { disabled: true, note: ' — no URL saved' };
+    return { disabled: false, note: '' };
+  };
+
+  // A project brings its own login type, token handling and steps; the environment decides which URLs fill in.
+  const stepProfileFor = (prof, env) =>
+    prof && env !== 'ui' ? { ...prof, environments: { dev: (prof.environments || {})[env] } } : null;
+  const handleProjectChange = (id, list = profiles) => {
+    const prof = list.find((p) => p.id === id) || null;
+    setProjectId(id);
+    setSelectedEndpointIndex('');
+    if (!prof) {
+      setSteps([]);
+      return;
+    }
+    const lt = prof.loginType === 'email' ? 'email' : 'otp';
+    const mode = ['bearer', 'cookie', 'session'].includes(prof.tokenHandling) ? prof.tokenHandling : 'bearer';
+    setLoginType(lt);
+    setTokenHandling(mode);
+    // The order of the two dropdowns does not matter: if an environment is already chosen and this project
+    // has a URL for it, the steps fill in now. Otherwise the environment resets and the steps stay empty.
+    const keepEnv = envName && envName !== 'ui' && (prof.environments || {})[envName] ? envName : '';
+    if (keepEnv) {
+      setSteps(applyTokenHandling(lt === 'email' ? createEmailLoginSteps(stepProfileFor(prof, keepEnv)) : createOtpLoginSteps(stepProfileFor(prof, keepEnv)), mode));
+    } else {
+      if (envName !== 'ui') setEnvName('');
+      setSteps([]);
+    }
+  };
+  // Choosing the environment is what fills in the project's steps (URLs, Bearer header, OTP fields).
+  const handleEnvChange = (next) => {
+    setEnvName(next);
+    setSelectedEndpointIndex('');
+    if (!next) {
+      setSteps([]);
+      return;
+    }
+    if (activeProfile && next !== 'ui') {
+      const lt = activeProfile.loginType === 'email' ? 'email' : 'otp';
+      const mode = ['bearer', 'cookie', 'session'].includes(activeProfile.tokenHandling) ? activeProfile.tokenHandling : 'bearer';
+      const useProf = stepProfileFor(activeProfile, next);
+      setLoginType(lt);
+      setTokenHandling(mode);
+      setSteps(applyTokenHandling(lt === 'email' ? createEmailLoginSteps(useProf) : createOtpLoginSteps(useProf), mode));
+    } else if (loginType) {
+      setSteps(applyTokenHandling(loginType === 'email' ? createEmailLoginSteps(null) : createOtpLoginSteps(null), tokenHandling || 'bearer'));
+    }
+  };
   const [steps, setSteps] = useState(saved.steps || []);
 
   const [testType, setTestType] = useState(saved.testType || 'smoke');
@@ -304,8 +401,34 @@ export function ApiRunnerPage({ configs, running, logs, traces = [], liveStats =
 
   const exampleForUrl = url.trim() ? fleetmateExamples[fleetmateKey(method, url)] || null : null;
 
+  // Endpoints for the picker come from the selected project, with the chosen environment's base URL.
+  // Fleet Mate keeps its built-in catalogue (the host is swapped for the chosen environment).
+  const pickerBase = stepProfile && stepProfile.environments && stepProfile.environments.dev && stepProfile.environments.dev.baseUrl;
+  const savedProjectEndpoints = !activeProfile
+    ? []
+    : (Array.isArray(activeProfile.endpoints) ? activeProfile.endpoints : []).map((e) => ({
+        module: e.module || 'general',
+        method: e.method,
+        url: (pickerBase || '') + e.path,
+        permission: null,
+      }));
+  const pickerEndpoints = !activeProfile
+    ? []
+    : activeProfile.id === 'fleetmate'
+      ? [
+          ...FLEETMATE_ENDPOINTS.map((item) => ({
+            ...item,
+            url: pickerBase ? pickerBase + item.url.replace(/^https?:\/\/[^/]+/, '') : item.url,
+          })),
+          ...savedProjectEndpoints,
+        ].filter((item, i, arr) => {
+          const path = String(item.url).replace(/^https?:\/\/[^/]+/i, '');
+          return arr.findIndex((o) => o.method === item.method && String(o.url).replace(/^https?:\/\/[^/]+/i, '') === path) === i;
+        })
+      : savedProjectEndpoints;
+
   const endpointSearchTerm = endpointSearch.trim().toLowerCase();
-  const filteredEndpoints = FLEETMATE_ENDPOINTS.map((item, idx) => ({ item, idx })).filter(
+  const filteredEndpoints = pickerEndpoints.map((item, idx) => ({ item, idx })).filter(
     ({ item }) => !endpointSearchTerm || `${item.module} ${item.method} ${item.url}`.toLowerCase().includes(endpointSearchTerm)
   );
   const endpointGroups = filteredEndpoints.reduce((acc, entry) => {
@@ -315,7 +438,7 @@ export function ApiRunnerPage({ configs, running, logs, traces = [], liveStats =
 
   const handleEndpointPick = (value) => {
     setSelectedEndpointIndex(value);
-    const item = FLEETMATE_ENDPOINTS[Number(value)];
+    const item = pickerEndpoints[Number(value)];
     if (!item) return;
     setMethod(item.method);
     setUrl(item.url);
@@ -608,6 +731,10 @@ export function ApiRunnerPage({ configs, running, logs, traces = [], liveStats =
 
   const handleStart = async (e) => {
     e.preventDefault();
+    // Production needs written approval before any load is sent to it.
+    if (envName === 'production' && !window.confirm('You picked the Production environment. Run a load test on production only with written approval. Continue?')) {
+      return;
+    }
     const env = channel === 'mobile' ? 'logistic' : 'local';
 
     try {
@@ -660,8 +787,10 @@ export function ApiRunnerPage({ configs, running, logs, traces = [], liveStats =
           headers: st.headersText.trim() ? JSON.parse(st.headersText) : {},
           payload: st.method !== 'GET' && st.method !== 'DELETE' && st.payloadText.trim() ? JSON.parse(st.payloadText) : null,
           extractVars: st.extractVarsText.trim() ? JSON.parse(st.extractVarsText) : {},
-          authRequired: Boolean(st.authRequired || st.bearerToken),
+          authRequired: Boolean(st.authRequired || st.bearerToken || st.cookieHeader),
           bearerToken: st.bearerToken || null,
+          cookieHeader: st.cookieHeader || null,
+          isRefresh: Boolean(st.isRefresh),
           expectedStatus: parseStatuses(st.expectedStatus),
           skipForRoles: Array.isArray(st.skipForRoles) && st.skipForRoles.length ? st.skipForRoles : null,
         }));
@@ -717,6 +846,7 @@ export function ApiRunnerPage({ configs, running, logs, traces = [], liveStats =
             errorRate: Number(expectedErrorPct) || 0,
           },
           execution: { vus: Number(vus), duration },
+          loginOnce: runnerMode === 'dynamic-flow' && loginOnce,
           steps: dynamicSteps,
         },
       };
@@ -742,8 +872,8 @@ export function ApiRunnerPage({ configs, running, logs, traces = [], liveStats =
         method: 'POST',
         url: stepUrl(stepProfile, 'refresh'),
         headersText: '{\n  "Content-Type": "application/json"\n}',
-        payloadText: '{\n  "refreshToken": "{{refreshToken}}",\n  "platform": "unknown"\n}',
-        extractVarsText: '{\n  "authToken": "data.accessToken",\n  "refreshToken": "data.refreshToken"\n}',
+        payloadText: bodiesFor(stepProfile).refresh.payload,
+        extractVarsText: bodiesFor(stepProfile).refresh.extract,
         bearerToken: '',
         expectedStatus: '200',
         authRequired: false,
@@ -952,11 +1082,50 @@ export function ApiRunnerPage({ configs, running, logs, traces = [], liveStats =
                   <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300">Target URL / Endpoint</label>
                   <label className="inline-flex items-center gap-2 text-sm font-semibold text-slate-700 dark:text-slate-200 cursor-pointer">
                     <input type="checkbox" className="h-4 w-4" checked={usePicker} onChange={(e) => setUsePicker(e.target.checked)} />
-                    Pick from FleetMate list
+                    Pick from project endpoints
                   </label>
                 </div>
                 {usePicker && (
                   <div className="mb-2 space-y-2">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      <select
+                        value={projectId}
+                        onChange={(e) => handleProjectChange(e.target.value)}
+                        className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs"
+                        aria-label="Project"
+                      >
+                        <option value="">Select project</option>
+                        {profiles.map((p) => (
+                          <option key={p.id} value={p.id}>
+                            {p.name}
+                          </option>
+                        ))}
+                      </select>
+                      <select
+                        value={envName}
+                        onChange={(e) => handleEnvChange(e.target.value)}
+                        disabled={!projectId}
+                        title={projectId ? undefined : "Select a project first"}
+                        className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs disabled:opacity-50 disabled:cursor-not-allowed"
+                        aria-label="Environment"
+                      >
+                        <option value="">{projectId ? 'Select environment' : 'Select a project first'}</option>
+                        {ENVIRONMENTS.map((env) => {
+                          const st = envOptionState(env.id);
+                          return (
+                            <option key={env.id} value={env.id} disabled={st.disabled}>
+                              {env.label}
+                              {st.note}
+                            </option>
+                          );
+                        })}
+                      </select>
+                    </div>
+                    {pickerEndpoints.length === 0 && (
+                      <p className="text-[11px] text-amber-600">
+                        This project has no saved endpoints yet. Add them under Projects → Edit.
+                      </p>
+                    )}
                     <input
                       type="text"
                       value={endpointSearch}
@@ -980,9 +1149,9 @@ export function ApiRunnerPage({ configs, running, logs, traces = [], liveStats =
                         </optgroup>
                       ))}
                     </select>
-                    {selectedEndpointIndex !== '' && FLEETMATE_ENDPOINTS[Number(selectedEndpointIndex)]?.permission && (
+                    {selectedEndpointIndex !== '' && pickerEndpoints[Number(selectedEndpointIndex)]?.permission && (
                       <p className="text-[11px] text-slate-500">
-                        Permission: <code>{FLEETMATE_ENDPOINTS[Number(selectedEndpointIndex)].permission}</code>
+                        Permission: <code>{pickerEndpoints[Number(selectedEndpointIndex)].permission}</code>
                       </p>
                     )}
                   </div>
@@ -1122,22 +1291,10 @@ export function ApiRunnerPage({ configs, running, logs, traces = [], liveStats =
                   </label>
                   <select
                     value={projectId}
-                    onChange={(e) => {
-                      const id = e.target.value;
-                      const prof = profiles.find((p) => p.id === id) || null;
-                      setProjectId(id);
-                      if (prof) {
-                        // A project brings its own login type and steps; the environment decides which URLs fill in.
-                        const lt = prof.loginType === 'email' ? 'email' : 'otp';
-                        const useProf = envName !== 'ui' && prof ? { ...prof, environments: { dev: (prof.environments || {})[envName] } } : null;
-                        setLoginType(lt);
-                        setSteps(lt === 'email' ? createEmailLoginSteps(useProf) : createOtpLoginSteps(useProf));
-                      } else if (loginType) {
-                        setSteps(loginType === 'email' ? createEmailLoginSteps(null) : createOtpLoginSteps(null));
-                      }
-                    }}
+                    onChange={(e) => handleProjectChange(e.target.value)}
                     className="w-full rounded-xl border border-slate-300 dark:border-white/10 bg-white dark:bg-[#0B1020] text-slate-900 dark:text-white px-3.5 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500"
                   >
+                    <option value="">Select project</option>
                     {profiles.map((p) => (
                       <option key={p.id} value={p.id}>
                         {p.name}
@@ -1151,20 +1308,95 @@ export function ApiRunnerPage({ configs, running, logs, traces = [], liveStats =
                   </label>
                   <select
                     value={envName}
-                    onChange={(e) => {
-                      const next = e.target.value;
-                      setEnvName(next);
-                      if (loginType) {
-                        const useProf = next !== 'ui' && activeProfile ? { ...activeProfile, environments: { dev: (activeProfile.environments || {})[next] } } : null;
-                        setSteps(loginType === 'email' ? createEmailLoginSteps(useProf) : createOtpLoginSteps(useProf));
-                      }
-                    }}
-                    className="w-full rounded-xl border border-slate-300 dark:border-white/10 bg-white dark:bg-[#0B1020] text-slate-900 dark:text-white px-3.5 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    onChange={(e) => handleEnvChange(e.target.value)}
+                    disabled={!projectId}
+                        title={projectId ? undefined : "Select a project first"}
+                        className="w-full rounded-xl border border-slate-300 dark:border-white/10 bg-white dark:bg-[#0B1020] text-slate-900 dark:text-white px-3.5 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed"
                   >
-                    <option value="dev">Dev (from profile)</option>
-                    <option value="uat">UAT (from profile)</option>
+                    <option value="">{projectId ? 'Select environment' : 'Select a project first'}</option>
+                    {ENVIRONMENTS.map((env) => {
+                      const st = envOptionState(env.id);
+                      return (
+                        <option key={env.id} value={env.id} disabled={st.disabled}>
+                          {env.label} (from project){st.note}
+                        </option>
+                      );
+                    })}
                     <option value="ui">Type the URL yourself</option>
                   </select>
+                </div>
+              </div>
+
+              {profilesError && (
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-red-50 dark:bg-red-500/10 text-red-700 dark:text-red-300 text-xs px-4 py-2.5">
+                  <span>{profilesError}</span>
+                  <button type="button" onClick={loadProfiles} className="px-3 py-1 rounded-lg border border-red-300 dark:border-red-400/40 font-bold cursor-pointer">
+                    Retry
+                  </button>
+                </div>
+              )}
+              {!profilesError && projectId && !activeProfile && profiles.length > 0 && (
+                <div className="rounded-xl bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-300 text-xs px-4 py-2.5">
+                  The selected project was removed. Choose another project.
+                </div>
+              )}
+              {activeProfile && envName && envName !== 'ui' && !(activeProfile.environments || {})[envName] && (
+                <div className="rounded-xl bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-300 text-xs px-4 py-2.5">
+                  This project has no URL saved for {envName}. Add it under Projects, or choose another environment.
+                </div>
+              )}
+              {activeProfile && (
+                <div className="rounded-xl border border-indigo-200/60 dark:border-indigo-400/20 bg-indigo-50/60 dark:bg-indigo-500/5 px-4 py-2.5 text-xs text-slate-600 dark:text-slate-300 flex flex-wrap gap-x-5 gap-y-1">
+                  <span>
+                    <b>{activeProfile.name}</b> settings:
+                  </span>
+                  <span>Login: {activeProfile.loginType === 'email' ? 'Email & password' : 'OTP (mobile)'}</span>
+                  <span>
+                    Token: {{ bearer: 'Bearer header', cookie: 'Cookie', session: 'Backend session' }[activeProfile.tokenHandling] || 'Bearer header'}
+                  </span>
+                  <span className="font-mono">
+                    {!envName ? 'Choose an environment to fill the steps' : envName === 'ui' ? 'URL: type it yourself' : `${envName}: ${(activeProfile.environments || {})[envName]?.baseUrl || 'no URL saved'}`}
+                  </span>
+                  <span>Endpoints: {pickerEndpoints.length}</span>
+                  <span className="text-slate-400">Change these under Projects in the side menu.</span>
+                </div>
+              )}
+
+              <div className="space-y-2">
+                <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Token handling</div>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  {[
+                    { id: 'bearer', label: 'Bearer header', hint: 'Token from the login response, sent as Authorization: Bearer', ready: true },
+                    { id: 'cookie', label: 'Cookie', hint: 'Cookies set by the login, sent back as the Cookie header', ready: true },
+                    { id: 'session', label: 'Backend session', hint: 'Session cookie set by the backend. For a CSRF token, add it in Extract Variables and a header', ready: true },
+                  ].map((opt) => {
+                    const active = tokenHandling === opt.id;
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        disabled={!opt.ready}
+                        aria-pressed={active}
+                        onClick={() => {
+                          if (!opt.ready || tokenHandling === opt.id) return;
+                          setTokenHandling(opt.id);
+                          setSteps((prev) => applyTokenHandling(prev, opt.id));
+                        }}
+                        className={`text-left rounded-xl border px-4 py-3 transition ${
+                          opt.ready ? 'cursor-pointer' : 'cursor-not-allowed opacity-50'
+                        } ${
+                          active
+                            ? 'border-indigo-500 bg-indigo-600/10 ring-2 ring-indigo-500/40'
+                            : 'border-slate-200 dark:border-white/10 bg-white dark:bg-white/5'
+                        }`}
+                      >
+                        <div className={`text-sm font-bold ${active ? 'text-indigo-600 dark:text-indigo-300' : 'text-slate-800 dark:text-slate-100'}`}>
+                          {opt.label}
+                        </div>
+                        <div className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{opt.hint}</div>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 
@@ -1192,7 +1424,7 @@ export function ApiRunnerPage({ configs, running, logs, traces = [], liveStats =
                           onClick={() => {
                             if (loginType === opt.id) return;
                             setLoginType(opt.id);
-                            setSteps(opt.id === 'email' ? createEmailLoginSteps(stepProfile) : createOtpLoginSteps(stepProfile));
+                            setSteps(applyTokenHandling(opt.id === 'email' ? createEmailLoginSteps(stepProfile) : createOtpLoginSteps(stepProfile), tokenHandling || 'bearer'));
                           }}
                           className={`text-left rounded-xl border px-4 py-3 transition cursor-pointer ${
                             active
@@ -1210,15 +1442,33 @@ export function ApiRunnerPage({ configs, running, logs, traces = [], liveStats =
                   </div>
                   {loginType && (
                     <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-200/70 dark:border-slate-800">
-                      <label className="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-300 cursor-pointer">
-                        <input
-                          type="checkbox"
-                          checked={hasRefreshStep}
-                          onChange={(e) => toggleRefreshStep(e.target.checked)}
-                          className="rounded"
-                        />
-                        Include refresh-token step (optional)
-                      </label>
+                      <div className="flex flex-col gap-2">
+                        <label className="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-300 cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={hasRefreshStep}
+                            onChange={(e) => toggleRefreshStep(e.target.checked)}
+                            className="rounded"
+                          />
+                          Include refresh-token step (optional)
+                        </label>
+                        <label className="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-300 cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={loginOnce}
+                            onChange={(e) => setLoginOnce(e.target.checked)}
+                            className="rounded"
+                          />
+                          Login once per user, then repeat only the steps that need auth (for timed tests)
+                        </label>
+                        {loginOnce && (
+                          <div className="text-[11px] text-slate-500 dark:text-slate-400 max-w-xl">
+                            Each user logs in (one OTP) in the first iteration only. The login steps are skipped afterwards.
+                            Access tokens last 15 minutes, so turn on the refresh-token step for runs longer than that;
+                            it then runs again about every 10 minutes.
+                          </div>
+                        )}
+                      </div>
                       <button
                         type="button"
                         onClick={() => setSteps((prev) => [...prev, createEmptyStep(prev.length + 1)])}
