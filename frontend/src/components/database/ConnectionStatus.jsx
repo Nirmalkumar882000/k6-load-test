@@ -14,15 +14,15 @@ export function ConnectionStatus({ result }) {
       </div>
       {result.connected ? (
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-          <div className="rounded-xl bg-slate-100/70 dark:bg-slate-900/70 p-3">
+          <div className="rounded-xl bg-slate-100/70 dark:bg-[#101f47]/70 p-3">
             <div className="text-slate-500 dark:text-slate-400">Engine</div>
             <div className="font-bold text-slate-900 dark:text-white uppercase mt-0.5">{result.type}</div>
           </div>
-          <div className="rounded-xl bg-slate-100/70 dark:bg-slate-900/70 p-3">
+          <div className="rounded-xl bg-slate-100/70 dark:bg-[#101f47]/70 p-3">
             <div className="text-slate-500 dark:text-slate-400">{t('multidb.connLatency')}</div>
             <div className="font-bold text-emerald-500 mt-0.5">{result.latencyMs} ms</div>
           </div>
-          <div className="rounded-xl bg-slate-100/70 dark:bg-slate-900/70 p-3">
+          <div className="rounded-xl bg-slate-100/70 dark:bg-[#101f47]/70 p-3">
             <div className="text-slate-500 dark:text-slate-400">{t('multidb.dbVersion')}</div>
             <div className="font-mono text-[11px] font-semibold text-slate-800 dark:text-slate-200 truncate mt-0.5" title={result.version}>
               {result.version}

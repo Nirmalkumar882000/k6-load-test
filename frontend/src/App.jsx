@@ -23,6 +23,7 @@ import {
   Shield,
   BookOpen,
   FolderPlus,
+  Gauge,
 } from 'lucide-react';
 import { ApiRunnerPage } from './components/ApiRunnerPage.jsx';
 import { TestGuidePage } from './components/TestGuidePage.jsx';
@@ -33,6 +34,7 @@ import { ReportsBrowserPage } from './components/ReportsBrowserPage.jsx';
 import { RateLimitManagerPage } from './components/RateLimitManagerPage.jsx';
 import { ProjectsPage } from './components/ProjectsPage.jsx';
 import { LanguageSwitcher } from './components/LanguageSwitcher.jsx';
+import { PageIntro } from './components/PageIntro.jsx';
 
 export default function App() {
   const { t, i18n } = useTranslation();
@@ -56,32 +58,43 @@ export default function App() {
   const [completedRunId, setCompletedRunId] = useState(null);
   const [requestedScenario, setRequestedScenario] = useState(null);
 
+  const RESULT_TABS = ['results', 'history', 'reports'];
+
   const NAV_SECTIONS = [
     {
-      group: t('nav.loadTesting'),
+      group: `1. ${t('nav.groupSetup')}`,
       items: [
-        { id: 'runner', label: t('nav.runner'), icon: PlayCircle },
-        { id: 'projects', label: 'Projects', icon: FolderPlus },
-        { id: 'guide', label: t('nav.testGuide'), icon: BookOpen },
+        { id: 'projects', label: t('nav.projects'), icon: FolderPlus },
+        { id: 'database', label: t('nav.database'), icon: Database },
       ],
     },
     {
-      group: t('nav.analyticsReports'),
+      group: `2. ${t('nav.groupRun')}`,
       items: [
-        { id: 'results', label: t('nav.results'), icon: Activity },
-        { id: 'history', label: t('nav.history'), icon: History },
-        { id: 'reports', label: 'Reports', icon: FolderOpen },
+        { id: 'runner', label: t('nav.runnerShort'), icon: PlayCircle },
+        { id: 'ratelimit', label: t('nav.ratelimitShort'), icon: Gauge },
       ],
     },
     {
-      group: t('nav.dataDatabase'),
-      items: [{ id: 'database', label: t('nav.database'), icon: Database }],
+      group: `3. ${t('nav.groupResults')}`,
+      items: [{ id: 'results', label: t('nav.resultsHub'), icon: Activity, matches: RESULT_TABS }],
+    },
+    {
+      group: t('nav.groupHelp'),
+      items: [{ id: 'guide', label: t('nav.testGuide'), icon: BookOpen }],
     },
   ];
 
+  const RESULT_TAB_META = [
+    { id: 'results', label: t('nav.results'), icon: Activity },
+    { id: 'history', label: t('nav.history'), icon: History },
+    { id: 'reports', label: t('nav.reports'), icon: FolderOpen },
+  ];
+
   const PAGE_TITLES = {
+    reports: { title: t('pages.reportsTitle'), subtitle: t('pages.reportsSub') },
     runner: { title: t('pages.runnerTitle'), subtitle: t('pages.runnerSub') },
-    projects: { title: 'Projects', subtitle: 'Create projects, set their environment URLs and add their API endpoints' },
+    projects: { title: t('pages.projectsTitle'), subtitle: t('pages.projectsSub') },
     guide: { title: t('pages.testGuideTitle'), subtitle: t('pages.testGuideSub') },
     ratelimit: { title: t('pages.ratelimitTitle'), subtitle: t('pages.ratelimitSub') },
     results: { title: t('pages.resultsTitle'), subtitle: t('pages.resultsSub') },
@@ -216,7 +229,7 @@ export default function App() {
   const userCount = configs?.users?.count ?? 0;
 
   return (
-    <div className="min-h-screen flex bg-[#F4F6FA] dark:bg-[#0A0F1E] text-slate-900 dark:text-slate-100 transition-colors duration-300">
+    <div className="min-h-screen flex app-bg bg-[#F4F6FA] dark:bg-[#0d1a3a] text-slate-900 dark:text-slate-100 transition-colors duration-300">
       {mobileMenuOpen && (
         <div
           className="fixed inset-0 z-40 bg-slate-950/70 backdrop-blur-sm md:hidden"
@@ -227,7 +240,7 @@ export default function App() {
       <aside
         className={`fixed inset-y-0 left-0 z-50 md:sticky md:top-0 md:h-screen overflow-y-auto ${mobileMenuOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'
           } ${sidebarCollapsed ? 'md:w-20' : 'w-68'
-          } bg-[#0b0f24]/95 backdrop-blur-xl text-slate-100 flex flex-col justify-between border-r border-indigo-500/20 transition-all duration-200 shrink-0 print:hidden`}
+          } app-sidebar bg-[#0c1836]/95 backdrop-blur-xl text-slate-100 flex flex-col justify-between border-r border-indigo-500/20 transition-all duration-200 shrink-0 print:hidden`}
       >
         <div>
           <div className="h-16 px-4 flex items-center justify-between border-b border-white/10">
@@ -267,7 +280,7 @@ export default function App() {
                 <div className="space-y-1">
                   {sec.items.map((item) => {
                     const Icon = item.icon;
-                    const active = tab === item.id;
+                    const active = item.matches ? item.matches.includes(tab) : tab === item.id;
                     return (
                       <button
                         key={item.id}
@@ -314,7 +327,7 @@ export default function App() {
       </aside>
 
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="h-16 bg-white/80 dark:bg-[#0b0f24]/80 backdrop-blur-xl border-b border-slate-200/80 dark:border-indigo-500/20 px-4 sm:px-6 flex items-center justify-between gap-2 sticky top-0 z-20 print:hidden">
+        <header className="app-header h-16 bg-white/80 dark:bg-[#0c1836]/80 backdrop-blur-xl border-b border-slate-200/80 dark:border-indigo-500/20 px-4 sm:px-6 flex items-center justify-between gap-2 sticky top-0 z-20 print:hidden">
           <div className="flex items-center gap-3 min-w-0">
             <button
               onClick={() => setMobileMenuOpen(true)}
@@ -349,7 +362,7 @@ export default function App() {
             <button
               onClick={() => setDarkMode((d) => !d)}
               title={darkMode ? t('header.switchLight') : t('header.switchDark')}
-              className="p-2 rounded-full border border-slate-200 dark:border-indigo-500/25 bg-white dark:bg-slate-900/80 text-slate-700 dark:text-indigo-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition"
+              className="p-2 rounded-full border border-slate-200 dark:border-indigo-500/25 bg-white dark:bg-[#101f47]/80 text-slate-700 dark:text-indigo-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition"
             >
               {darkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
             </button>
@@ -360,7 +373,7 @@ export default function App() {
                 loadHistory();
               }}
               title={t('header.refresh')}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-slate-200 dark:border-indigo-500/25 bg-white dark:bg-slate-900/80 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-slate-200 dark:border-indigo-500/25 bg-white dark:bg-[#101f47]/80 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
             >
               <RefreshCw className="w-3.5 h-3.5" /> <span className="hidden xl:inline">{t('header.refresh')}</span>
             </button>
@@ -391,6 +404,33 @@ export default function App() {
               exit={{ opacity: 0, y: -6 }}
               transition={{ duration: 0.2 }}
             >
+              <PageIntro
+                key={`intro-${RESULT_TABS.includes(tab) ? 'results' : tab}`}
+                id={RESULT_TABS.includes(tab) ? 'results' : tab}
+                text={t(`intro.${RESULT_TABS.includes(tab) ? 'results' : tab}`, { defaultValue: '' })}
+                nextLabel={['projects', 'database', 'ratelimit'].includes(tab) ? t('intro.toProjects') : null}
+                onNext={() => setTab('runner')}
+              />
+              {RESULT_TABS.includes(tab) && (
+                <div className="mb-5 inline-flex items-center gap-1 p-1 rounded-xl bg-white dark:bg-[#101f47]/80 border border-slate-200 dark:border-indigo-500/20 shadow-sm">
+                  {RESULT_TAB_META.map((rt) => {
+                    const RIcon = rt.icon;
+                    const on = tab === rt.id;
+                    return (
+                      <button
+                        key={rt.id}
+                        onClick={() => setTab(rt.id)}
+                        className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition ${on
+                          ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow'
+                          : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                          }`}
+                      >
+                        <RIcon className="w-4 h-4" /> {rt.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
               {tab === 'runner' && (
                 <ApiRunnerPage
                   configs={configs}
@@ -419,7 +459,7 @@ export default function App() {
                   }}
                 />
               )}
-              {tab === 'results' && <ResultsDashboardPage report={activeReport} darkMode={darkMode} />}
+              {tab === 'results' && <ResultsDashboardPage report={activeReport} darkMode={darkMode} onStartTest={() => setTab('runner')} />}
               {tab === 'ratelimit' && <RateLimitManagerPage />}
               {tab === 'database' && <DatabaseSeedPage configs={configs} onRefreshConfigs={loadConfigs} />}
               {tab === 'reports' && <ReportsBrowserPage />}

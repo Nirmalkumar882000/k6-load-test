@@ -125,7 +125,7 @@ export default function DatabaseTestResults({
               max={200}
               value={concurrentUsers}
               onChange={(e) => setConcurrentUsers(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-[#0B1020] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-[#0c1a40] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
             />
           </div>
           <div>
@@ -138,7 +138,7 @@ export default function DatabaseTestResults({
               max={100}
               value={iterations}
               onChange={(e) => setIterations(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-[#0B1020] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-[#0c1a40] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
             />
           </div>
           <div>
@@ -151,7 +151,7 @@ export default function DatabaseTestResults({
               max={1000}
               value={batchSize}
               onChange={(e) => setBatchSize(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-[#0B1020] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-[#0c1a40] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
             />
           </div>
         </div>

@@ -12,7 +12,7 @@ export function LanguageSwitcher() {
   const current = i18n.language && i18n.language.startsWith('ta') ? 'ta' : 'en';
 
   return (
-    <div className="inline-flex items-center gap-1 rounded-full border border-slate-200 dark:border-indigo-500/25 bg-white dark:bg-slate-900/80 px-2 py-1 shadow-sm">
+    <div className="inline-flex items-center gap-1 rounded-full border border-slate-200 dark:border-indigo-500/25 bg-white dark:bg-[#101f47]/80 px-2 py-1 shadow-sm">
       <Globe className="w-3.5 h-3.5 text-indigo-500 hidden sm:inline ml-1" />
       {LANGUAGES.map((lang) => (
         <button

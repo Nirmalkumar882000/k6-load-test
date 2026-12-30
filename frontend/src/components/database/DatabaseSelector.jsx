@@ -30,7 +30,7 @@ export function DatabaseSelector({ selectedType, onSelect }) {
               <span className={`w-9 h-9 rounded-xl bg-gradient-to-br ${db.accent} flex items-center justify-center text-white shadow`}>
                 <Database className="w-4 h-4" />
               </span>
-              <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-slate-200/70 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+              <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-slate-200/70 dark:bg-[#18295a] text-slate-700 dark:text-slate-300">
                 {db.badge}
               </span>
             </div>

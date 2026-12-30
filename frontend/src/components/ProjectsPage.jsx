@@ -187,13 +187,13 @@ function friendlyError(err, fallback) {
 }
 
 const inputCls =
-  'w-full rounded-xl border border-slate-300 dark:border-white/10 bg-white dark:bg-[#0B1020] text-slate-900 dark:text-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500';
+  'w-full rounded-xl border border-slate-300 dark:border-white/10 bg-white dark:bg-[#0c1a40] text-slate-900 dark:text-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500';
 const monoCls = `${inputCls} font-mono text-xs`;
 const labelCls = 'block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5';
 
 function Section({ number, icon: Icon, title, subtitle, done = false, children }) {
   return (
-    <section className="rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0F1629] shadow-sm overflow-hidden">
+    <section className="rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#122450] shadow-sm overflow-hidden">
       <div className="flex items-center gap-3 px-5 py-3.5 border-b border-slate-100 dark:border-white/5 bg-slate-50/80 dark:bg-white/[0.03]">
         <span
           className={`inline-flex items-center justify-center w-7 h-7 rounded-full text-xs font-bold shrink-0 ${
@@ -1087,7 +1087,7 @@ export function ProjectsPage() {
             </div>
           </Section>
 
-          <div className="sticky bottom-0 -mx-5 md:-mx-6 -mb-5 md:-mb-6 px-5 md:px-6 py-3 space-y-2 rounded-b-2xl border-t border-slate-200 dark:border-white/10 bg-white/95 dark:bg-[#0A0F1E]/95 backdrop-blur">
+          <div className="sticky bottom-0 -mx-5 md:-mx-6 -mb-5 md:-mb-6 px-5 md:px-6 py-3 space-y-2 rounded-b-2xl border-t border-slate-200 dark:border-white/10 bg-white/95 dark:bg-[#0d1a3a]/95 backdrop-blur">
           {error && (
             <div className="rounded-xl bg-red-50 dark:bg-red-500/10 text-red-700 dark:text-red-300 text-xs font-semibold px-4 py-2.5">{error}</div>
           )}

@@ -353,7 +353,7 @@ export function RateLimitManagerPage() {
 
         <div className="overflow-x-auto rounded-xl border border-slate-200/70 dark:border-white/10">
           <table className="w-full text-left text-xs">
-            <thead className="bg-slate-100/90 dark:bg-slate-900/90 text-slate-600 dark:text-slate-400 uppercase">
+            <thead className="bg-slate-100/90 dark:bg-[#101f47]/90 text-slate-600 dark:text-slate-400 uppercase">
               <tr>
                 <th className="px-3 py-2.5">Endpoint</th>
                 <th className="px-3 py-2.5">Mode</th>

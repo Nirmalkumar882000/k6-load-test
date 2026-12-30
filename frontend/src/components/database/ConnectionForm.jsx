@@ -103,7 +103,7 @@ export function ConnectionForm({
       )}
 
       <div className="flex flex-wrap gap-2 pt-1">
-        <button type="button" onClick={onTest} disabled={busy} className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 dark:bg-slate-800 text-white text-xs font-semibold hover:bg-slate-800">
+        <button type="button" onClick={onTest} disabled={busy} className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 dark:bg-[#18295a] text-white text-xs font-semibold hover:bg-slate-800">
           <CheckCircle2 className="w-3.5 h-3.5" /> {t('database.testConnection')}
         </button>
         <button type="button" onClick={onSave} disabled={busy} className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-purple-600 text-white text-xs font-semibold shadow-md shadow-indigo-500/20">

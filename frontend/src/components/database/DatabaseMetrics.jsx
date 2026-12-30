@@ -16,7 +16,7 @@ export function DatabaseMetrics({ metrics }) {
           { k: 'Idle', v: metrics.idleConnections ?? 'N/A' },
           { k: 'Utilization', v: metrics.utilizationPercent !== null && metrics.utilizationPercent !== undefined ? `${metrics.utilizationPercent}%` : 'N/A' },
         ].map((m) => (
-          <div key={m.k} className="rounded-xl bg-slate-100/70 dark:bg-slate-900/70 p-3">
+          <div key={m.k} className="rounded-xl bg-slate-100/70 dark:bg-[#101f47]/70 p-3">
             <div className="text-[11px] text-slate-500 dark:text-slate-400">{m.k}</div>
             <div className="text-base font-bold text-slate-900 dark:text-white mt-0.5">{m.v}</div>
           </div>

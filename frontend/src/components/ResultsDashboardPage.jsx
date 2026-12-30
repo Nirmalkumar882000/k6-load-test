@@ -24,18 +24,52 @@ import {
   Activity,
   Gauge,
   Users,
+  XCircle,
+  MinusCircle,
+  LayoutGrid,
+  BarChart3,
+  Timer,
+  Server,
+  Lightbulb,
 } from 'lucide-react';
 import { StatusBadge } from './StatusBadge.jsx';
-import { HeroIllustration } from './HeroIllustration.jsx';
 
-export function ResultsDashboardPage({ report, darkMode = true }) {
+// "Throughput FAIL: Expected >= 9 RPS ..." -> { name, status, detail }
+function parseVerdictReason(reason) {
+  const m = String(reason).match(/^(.*?)\s+(PASS|FAIL|WARNING|NOT COLLECTED)\s*:\s*([\s\S]*)$/i);
+  if (!m) return null;
+  return { name: m[1], status: m[2].toUpperCase(), detail: m[3] };
+}
+
+const REASON_STYLE = {
+  PASS: { Icon: CheckCircle2, cls: 'text-emerald-500' },
+  FAIL: { Icon: XCircle, cls: 'text-rose-500' },
+  WARNING: { Icon: AlertTriangle, cls: 'text-amber-500' },
+  'NOT COLLECTED': { Icon: MinusCircle, cls: 'text-slate-400' },
+};
+
+const KPI_BORDER = { PASS: '#10b981', FAIL: '#f43f5e', WARNING: '#f59e0b' };
+
+export function ResultsDashboardPage({ report, darkMode = true, onStartTest = null }) {
   const { t, i18n } = useTranslation();
   const numFmt = new Intl.NumberFormat(i18n.language || 'en');
+  const [userFilter, setUserFilter] = useState('ALL');
+  const [userSearch, setUserSearch] = useState('');
+  const [resultTab, setResultTab] = useState('overview');
 
   if (!report) {
     return (
-      <div className="glass-card rounded-2xl p-12 text-center text-slate-500 dark:text-slate-400">
-        {t('results.noReport')}
+      <div className="glass-card rounded-2xl p-12 text-center text-slate-500 dark:text-slate-400 space-y-4">
+        <div>{t('results.noReport')}</div>
+        {onStartTest && (
+          <button
+            type="button"
+            onClick={onStartTest}
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-sm font-semibold text-white shadow"
+          >
+            Go to Test Runner and start a test
+          </button>
+        )}
       </div>
     );
   }
@@ -60,8 +94,6 @@ export function ResultsDashboardPage({ report, darkMode = true }) {
     users: [],
   };
 
-  const [userFilter, setUserFilter] = useState('ALL');
-  const [userSearch, setUserSearch] = useState('');
 
   const filteredUsers = (us.users || []).filter((u) => {
     if (userFilter === 'PASS' && u.failCount > 0) return false;
@@ -112,30 +144,46 @@ export function ResultsDashboardPage({ report, darkMode = true }) {
 
   const kpiCards = [
     { k: t('results.totalRequests'), v: numFmt.format(tp.totalRequests || 0), accent: 'text-indigo-500 bg-indigo-500/10 border-indigo-500/20', Icon: Box },
-    { k: t('results.successRate'), v: `${tp.successRatePercent}%`, accent: 'text-emerald-500 bg-emerald-500/10 border-emerald-500/20', Icon: CheckCircle2 },
-    { k: t('results.actualRps'), v: `${tp.actualRps} RPS`, accent: 'text-amber-500 bg-amber-500/10 border-amber-500/20', Icon: Zap },
+    { k: t('results.successRate'), v: `${tp.successRatePercent}%`, accent: 'text-emerald-500 bg-emerald-500/10 border-emerald-500/20', Icon: CheckCircle2, status: v.errorRateStatus },
+    { k: t('results.actualRps'), v: `${tp.actualRps} RPS`, accent: 'text-amber-500 bg-amber-500/10 border-amber-500/20', Icon: Zap, status: v.throughputStatus },
     { k: t('results.successfulRps'), v: `${tp.successfulRps} RPS`, accent: 'text-sky-500 bg-sky-500/10 border-sky-500/20', Icon: Trophy },
     { k: t('results.avgResponse'), v: `${rt.avgMs} ms`, accent: 'text-blue-500 bg-blue-500/10 border-blue-500/20', Icon: Activity },
-    { k: t('results.p95Latency'), v: `${rt.p95Ms} ms`, accent: 'text-teal-500 bg-teal-500/10 border-teal-500/20', Icon: Gauge },
-    { k: t('results.peakVus'), v: `${cc.peakActiveVUs} / ${cc.peakConcurrentReqs}`, accent: 'text-purple-500 bg-purple-500/10 border-purple-500/20', Icon: Users },
-    { k: t('results.errorRate'), v: `${tp.errorRatePercent}%`, accent: 'text-rose-500 bg-rose-500/10 border-rose-500/20', Icon: AlertTriangle },
+    { k: t('results.p95Latency'), v: `${rt.p95Ms} ms`, accent: 'text-teal-500 bg-teal-500/10 border-teal-500/20', Icon: Gauge, status: v.responseTimeStatus },
+    { k: t('results.peakVus'), v: `${cc.peakActiveVUs} / ${cc.peakConcurrentReqs}`, accent: 'text-purple-500 bg-purple-500/10 border-purple-500/20', Icon: Users, status: v.concurrencyStatus },
+    { k: t('results.errorRate'), v: `${tp.errorRatePercent}%`, accent: 'text-rose-500 bg-rose-500/10 border-rose-500/20', Icon: AlertTriangle, status: v.errorRateStatus },
   ];
 
   const translatedVerdict = t(`status.${String(v.overallResult || '').toUpperCase()}`, { defaultValue: v.overallResult });
+
+  const hasRateLimit = Boolean(report.rateLimitAnalysis);
+  const resultTabs = [
+    { id: 'overview', label: t('results.tabOverview', { defaultValue: 'Overview' }), Icon: LayoutGrid },
+    { id: 'charts', label: t('results.tabCharts', { defaultValue: 'Charts' }), Icon: BarChart3 },
+    { id: 'users', label: t('results.tabUsers', { defaultValue: 'Users' }), Icon: Users, dot: us.usersFailed > 0 ? 'bg-rose-500' : null },
+    { id: 'requests', label: t('results.tabRequests', { defaultValue: 'Requests & Timing' }), Icon: Timer },
+    ...(hasRateLimit ? [{ id: 'ratelimit', label: t('results.tabRateLimit', { defaultValue: 'Rate Limit' }), Icon: Gauge, dot: report.rateLimitAnalysis.total429 > 0 ? 'bg-amber-500' : null }] : []),
+    { id: 'infra', label: t('results.tabInfra', { defaultValue: 'Infra & DB' }), Icon: Server },
+    { id: 'insights', label: t('results.tabInsights', { defaultValue: 'Insights' }), Icon: Lightbulb, dot: (v.bottlenecks || []).length > 0 ? 'bg-rose-500' : null },
+  ];
+  // Inactive panels stay mounted (charts keep their size, and the PDF export still prints everything)
+  // but are moved off-screen on the page.
+  const panelCls = (id) =>
+    resultTab === id
+      ? 'space-y-6'
+      : 'space-y-6 fixed -left-[99999px] top-0 w-[1100px] pointer-events-none print:static print:left-auto print:w-auto print:pointer-events-auto';
 
   return (
     <div className="print-report-root space-y-6">
       <motion.div
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
-        className="print-hero relative overflow-hidden bg-gradient-to-r from-[#131130] via-[#231d5b] to-[#3b1578] text-white rounded-2xl p-6 shadow-xl border border-indigo-400/20 flex items-center justify-between gap-6"
+        className="print-hero relative overflow-hidden bg-gradient-to-r from-[#0f2150] via-[#163573] to-[#1d4ba0] text-white rounded-2xl p-6 shadow-xl border border-indigo-400/20 flex items-center justify-between gap-6"
       >
         <div className="min-w-0 flex-1 space-y-2">
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-block px-3 py-0.5 rounded-full bg-white/10 border border-white/15 text-[10px] font-bold uppercase tracking-widest text-indigo-200">
               {t('results.reportBadge')}
             </span>
-            <StatusBadge status={v.overallResult} />
           </div>
           <h2 className="text-lg sm:text-2xl font-extrabold text-white tracking-tight truncate">
             {ti.apiName}
@@ -188,244 +236,394 @@ export function ResultsDashboardPage({ report, darkMode = true }) {
           </div>
         </div>
 
-        <HeroIllustration />
-      </motion.div>
-
-      <motion.div
-        initial={{ opacity: 0, y: 8 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.05 }}
-        className={`rounded-2xl border p-5 backdrop-blur-xl ${
-          v.overallResult === 'PASS'
-            ? 'bg-emerald-500/10 border-emerald-500/30'
-            : v.overallResult === 'FAIL'
-            ? 'bg-rose-500/10 border-rose-500/30'
-            : 'bg-amber-500/10 border-amber-500/30'
-        }`}
-      >
-        <div className="flex items-center justify-between mb-2">
-          <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
-            <AlertTriangle className="w-4 h-4 text-rose-500" />
-            {t('results.verdictTitle', { verdict: translatedVerdict })}
-          </h3>
-          <StatusBadge status={v.overallResult} />
-        </div>
-        <ul className="space-y-1 text-xs text-slate-700 dark:text-slate-200 list-disc list-inside">
-          {(v.verdictReasons && v.verdictReasons.length > 0 ? v.verdictReasons : []).map((reason, idx) => (
-            <li key={idx}>{reason}</li>
-          ))}
-        </ul>
-      </motion.div>
-
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {kpiCards.map((card, i) => {
-          const Icon = card.Icon;
-          return (
-            <motion.div
-              key={card.k}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: i * 0.03 }}
-              whileHover={{ y: -2 }}
-              className="glass-card rounded-2xl p-4 transition-shadow hover:shadow-lg"
+        <div className="hidden md:flex flex-col items-end gap-3 shrink-0">
+          <div className="text-right">
+            <div className="text-[10px] font-bold uppercase tracking-widest text-indigo-200/80">
+              {t('results.overallVerdict', { defaultValue: 'Overall result' })}
+            </div>
+            <div
+              className={`text-4xl font-black tracking-tight ${
+                v.overallResult === 'PASS' ? 'text-emerald-300' : v.overallResult === 'FAIL' ? 'text-rose-300' : 'text-amber-300'
+              }`}
             >
-              <div className="flex items-center justify-between">
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                  {card.k}
-                </span>
-                <span className={`w-8 h-8 rounded-xl border flex items-center justify-center ${card.accent}`}>
-                  <Icon className="w-4 h-4" />
-                </span>
+              {translatedVerdict}
+            </div>
+          </div>
+          <div className="grid grid-cols-3 gap-2 text-center">
+            {[
+              { k: t('results.duration'), v: `${ti.durationSeconds ?? 0}s` },
+              { k: t('results.testTypeShort', { defaultValue: 'Type' }), v: String(ti.testType || 'load') },
+              { k: 'VUs', v: `${ti.configuredVUs ?? 0}` },
+            ].map((x) => (
+              <div key={x.k} className="rounded-xl bg-white/10 border border-white/15 px-3 py-1.5">
+                <div className="text-[10px] uppercase tracking-wider text-indigo-200/80">{x.k}</div>
+                <div className="text-sm font-bold text-white capitalize">{x.v}</div>
               </div>
-              <div className="text-2xl font-extrabold text-slate-900 dark:text-white mt-2.5 tracking-tight">
-                {card.v}
-              </div>
-            </motion.div>
-          );
-        })}
+            ))}
+          </div>
+        </div>
+      </motion.div>
+
+      <div
+        role="tablist"
+        aria-label={t('results.tabsLabel', { defaultValue: 'Result sections' })}
+        className="print:hidden flex flex-wrap gap-1.5 p-1.5 rounded-2xl border border-slate-200 dark:border-white/10 bg-white/70 dark:bg-white/[0.03]"
+      >
+        {resultTabs.map(({ id, label, Icon, dot }) => (
+          <button
+            key={id}
+            type="button"
+            role="tab"
+            aria-selected={resultTab === id}
+            onClick={() => setResultTab(id)}
+            className={`relative inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition cursor-pointer ${
+              resultTab === id
+                ? 'bg-blue-600 text-white shadow'
+                : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5'
+            }`}
+          >
+            <Icon className="w-4 h-4" />
+            {label}
+            {dot && <span className={`w-2 h-2 rounded-full ${dot}`} />}
+          </button>
+        ))}
       </div>
 
-      <div className="glass-card rounded-2xl p-6">
-        <h3 className="text-base font-bold text-slate-900 dark:text-white mb-3">{t('results.fastSlowTitle')}</h3>
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead className="bg-slate-100/80 dark:bg-slate-900/70 text-slate-600 dark:text-slate-400 uppercase">
-              <tr>
-                <th className="px-3 py-2.5 rounded-l-lg">{t('results.colApi')}</th>
-                <th className="px-3 py-2.5">{t('results.colExpectedAvg')}</th>
-                <th className="px-3 py-2.5">{t('results.colActualAvg')}</th>
-                <th className="px-3 py-2.5">{t('results.colDelta')}</th>
-                <th className="px-3 py-2.5">P50</th>
-                <th className="px-3 py-2.5">P95 (SLA)</th>
-                <th className="px-3 py-2.5">P99</th>
-                <th className="px-3 py-2.5">{t('results.colSpeed')}</th>
-                <th className="px-3 py-2.5 rounded-r-lg">{t('results.colVerdict')}</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-200/70 dark:divide-slate-800">
-              {fastSlowRows.map((row, idx) => (
-                <tr key={idx} className="hover:bg-indigo-50/40 dark:hover:bg-indigo-950/30 transition-colors">
-                  <td className="px-3 py-3 font-semibold text-slate-900 dark:text-slate-100">
-                    {row.apiName} <span className="text-slate-400 font-mono">({row.method})</span>
-                  </td>
-                  <td className="px-3 py-3">{row.expectedAvgMs} ms</td>
-                  <td className="px-3 py-3 font-bold">{row.actualAvgMs} ms</td>
-                  <td className={`px-3 py-3 font-semibold ${row.deltaAvgMs <= 0 ? 'text-emerald-500' : 'text-rose-500'}`}>
-                    {row.deltaAvgMs > 0
-                      ? t('results.slower', { ms: row.deltaAvgMs })
-                      : t('results.faster', { ms: row.deltaAvgMs })}
-                  </td>
-                  <td className="px-3 py-3">{row.p50Ms} ms</td>
-                  <td className="px-3 py-3">{row.p95Ms} ms <span className="text-slate-400">/ {row.expectedP95Ms} ms</span></td>
-                  <td className="px-3 py-3">{row.p99Ms} ms</td>
-                  <td className="px-3 py-3"><StatusBadge status={row.speedStatus} /></td>
-                  <td className="px-3 py-3"><StatusBadge status={row.slaVerdict} /></td>
+      <div
+        role="tabpanel"
+        aria-hidden={resultTab !== 'overview'}
+        inert={resultTab !== 'overview' ? '' : undefined}
+        className={panelCls('overview')}
+      >
+        <motion.div
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.05 }}
+          className={`rounded-2xl border p-5 backdrop-blur-xl ${
+            v.overallResult === 'PASS'
+              ? 'bg-emerald-500/10 border-emerald-500/30'
+              : v.overallResult === 'FAIL'
+              ? 'bg-rose-500/10 border-rose-500/30'
+              : 'bg-amber-500/10 border-amber-500/30'
+          }`}
+        >
+          <div className="flex items-center justify-between mb-2">
+            <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
+              <AlertTriangle className="w-4 h-4 text-rose-500" />
+              {t('results.verdictTitle', { verdict: translatedVerdict })}
+            </h3>
+          </div>
+          <ul className="space-y-2 text-xs text-slate-700 dark:text-slate-200">
+            {(v.verdictReasons && v.verdictReasons.length > 0 ? v.verdictReasons : []).map((reason, idx) => {
+              const p = parseVerdictReason(reason);
+              if (!p) {
+                return (
+                  <li key={idx} className="flex items-start gap-2">
+                    <MinusCircle className="w-4 h-4 mt-0.5 shrink-0 text-slate-400" />
+                    <span>{reason}</span>
+                  </li>
+                );
+              }
+              const { Icon, cls } = REASON_STYLE[p.status] || REASON_STYLE['NOT COLLECTED'];
+              return (
+                <li key={idx} className="flex items-start gap-2.5">
+                  <Icon className={`w-4 h-4 mt-0.5 shrink-0 ${cls}`} />
+                  <span>
+                    <strong className="text-slate-900 dark:text-white">{p.name}</strong>
+                    <span className={`ml-2 text-[10px] font-bold uppercase tracking-wider ${cls}`}>{p.status}</span>
+                    <span className="block text-slate-600 dark:text-slate-300">{p.detail}</span>
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        </motion.div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {kpiCards.map((card, i) => {
+            const Icon = card.Icon;
+            return (
+              <motion.div
+                key={card.k}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: i * 0.03 }}
+                whileHover={{ y: -2 }}
+                className="glass-card rounded-2xl p-4 transition-shadow hover:shadow-lg"
+                style={
+                  KPI_BORDER[String(card.status || '').toUpperCase()]
+                    ? { borderLeftWidth: 4, borderLeftColor: KPI_BORDER[String(card.status).toUpperCase()] }
+                    : undefined
+                }
+              >
+                <div className="flex items-center justify-between">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                    {card.k}
+                  </span>
+                  <span className={`w-8 h-8 rounded-xl border flex items-center justify-center ${card.accent}`}>
+                    <Icon className="w-4 h-4" />
+                  </span>
+                </div>
+                <div className="text-2xl font-extrabold text-slate-900 dark:text-white mt-2.5 tracking-tight">
+                  {card.v}
+                </div>
+              </motion.div>
+            );
+          })}
+        </div>
+
+        <div className="glass-card rounded-2xl p-6">
+          <h3 className="text-base font-bold text-slate-900 dark:text-white mb-3">{t('results.fastSlowTitle')}</h3>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead className="bg-slate-100/80 dark:bg-[#101f47]/70 text-slate-600 dark:text-slate-400 uppercase">
+                <tr>
+                  <th className="px-3 py-2.5 rounded-l-lg">{t('results.colApi')}</th>
+                  <th className="px-3 py-2.5">{t('results.colExpectedAvg')}</th>
+                  <th className="px-3 py-2.5">{t('results.colActualAvg')}</th>
+                  <th className="px-3 py-2.5">{t('results.colDelta')}</th>
+                  <th className="px-3 py-2.5">P50</th>
+                  <th className="px-3 py-2.5">P95 (SLA)</th>
+                  <th className="px-3 py-2.5">P99</th>
+                  <th className="px-3 py-2.5">{t('results.colSpeed')}</th>
+                  <th className="px-3 py-2.5 rounded-r-lg">{t('results.colVerdict')}</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody className="divide-y divide-slate-200/70 dark:divide-slate-800">
+                {fastSlowRows.map((row, idx) => (
+                  <tr key={idx} className="hover:bg-indigo-50/40 dark:hover:bg-indigo-950/30 transition-colors">
+                    <td className="px-3 py-3 font-semibold text-slate-900 dark:text-slate-100">
+                      {row.apiName} <span className="text-slate-400 font-mono">({row.method})</span>
+                    </td>
+                    <td className="px-3 py-3">{row.expectedAvgMs} ms</td>
+                    <td className="px-3 py-3 font-bold">{row.actualAvgMs} ms</td>
+                    <td className={`px-3 py-3 font-semibold ${row.deltaAvgMs <= 0 ? 'text-emerald-500' : 'text-rose-500'}`}>
+                      {row.deltaAvgMs > 0
+                        ? t('results.slower', { ms: row.deltaAvgMs })
+                        : t('results.faster', { ms: row.deltaAvgMs })}
+                    </td>
+                    <td className="px-3 py-3">{row.p50Ms} ms</td>
+                    <td className="px-3 py-3">{row.p95Ms} ms <span className="text-slate-400">/ {row.expectedP95Ms} ms</span></td>
+                    <td className="px-3 py-3">{row.p99Ms} ms</td>
+                    <td className="px-3 py-3"><StatusBadge status={row.speedStatus} /></td>
+                    <td className="px-3 py-3"><StatusBadge status={row.slaVerdict} /></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div className="glass-card rounded-2xl p-6">
+          <h3 className="text-base font-bold text-slate-900 dark:text-white mb-3">{t('results.expectedVsActualTitle')}</h3>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead className="bg-slate-100/80 dark:bg-[#101f47]/70 text-slate-600 dark:text-slate-400 uppercase">
+                <tr>
+                  <th className="px-3 py-2.5 rounded-l-lg">{t('results.colMetric')}</th>
+                  <th className="px-3 py-2.5">{t('results.colExpectedTarget')}</th>
+                  <th className="px-3 py-2.5">{t('results.colActualMeasured')}</th>
+                  <th className="px-3 py-2.5 rounded-r-lg">{t('results.colStatus')}</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-200/70 dark:divide-slate-800">
+                <tr>
+                  <td className="px-3 py-2.5">{t('results.configuredVUs')}</td>
+                  <td className="px-3 py-2.5">{ti.configuredVUs ?? 0} VUs</td>
+                  <td className="px-3 py-2.5 font-semibold">{ti.configuredVUs ?? 0} VUs</td>
+                  <td className="px-3 py-2.5"><StatusBadge status="PASS" /></td>
+                </tr>
+                <tr>
+                  <td className="px-3 py-2.5">{t('results.concurrentUsers')}</td>
+                  <td className="px-3 py-2.5">{tg.targetConcurrentUsers ?? ti.configuredVUs ?? t('results.notConfigured')} VUs</td>
+                  <td className="px-3 py-2.5 font-semibold">{cc.peakActiveVUs ?? 0} VUs</td>
+                  <td className="px-3 py-2.5"><StatusBadge status={v.concurrencyStatus} /></td>
+                </tr>
+                <tr>
+                  <td className="px-3 py-2.5">{t('results.usersPassed')}</td>
+                  <td className="px-3 py-2.5">{us.collected ? `${us.uniqueUsersTested} (100%)` : t('results.notConfigured')}</td>
+                  <td className="px-3 py-2.5 font-semibold text-emerald-500">
+                    {us.collected ? `${us.usersPassed} (${us.userSuccessRatePct}%)` : t('results.notCollected')}
+                  </td>
+                  <td className="px-3 py-2.5"><StatusBadge status={!us.collected ? 'NOT COLLECTED' : us.usersFailed === 0 ? 'PASS' : 'FAIL'} /></td>
+                </tr>
+                <tr>
+                  <td className="px-3 py-2.5">{t('results.usersFailed')}</td>
+                  <td className="px-3 py-2.5">0 (0%)</td>
+                  <td className="px-3 py-2.5 font-semibold text-rose-500">
+                    {us.collected ? `${us.usersFailed} (${us.userFailureRatePct}%)` : t('results.notCollected')}
+                  </td>
+                  <td className="px-3 py-2.5"><StatusBadge status={!us.collected ? 'NOT COLLECTED' : us.usersFailed === 0 ? 'PASS' : 'FAIL'} /></td>
+                </tr>
+                <tr>
+                  <td className="px-3 py-2.5">{t('results.totalRequests')}</td>
+                  <td className="px-3 py-2.5">&gt; 0</td>
+                  <td className="px-3 py-2.5 font-semibold">{numFmt.format(tp.totalRequests || 0)}</td>
+                  <td className="px-3 py-2.5"><StatusBadge status={(tp.totalRequests || 0) > 0 ? 'PASS' : 'FAIL'} /></td>
+                </tr>
+                <tr>
+                  <td className="px-3 py-2.5">{t('results.successfulRequests')}</td>
+                  <td className="px-3 py-2.5">{numFmt.format(tp.totalRequests || 0)} ({tp.successRatePercent}%)</td>
+                  <td className="px-3 py-2.5 font-semibold text-emerald-500">{numFmt.format(tp.successfulRequests || 0)}</td>
+                  <td className="px-3 py-2.5"><StatusBadge status={(tp.failedRequests || 0) === 0 ? 'PASS' : 'WARNING'} /></td>
+                </tr>
+                <tr>
+                  <td className="px-3 py-2.5">{t('results.failedRequests')}</td>
+                  <td className="px-3 py-2.5">0</td>
+                  <td className="px-3 py-2.5 font-semibold text-rose-500">{numFmt.format(tp.failedRequests || 0)}</td>
+                  <td className="px-3 py-2.5"><StatusBadge status={(tp.failedRequests || 0) === 0 ? 'PASS' : 'FAIL'} /></td>
+                </tr>
+                <tr>
+                  <td className="px-3 py-2.5">{t('results.requestsPerSec')}</td>
+                  <td className="px-3 py-2.5">{tg.targetRps ?? t('results.notConfigured')}</td>
+                  <td className="px-3 py-2.5 font-semibold">{tp.actualRps} RPS ({tp.successfulRps} RPS)</td>
+                  <td className="px-3 py-2.5"><StatusBadge status={v.throughputStatus} /></td>
+                </tr>
+                <tr>
+                  <td className="px-3 py-2.5">{t('results.avgResponse')}</td>
+                  <td className="px-3 py-2.5">&lt; {report.thresholds?.api?.avgMs ?? 500} ms</td>
+                  <td className="px-3 py-2.5 font-semibold">{rt.avgMs} ms</td>
+                  <td className="px-3 py-2.5"><StatusBadge status={(tp.totalRequests > 0 && tp.successfulRequests === 0) ? 'FAIL' : (rt.avgMs <= (report.thresholds?.api?.avgMs ?? 500) ? 'PASS' : 'FAIL')} /></td>
+                </tr>
+                <tr>
+                  <td className="px-3 py-2.5">{t('results.maxResponseTime')}</td>
+                  <td className="px-3 py-2.5">&lt; {report.thresholds?.api?.p99Ms ?? 2000} ms</td>
+                  <td className="px-3 py-2.5 font-semibold">{rt.maxMs} ms</td>
+                  <td className="px-3 py-2.5"><StatusBadge status={(tp.totalRequests > 0 && tp.successfulRequests === 0) ? 'FAIL' : (rt.maxMs <= (report.thresholds?.api?.p99Ms ?? 2000) ? 'PASS' : 'WARNING')} /></td>
+                </tr>
+                <tr>
+                  <td className="px-3 py-2.5">{t('results.p95p99')}</td>
+                  <td className="px-3 py-2.5">&lt; {report.thresholds?.api?.p95Ms} / {report.thresholds?.api?.p99Ms} ms</td>
+                  <td className="px-3 py-2.5 font-semibold">{rt.p95Ms} / {rt.p99Ms} ms</td>
+                  <td className="px-3 py-2.5"><StatusBadge status={v.responseTimeStatus} /></td>
+                </tr>
+                <tr>
+                  <td className="px-3 py-2.5">{t('results.errorRate')}</td>
+                  <td className="px-3 py-2.5">&lt; {report.thresholds?.api?.errorRatePercent}%</td>
+                  <td className="px-3 py-2.5 font-semibold">{tp.errorRatePercent}%</td>
+                  <td className="px-3 py-2.5"><StatusBadge status={v.errorRateStatus} /></td>
+                </tr>
+                <tr>
+                  <td className="px-3 py-2.5">{t('results.pgTitle')}</td>
+                  <td className="px-3 py-2.5">COLLECTED</td>
+                  <td className="px-3 py-2.5 font-semibold">{db.status === 'COLLECTED' ? `${db.peakConnections}/${db.maxConnections} (${db.maxConnectionUtilizationPct}%)` : db.status}</td>
+                  <td className="px-3 py-2.5"><StatusBadge status={db.status} /></td>
+                </tr>
+                <tr>
+                  <td className="px-3 py-2.5">{t('results.dockerTitle')}</td>
+                  <td className="px-3 py-2.5">COLLECTED</td>
+                  <td className="px-3 py-2.5 font-semibold">{inf.status === 'COLLECTED' ? `CPU ${inf.backendMaxCpuPct}% / RAM ${inf.backendMaxMemPct}%` : inf.status}</td>
+                  <td className="px-3 py-2.5"><StatusBadge status={inf.status} /></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
 
-      <div className="glass-card rounded-2xl p-6 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h3 className="text-base font-bold text-slate-900 dark:text-white">{t('results.userSummaryTitle')}</h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400">{t('results.userSummarySub')}</p>
+      <div
+        role="tabpanel"
+        aria-hidden={resultTab !== 'charts'}
+        inert={resultTab !== 'charts' ? '' : undefined}
+        className={panelCls('charts')}
+      >
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div className="glass-card rounded-2xl p-5">
+            <h4 className="text-sm font-bold text-slate-900 dark:text-white mb-3">{t('results.chartVus')}</h4>
+            <div className="h-60">
+              <ResponsiveContainer width="100%" height="100%">
+                <LineChart data={k6Series}>
+                  <CartesianGrid stroke={gridStroke} strokeDasharray="3 3" />
+                  <XAxis dataKey="time" stroke={axisColor} fontSize={11} />
+                  <YAxis stroke={axisColor} fontSize={11} />
+                  <Tooltip contentStyle={tooltipStyle} />
+                  <Legend />
+                  <Line type="monotone" dataKey="vus" name="VUs" stroke="#6366f1" strokeWidth={2.2} dot={false} />
+                  <Line type="monotone" dataKey="concurrentReqs" name="Concurrent Reqs" stroke="#38bdf8" strokeWidth={2.2} dot={false} />
+                </LineChart>
+              </ResponsiveContainer>
+            </div>
           </div>
-          <span className="text-xs font-semibold px-3 py-1 rounded-full bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 border border-indigo-500/25">
-            {credentialModeLabel}
-          </span>
+
+          <div className="glass-card rounded-2xl p-5">
+            <h4 className="text-sm font-bold text-slate-900 dark:text-white mb-3">{t('results.chartRps')}</h4>
+            <div className="h-60">
+              <ResponsiveContainer width="100%" height="100%">
+                <LineChart data={k6Series}>
+                  <CartesianGrid stroke={gridStroke} strokeDasharray="3 3" />
+                  <XAxis dataKey="time" stroke={axisColor} fontSize={11} />
+                  <YAxis stroke={axisColor} fontSize={11} />
+                  <Tooltip contentStyle={tooltipStyle} />
+                  <Legend />
+                  <Line type="monotone" dataKey="rps" name="Total RPS" stroke="#38bdf8" strokeWidth={2.2} dot={false} />
+                  <Line type="monotone" dataKey="successRps" name="Success RPS" stroke="#10b981" strokeWidth={2.2} dot={false} />
+                  <Line type="monotone" dataKey="failedRps" name="Failed RPS" stroke="#f43f5e" strokeWidth={2.2} dot={false} />
+                </LineChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+
+          <div className="glass-card rounded-2xl p-5">
+            <h4 className="text-sm font-bold text-slate-900 dark:text-white mb-3">{t('results.chartLatency')}</h4>
+            <div className="h-60">
+              <ResponsiveContainer width="100%" height="100%">
+                <LineChart data={k6Series}>
+                  <CartesianGrid stroke={gridStroke} strokeDasharray="3 3" />
+                  <XAxis dataKey="time" stroke={axisColor} fontSize={11} />
+                  <YAxis stroke={axisColor} fontSize={11} />
+                  <Tooltip contentStyle={tooltipStyle} />
+                  <Legend />
+                  <Line type="monotone" dataKey="avgDurationMs" name="Avg (ms)" stroke="#a855f7" strokeWidth={2.2} dot={false} />
+                  <Line type="monotone" dataKey="p95DurationMs" name="P95 (ms)" stroke="#f59e0b" strokeWidth={2.2} dot={false} />
+                </LineChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+
+          <div className="glass-card rounded-2xl p-5">
+            <h4 className="text-sm font-bold text-slate-900 dark:text-white mb-3">{t('results.chartStatus')}</h4>
+            <div className="h-60">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={statusBars}>
+                  <CartesianGrid stroke={gridStroke} strokeDasharray="3 3" />
+                  <XAxis dataKey="name" stroke={axisColor} fontSize={11} />
+                  <YAxis stroke={axisColor} fontSize={11} />
+                  <Tooltip contentStyle={tooltipStyle} />
+                  <Bar dataKey="count" name="HTTP" fill="#6366f1" radius={[6, 6, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 text-xs">
-          <div className="rounded-xl bg-slate-100/80 dark:bg-white/[0.03] border border-slate-200/70 dark:border-white/10 p-3">
-            <div className="text-slate-500 dark:text-slate-400">{t('results.configuredVsActualVUs')}</div>
-            <div className="text-base font-bold text-slate-900 dark:text-white mt-0.5">
-              {ti.configuredVUs ?? 0} / <span className="text-indigo-500">{cc.peakActiveVUs ?? 0}</span>
-            </div>
-          </div>
-          <div className="rounded-xl bg-slate-100/80 dark:bg-white/[0.03] border border-slate-200/70 dark:border-white/10 p-3">
-            <div className="text-slate-500 dark:text-slate-400">{t('results.uniqueUsersTested')}</div>
-            <div className="text-base font-bold text-slate-900 dark:text-white mt-0.5">
-              {us.collected ? numFmt.format(us.uniqueUsersTested) : t('results.notCollected')}
-            </div>
-          </div>
-          <div className="rounded-xl bg-slate-100/80 dark:bg-white/[0.03] border border-slate-200/70 dark:border-white/10 p-3">
-            <div className="text-slate-500 dark:text-slate-400">{t('results.usersPassed')}</div>
-            <div className="text-base font-bold text-emerald-600 dark:text-emerald-400 mt-0.5">
-              {us.collected ? `${numFmt.format(us.usersPassed)} (${us.userSuccessRatePct}%)` : '-'}
-            </div>
-          </div>
-          <div className="rounded-xl bg-slate-100/80 dark:bg-white/[0.03] border border-slate-200/70 dark:border-white/10 p-3">
-            <div className="text-slate-500 dark:text-slate-400">{t('results.usersFailed')}</div>
-            <div className={`text-base font-bold mt-0.5 ${us.usersFailed > 0 ? 'text-rose-500' : 'text-slate-700 dark:text-slate-300'}`}>
-              {us.collected ? `${numFmt.format(us.usersFailed)} (${us.userFailureRatePct}%)` : '-'}
-            </div>
-          </div>
-          <div className="rounded-xl bg-slate-100/80 dark:bg-white/[0.03] border border-slate-200/70 dark:border-white/10 p-3">
-            <div className="text-slate-500 dark:text-slate-400">{t('results.totalRequests')}</div>
-            <div className="text-base font-bold text-slate-900 dark:text-white mt-0.5">
-              {numFmt.format(tp.totalRequests || 0)}
-            </div>
-          </div>
-          <div className="rounded-xl bg-slate-100/80 dark:bg-white/[0.03] border border-slate-200/70 dark:border-white/10 p-3">
-            <div className="text-slate-500 dark:text-slate-400">{t('results.reqSuccessVsFail')}</div>
-            <div className="text-base font-bold mt-0.5">
-              <span className="text-emerald-500">{numFmt.format(tp.successfulRequests || 0)}</span>
-              {' / '}
-              <span className="text-rose-500">{numFmt.format(tp.failedRequests || 0)}</span>
-            </div>
-          </div>
-        </div>
-
-        {report.authSummary && (
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 text-xs pt-2 border-t border-slate-200/70 dark:border-white/10">
-            <div className="rounded-xl bg-slate-50 dark:bg-white/[0.02] p-2.5">
-              <div className="text-[10px] text-slate-500 dark:text-slate-400">Logins Passed</div>
-              <div className="font-mono font-bold text-emerald-500 mt-0.5">{report.authSummary.loginsSuccess ?? 0}</div>
-            </div>
-            <div className="rounded-xl bg-slate-50 dark:bg-white/[0.02] p-2.5">
-              <div className="text-[10px] text-slate-500 dark:text-slate-400">Logins Failed</div>
-              <div className="font-mono font-bold text-rose-500 mt-0.5">{report.authSummary.loginsFailed ?? 0}</div>
-            </div>
-            <div className="rounded-xl bg-slate-50 dark:bg-white/[0.02] p-2.5">
-              <div className="text-[10px] text-slate-500 dark:text-slate-400">Token Refreshes</div>
-              <div className="font-mono font-bold text-indigo-500 mt-0.5">{report.authSummary.tokenRefreshes ?? 0}</div>
-            </div>
-            <div className="rounded-xl bg-slate-50 dark:bg-white/[0.02] p-2.5">
-              <div className="text-[10px] text-slate-500 dark:text-slate-400">Refresh Failures</div>
-              <div className="font-mono font-bold text-rose-500 mt-0.5">{report.authSummary.refreshFailures ?? 0}</div>
-            </div>
-            <div className="rounded-xl bg-slate-50 dark:bg-white/[0.02] p-2.5">
-              <div className="text-[10px] text-slate-500 dark:text-slate-400">401 Unauthorized</div>
-              <div className="font-mono font-bold text-amber-500 mt-0.5">{report.authSummary.unauthorized401 ?? 0}</div>
-            </div>
-            <div className="rounded-xl bg-slate-50 dark:bg-white/[0.02] p-2.5">
-              <div className="text-[10px] text-slate-500 dark:text-slate-400">403 Forbidden</div>
-              <div className="font-mono font-bold text-rose-500 mt-0.5">{report.authSummary.forbidden403 ?? 0}</div>
-            </div>
-          </div>
-        )}
-
-        {(us.users || []).length > 0 && (
-          <div className="space-y-3 pt-2">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                {t('results.userWiseStatusTitle')} ({filteredUsers.length})
-              </h4>
-              <div className="flex flex-wrap items-center gap-2">
-                <input
-                  type="text"
-                  value={userSearch}
-                  onChange={(e) => setUserSearch(e.target.value)}
-                  placeholder={t('results.searchUserPlaceholder')}
-                  className="px-3 py-1 rounded-lg text-xs bg-white dark:bg-[#0B1020] border border-slate-300 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                />
-                {['ALL', 'PASS', 'FAIL'].map((f) => (
-                  <button
-                    key={f}
-                    type="button"
-                    onClick={() => setUserFilter(f)}
-                    className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold cursor-pointer border ${
-                      userFilter === f
-                        ? 'bg-indigo-600 text-white border-indigo-500'
-                        : 'bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-white/10'
-                    }`}
-                  >
-                    {f}
-                  </button>
-                ))}
-              </div>
-            </div>
-
+        {k6Series.length > 0 && (
+          <div className="glass-card rounded-2xl p-6 space-y-3">
+            <h3 className="text-base font-bold text-slate-900 dark:text-white">{t('results.secondBySecondTitle')}</h3>
             <div className="print-expand overflow-x-auto max-h-72 overflow-y-auto rounded-xl border border-slate-200/70 dark:border-white/10">
               <table className="w-full text-left text-xs">
-                <thead className="bg-slate-100/90 dark:bg-slate-900/90 text-slate-600 dark:text-slate-400 uppercase sticky top-0">
+                <thead className="bg-slate-100/90 dark:bg-[#101f47]/90 text-slate-600 dark:text-slate-400 uppercase sticky top-0">
                   <tr>
-                    <th className="px-3 py-2">{t('results.colUserAccount')}</th>
-                    <th className="px-3 py-2">VU</th>
-                    <th className="px-3 py-2">{t('results.colReqsSent')}</th>
-                    <th className="px-3 py-2">{t('results.colPassFail')}</th>
-                    <th className="px-3 py-2">{t('results.colStatus')}</th>
-                    <th className="px-3 py-2">{t('results.colLoginStatus')}</th>
+                    <th className="px-3 py-2">{t('results.colTimeSec')}</th>
+                    <th className="px-3 py-2">{t('results.colThreadsVus')}</th>
+                    <th className="px-3 py-2">{t('results.concurrentReqs')}</th>
+                    <th className="px-3 py-2">Total RPS</th>
+                    <th className="px-3 py-2">Success RPS</th>
+                    <th className="px-3 py-2">Failed RPS</th>
                     <th className="px-3 py-2">Avg (ms)</th>
-                    <th className="px-3 py-2">{t('results.colErrorDetails')}</th>
+                    <th className="px-3 py-2">P95 (ms)</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-200/70 dark:divide-slate-800">
-                  {filteredUsers.slice(0, 200).map((u, idx) => (
+                <tbody className="divide-y divide-slate-200/70 dark:divide-slate-800 font-mono">
+                  {k6Series.map((row, idx) => (
                     <tr key={idx} className="hover:bg-slate-50 dark:hover:bg-white/[0.02]">
-                      <td className="px-3 py-2 font-mono font-semibold text-slate-900 dark:text-white">{u.account}</td>
-                      <td className="px-3 py-2 font-mono">VU-{u.vu}</td>
-                      <td className="px-3 py-2 font-mono">{u.requestsSent}</td>
-                      <td className="px-3 py-2 font-mono">
-                        <span className="text-emerald-500">{u.successCount}</span> / <span className="text-rose-500">{u.failCount}</span>
-                      </td>
-                      <td className="px-3 py-2 font-mono">{u.lastStatus}</td>
-                      <td className="px-3 py-2"><StatusBadge status={u.loginStatus === 'PARTIAL' ? 'WARNING' : u.loginStatus} /></td>
-                      <td className="px-3 py-2 font-mono">{u.avgDurationMs} ms</td>
-                      <td className="px-3 py-2 font-mono text-[11px] text-rose-500 dark:text-rose-300 break-all">{u.errorDetails}</td>
+                      <td className="px-3 py-2 font-semibold">{row.time}</td>
+                      <td className="px-3 py-2 text-indigo-600 dark:text-indigo-400 font-bold">{row.vus}</td>
+                      <td className="px-3 py-2">{row.concurrentReqs}</td>
+                      <td className="px-3 py-2">{row.rps}</td>
+                      <td className="px-3 py-2 text-emerald-600 dark:text-emerald-400">{row.successRps}</td>
+                      <td className={`px-3 py-2 ${row.failedRps > 0 ? 'text-rose-500 font-bold' : ''}`}>{row.failedRps}</td>
+                      <td className="px-3 py-2">{row.avgDurationMs}</td>
+                      <td className="px-3 py-2">{row.p95DurationMs}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -435,480 +633,454 @@ export function ResultsDashboardPage({ report, darkMode = true }) {
         )}
       </div>
 
-      <div className="glass-card rounded-2xl p-6">
-        <h3 className="text-base font-bold text-slate-900 dark:text-white mb-3">{t('results.expectedVsActualTitle')}</h3>
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead className="bg-slate-100/80 dark:bg-slate-900/70 text-slate-600 dark:text-slate-400 uppercase">
-              <tr>
-                <th className="px-3 py-2.5 rounded-l-lg">{t('results.colMetric')}</th>
-                <th className="px-3 py-2.5">{t('results.colExpectedTarget')}</th>
-                <th className="px-3 py-2.5">{t('results.colActualMeasured')}</th>
-                <th className="px-3 py-2.5 rounded-r-lg">{t('results.colStatus')}</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-200/70 dark:divide-slate-800">
-              <tr>
-                <td className="px-3 py-2.5">{t('results.configuredVUs')}</td>
-                <td className="px-3 py-2.5">{ti.configuredVUs ?? 0} VUs</td>
-                <td className="px-3 py-2.5 font-semibold">{ti.configuredVUs ?? 0} VUs</td>
-                <td className="px-3 py-2.5"><StatusBadge status="PASS" /></td>
-              </tr>
-              <tr>
-                <td className="px-3 py-2.5">{t('results.concurrentUsers')}</td>
-                <td className="px-3 py-2.5">{tg.targetConcurrentUsers ?? ti.configuredVUs ?? t('results.notConfigured')} VUs</td>
-                <td className="px-3 py-2.5 font-semibold">{cc.peakActiveVUs ?? 0} VUs</td>
-                <td className="px-3 py-2.5"><StatusBadge status={v.concurrencyStatus} /></td>
-              </tr>
-              <tr>
-                <td className="px-3 py-2.5">{t('results.usersPassed')}</td>
-                <td className="px-3 py-2.5">{us.collected ? `${us.uniqueUsersTested} (100%)` : t('results.notConfigured')}</td>
-                <td className="px-3 py-2.5 font-semibold text-emerald-500">
-                  {us.collected ? `${us.usersPassed} (${us.userSuccessRatePct}%)` : t('results.notCollected')}
-                </td>
-                <td className="px-3 py-2.5"><StatusBadge status={!us.collected ? 'NOT COLLECTED' : us.usersFailed === 0 ? 'PASS' : 'FAIL'} /></td>
-              </tr>
-              <tr>
-                <td className="px-3 py-2.5">{t('results.usersFailed')}</td>
-                <td className="px-3 py-2.5">0 (0%)</td>
-                <td className="px-3 py-2.5 font-semibold text-rose-500">
-                  {us.collected ? `${us.usersFailed} (${us.userFailureRatePct}%)` : t('results.notCollected')}
-                </td>
-                <td className="px-3 py-2.5"><StatusBadge status={!us.collected ? 'NOT COLLECTED' : us.usersFailed === 0 ? 'PASS' : 'FAIL'} /></td>
-              </tr>
-              <tr>
-                <td className="px-3 py-2.5">{t('results.totalRequests')}</td>
-                <td className="px-3 py-2.5">&gt; 0</td>
-                <td className="px-3 py-2.5 font-semibold">{numFmt.format(tp.totalRequests || 0)}</td>
-                <td className="px-3 py-2.5"><StatusBadge status={(tp.totalRequests || 0) > 0 ? 'PASS' : 'FAIL'} /></td>
-              </tr>
-              <tr>
-                <td className="px-3 py-2.5">{t('results.successfulRequests')}</td>
-                <td className="px-3 py-2.5">{numFmt.format(tp.totalRequests || 0)} ({tp.successRatePercent}%)</td>
-                <td className="px-3 py-2.5 font-semibold text-emerald-500">{numFmt.format(tp.successfulRequests || 0)}</td>
-                <td className="px-3 py-2.5"><StatusBadge status={(tp.failedRequests || 0) === 0 ? 'PASS' : 'WARNING'} /></td>
-              </tr>
-              <tr>
-                <td className="px-3 py-2.5">{t('results.failedRequests')}</td>
-                <td className="px-3 py-2.5">0</td>
-                <td className="px-3 py-2.5 font-semibold text-rose-500">{numFmt.format(tp.failedRequests || 0)}</td>
-                <td className="px-3 py-2.5"><StatusBadge status={(tp.failedRequests || 0) === 0 ? 'PASS' : 'FAIL'} /></td>
-              </tr>
-              <tr>
-                <td className="px-3 py-2.5">{t('results.requestsPerSec')}</td>
-                <td className="px-3 py-2.5">{tg.targetRps ?? t('results.notConfigured')}</td>
-                <td className="px-3 py-2.5 font-semibold">{tp.actualRps} RPS ({tp.successfulRps} RPS)</td>
-                <td className="px-3 py-2.5"><StatusBadge status={v.throughputStatus} /></td>
-              </tr>
-              <tr>
-                <td className="px-3 py-2.5">{t('results.avgResponse')}</td>
-                <td className="px-3 py-2.5">&lt; {report.thresholds?.api?.avgMs ?? 500} ms</td>
-                <td className="px-3 py-2.5 font-semibold">{rt.avgMs} ms</td>
-                <td className="px-3 py-2.5"><StatusBadge status={(tp.totalRequests > 0 && tp.successfulRequests === 0) ? 'FAIL' : (rt.avgMs <= (report.thresholds?.api?.avgMs ?? 500) ? 'PASS' : 'FAIL')} /></td>
-              </tr>
-              <tr>
-                <td className="px-3 py-2.5">{t('results.maxResponseTime')}</td>
-                <td className="px-3 py-2.5">&lt; {report.thresholds?.api?.p99Ms ?? 2000} ms</td>
-                <td className="px-3 py-2.5 font-semibold">{rt.maxMs} ms</td>
-                <td className="px-3 py-2.5"><StatusBadge status={(tp.totalRequests > 0 && tp.successfulRequests === 0) ? 'FAIL' : (rt.maxMs <= (report.thresholds?.api?.p99Ms ?? 2000) ? 'PASS' : 'WARNING')} /></td>
-              </tr>
-              <tr>
-                <td className="px-3 py-2.5">{t('results.p95p99')}</td>
-                <td className="px-3 py-2.5">&lt; {report.thresholds?.api?.p95Ms} / {report.thresholds?.api?.p99Ms} ms</td>
-                <td className="px-3 py-2.5 font-semibold">{rt.p95Ms} / {rt.p99Ms} ms</td>
-                <td className="px-3 py-2.5"><StatusBadge status={v.responseTimeStatus} /></td>
-              </tr>
-              <tr>
-                <td className="px-3 py-2.5">{t('results.errorRate')}</td>
-                <td className="px-3 py-2.5">&lt; {report.thresholds?.api?.errorRatePercent}%</td>
-                <td className="px-3 py-2.5 font-semibold">{tp.errorRatePercent}%</td>
-                <td className="px-3 py-2.5"><StatusBadge status={v.errorRateStatus} /></td>
-              </tr>
-              <tr>
-                <td className="px-3 py-2.5">{t('results.pgTitle')}</td>
-                <td className="px-3 py-2.5">COLLECTED</td>
-                <td className="px-3 py-2.5 font-semibold">{db.status === 'COLLECTED' ? `${db.peakConnections}/${db.maxConnections} (${db.maxConnectionUtilizationPct}%)` : db.status}</td>
-                <td className="px-3 py-2.5"><StatusBadge status={db.status} /></td>
-              </tr>
-              <tr>
-                <td className="px-3 py-2.5">{t('results.dockerTitle')}</td>
-                <td className="px-3 py-2.5">COLLECTED</td>
-                <td className="px-3 py-2.5 font-semibold">{inf.status === 'COLLECTED' ? `CPU ${inf.backendMaxCpuPct}% / RAM ${inf.backendMaxMemPct}%` : inf.status}</td>
-                <td className="px-3 py-2.5"><StatusBadge status={inf.status} /></td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="glass-card rounded-2xl p-5">
-          <h4 className="text-sm font-bold text-slate-900 dark:text-white mb-3">{t('results.chartVus')}</h4>
-          <div className="h-60">
-            <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={k6Series}>
-                <CartesianGrid stroke={gridStroke} strokeDasharray="3 3" />
-                <XAxis dataKey="time" stroke={axisColor} fontSize={11} />
-                <YAxis stroke={axisColor} fontSize={11} />
-                <Tooltip contentStyle={tooltipStyle} />
-                <Legend />
-                <Line type="monotone" dataKey="vus" name="VUs" stroke="#6366f1" strokeWidth={2.2} dot={false} />
-                <Line type="monotone" dataKey="concurrentReqs" name="Concurrent Reqs" stroke="#38bdf8" strokeWidth={2.2} dot={false} />
-              </LineChart>
-            </ResponsiveContainer>
-          </div>
-        </div>
-
-        <div className="glass-card rounded-2xl p-5">
-          <h4 className="text-sm font-bold text-slate-900 dark:text-white mb-3">{t('results.chartRps')}</h4>
-          <div className="h-60">
-            <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={k6Series}>
-                <CartesianGrid stroke={gridStroke} strokeDasharray="3 3" />
-                <XAxis dataKey="time" stroke={axisColor} fontSize={11} />
-                <YAxis stroke={axisColor} fontSize={11} />
-                <Tooltip contentStyle={tooltipStyle} />
-                <Legend />
-                <Line type="monotone" dataKey="rps" name="Total RPS" stroke="#38bdf8" strokeWidth={2.2} dot={false} />
-                <Line type="monotone" dataKey="successRps" name="Success RPS" stroke="#10b981" strokeWidth={2.2} dot={false} />
-                <Line type="monotone" dataKey="failedRps" name="Failed RPS" stroke="#f43f5e" strokeWidth={2.2} dot={false} />
-              </LineChart>
-            </ResponsiveContainer>
-          </div>
-        </div>
-
-        <div className="glass-card rounded-2xl p-5">
-          <h4 className="text-sm font-bold text-slate-900 dark:text-white mb-3">{t('results.chartLatency')}</h4>
-          <div className="h-60">
-            <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={k6Series}>
-                <CartesianGrid stroke={gridStroke} strokeDasharray="3 3" />
-                <XAxis dataKey="time" stroke={axisColor} fontSize={11} />
-                <YAxis stroke={axisColor} fontSize={11} />
-                <Tooltip contentStyle={tooltipStyle} />
-                <Legend />
-                <Line type="monotone" dataKey="avgDurationMs" name="Avg (ms)" stroke="#a855f7" strokeWidth={2.2} dot={false} />
-                <Line type="monotone" dataKey="p95DurationMs" name="P95 (ms)" stroke="#f59e0b" strokeWidth={2.2} dot={false} />
-              </LineChart>
-            </ResponsiveContainer>
-          </div>
-        </div>
-
-        <div className="glass-card rounded-2xl p-5">
-          <h4 className="text-sm font-bold text-slate-900 dark:text-white mb-3">{t('results.chartStatus')}</h4>
-          <div className="h-60">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={statusBars}>
-                <CartesianGrid stroke={gridStroke} strokeDasharray="3 3" />
-                <XAxis dataKey="name" stroke={axisColor} fontSize={11} />
-                <YAxis stroke={axisColor} fontSize={11} />
-                <Tooltip contentStyle={tooltipStyle} />
-                <Bar dataKey="count" name="HTTP" fill="#6366f1" radius={[6, 6, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div className="glass-card rounded-2xl p-5">
-          <div className="flex items-center justify-between mb-2">
-            <h4 className="text-sm font-bold text-slate-900 dark:text-white">{t('results.pgTitle')}</h4>
-            <StatusBadge status={db.status} />
-          </div>
-          {db.status === 'COLLECTED' ? (
-            <div className="grid grid-cols-2 gap-2 text-xs text-slate-700 dark:text-slate-300">
-              <div>Max Connections: <strong>{db.maxConnections}</strong></div>
-              <div>Peak Connections: <strong>{db.peakConnections}</strong></div>
-              <div>Utilization: <strong>{db.maxConnectionUtilizationPct}%</strong></div>
-              <div>Deadlocks / Blocked: <strong>{db.deadlocks} / {db.blockedQueries}</strong></div>
-            </div>
-          ) : (
-            <p className="text-xs text-amber-600 dark:text-amber-300">{db.reason}</p>
-          )}
-        </div>
-
-        <div className="glass-card rounded-2xl p-5">
-          <div className="flex items-center justify-between mb-2">
-            <h4 className="text-sm font-bold text-slate-900 dark:text-white">{t('results.dockerTitle')}</h4>
-            <StatusBadge status={inf.status} />
-          </div>
-          {inf.status === 'COLLECTED' ? (
-            <div className="grid grid-cols-2 gap-2 text-xs text-slate-700 dark:text-slate-300">
-              <div>Backend CPU Peak: <strong>{inf.backendMaxCpuPct}%</strong></div>
-              <div>Backend RAM Peak: <strong>{inf.backendMaxMemPct}%</strong></div>
-              <div>DB CPU Peak: <strong>{inf.dbMaxCpuPct}%</strong></div>
-              <div>Restarts: <strong>{inf.containerRestarts}</strong></div>
-            </div>
-          ) : (
-            <p className="text-xs text-amber-600 dark:text-amber-300">{inf.reason}</p>
-          )}
-        </div>
-      </div>
-
-      {(report.responseSamples || []).length > 0 && (
-        <div className="glass-card rounded-2xl p-6">
-          <h3 className="text-base font-bold text-slate-900 dark:text-white mb-3">{t('results.samplesTitle')}</h3>
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-slate-100/80 dark:bg-slate-900/70 text-slate-600 dark:text-slate-400 uppercase">
-                <tr>
-                  <th className="px-3 py-2.5">{t('results.colMethod')}</th>
-                  <th className="px-3 py-2.5">{t('results.colUrl')}</th>
-                  <th className="px-3 py-2.5">{t('results.colPayload')}</th>
-                  <th className="px-3 py-2.5">{t('results.colStatus')}</th>
-                  <th className="px-3 py-2.5">{t('results.colTime')}</th>
-                  <th className="px-3 py-2.5">{t('results.colResult')}</th>
-                  <th className="px-3 py-2.5">{t('results.colResponse')}</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-200/70 dark:divide-slate-800">
-                {report.responseSamples.map((s, idx) => (
-                  <tr key={idx}>
-                    <td className="px-3 py-2.5 font-bold">{s.method}</td>
-                    <td className="px-3 py-2.5 font-mono">{s.url}</td>
-                    <td className="px-3 py-2.5 font-mono text-[11px] break-all text-slate-500 dark:text-slate-400">{s.reqPayload || '-'}</td>
-                    <td className="px-3 py-2.5">{s.status}</td>
-                    <td className="px-3 py-2.5">{s.durationMs} ms</td>
-                    <td className="px-3 py-2.5"><StatusBadge status={s.result} /></td>
-                    <td className="px-3 py-2.5 font-mono text-[11px] break-all text-slate-700 dark:text-slate-300">{s.body}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      )}
-
-      <div className="glass-card rounded-2xl p-6 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-base font-bold text-slate-900 dark:text-white">{t('results.threadProcessTitle')}</h3>
-          <span className="text-xs font-mono px-2.5 py-1 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-300 border border-indigo-500/20 uppercase">
-            {ti.testType || 'load'}
-          </span>
-        </div>
-
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 text-xs">
-          <div className="rounded-xl bg-slate-100/80 dark:bg-white/[0.03] border border-slate-200/70 dark:border-white/10 p-3">
-            <div className="text-slate-500 dark:text-slate-400">{t('results.configuredVUs')}</div>
-            <div className="text-base font-bold text-slate-900 dark:text-white mt-0.5">{ti.configuredVUs ?? 0} VUs</div>
-          </div>
-          <div className="rounded-xl bg-slate-100/80 dark:bg-white/[0.03] border border-slate-200/70 dark:border-white/10 p-3">
-            <div className="text-slate-500 dark:text-slate-400">{t('results.peakActiveVUs')}</div>
-            <div className="text-base font-bold text-indigo-600 dark:text-indigo-400 mt-0.5">{cc.peakActiveVUs ?? 0} ({t('results.avgShort')}: {cc.avgActiveVUs ?? 0})</div>
-          </div>
-          <div className="rounded-xl bg-slate-100/80 dark:bg-white/[0.03] border border-slate-200/70 dark:border-white/10 p-3">
-            <div className="text-slate-500 dark:text-slate-400">{t('results.concurrentReqs')}</div>
-            <div className="text-base font-bold text-sky-600 dark:text-sky-400 mt-0.5">{cc.peakConcurrentReqs ?? 0} ({t('results.avgShort')}: {cc.avgConcurrentReqs ?? 0})</div>
-          </div>
-          <div className="rounded-xl bg-slate-100/80 dark:bg-white/[0.03] border border-slate-200/70 dark:border-white/10 p-3">
-            <div className="text-slate-500 dark:text-slate-400">{t('results.connReuse')}</div>
-            <div className="text-base font-bold text-emerald-600 dark:text-emerald-400 mt-0.5">{cc.connectionReusePct ?? 0}%</div>
-          </div>
-          <div className="rounded-xl bg-slate-100/80 dark:bg-white/[0.03] border border-slate-200/70 dark:border-white/10 p-3">
-            <div className="text-slate-500 dark:text-slate-400">{t('results.newConns')}</div>
-            <div className="text-base font-bold text-slate-900 dark:text-white mt-0.5">{numFmt.format(cc.newConnections ?? 0)}</div>
-          </div>
-          <div className="rounded-xl bg-slate-100/80 dark:bg-white/[0.03] border border-slate-200/70 dark:border-white/10 p-3">
-            <div className="text-slate-500 dark:text-slate-400">{t('results.connErrorsTimeouts')}</div>
-            <div className={`text-base font-bold mt-0.5 ${(cc.connectionFailures || 0) + (cc.connectionTimeouts || 0) > 0 ? 'text-rose-500' : 'text-emerald-500'}`}>
-              {cc.connectionFailures ?? 0} / {cc.connectionTimeouts ?? 0}
-            </div>
-          </div>
-        </div>
-
-        {Array.isArray(ti.stages) && ti.stages.length > 0 && (
-          <div className="text-xs text-slate-600 dark:text-slate-300 flex flex-wrap items-center gap-2 pt-1">
-            <span className="font-semibold">{t('results.stagesSchedule')}:</span>
-            {ti.stages.map((s, idx) => (
-              <span key={idx} className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 font-mono">
-                {s.target} VUs ({s.duration})
-              </span>
-            ))}
-          </div>
-        )}
-
-        <div className="pt-2 border-t border-slate-200/70 dark:border-white/10">
-          <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2.5">
-            {t('results.protocolTimingTitle')}
-          </h4>
-          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5 text-xs">
-            {[
-              { k: 'Min / Max', v: `${rt.minMs ?? 0} / ${rt.maxMs ?? 0} ms` },
-              { k: 'P50 / P90', v: `${rt.p50Ms ?? 0} / ${rt.p90Ms ?? 0} ms` },
-              { k: 'DNS Lookup', v: `${rt.dnsLookupAvgMs ?? 0} ms` },
-              { k: 'TCP Connect', v: `${rt.tcpConnectAvgMs ?? 0} ms` },
-              { k: 'TLS Handshake', v: `${rt.tlsHandshakeAvgMs ?? 0} ms` },
-              { k: 'TTFB (Wait)', v: `${rt.ttfbAvgMs ?? 0} ms` },
-              { k: 'Download', v: `${rt.downloadAvgMs ?? 0} ms` },
-            ].map((item) => (
-              <div key={item.k} className="rounded-xl bg-slate-50 dark:bg-white/[0.02] border border-slate-200/60 dark:border-white/5 p-2.5">
-                <div className="text-[10px] text-slate-500 dark:text-slate-400">{item.k}</div>
-                <div className="font-mono font-bold text-slate-900 dark:text-white mt-0.5">{item.v}</div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      {k6Series.length > 0 && (
-        <div className="glass-card rounded-2xl p-6 space-y-3">
-          <h3 className="text-base font-bold text-slate-900 dark:text-white">{t('results.secondBySecondTitle')}</h3>
-          <div className="print-expand overflow-x-auto max-h-72 overflow-y-auto rounded-xl border border-slate-200/70 dark:border-white/10">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-slate-100/90 dark:bg-slate-900/90 text-slate-600 dark:text-slate-400 uppercase sticky top-0">
-                <tr>
-                  <th className="px-3 py-2">{t('results.colTimeSec')}</th>
-                  <th className="px-3 py-2">{t('results.colThreadsVus')}</th>
-                  <th className="px-3 py-2">{t('results.concurrentReqs')}</th>
-                  <th className="px-3 py-2">Total RPS</th>
-                  <th className="px-3 py-2">Success RPS</th>
-                  <th className="px-3 py-2">Failed RPS</th>
-                  <th className="px-3 py-2">Avg (ms)</th>
-                  <th className="px-3 py-2">P95 (ms)</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-200/70 dark:divide-slate-800 font-mono">
-                {k6Series.map((row, idx) => (
-                  <tr key={idx} className="hover:bg-slate-50 dark:hover:bg-white/[0.02]">
-                    <td className="px-3 py-2 font-semibold">{row.time}</td>
-                    <td className="px-3 py-2 text-indigo-600 dark:text-indigo-400 font-bold">{row.vus}</td>
-                    <td className="px-3 py-2">{row.concurrentReqs}</td>
-                    <td className="px-3 py-2">{row.rps}</td>
-                    <td className="px-3 py-2 text-emerald-600 dark:text-emerald-400">{row.successRps}</td>
-                    <td className={`px-3 py-2 ${row.failedRps > 0 ? 'text-rose-500 font-bold' : ''}`}>{row.failedRps}</td>
-                    <td className="px-3 py-2">{row.avgDurationMs}</td>
-                    <td className="px-3 py-2">{row.p95DurationMs}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      )}
-
-      {report.rateLimitAnalysis && (
+      <div
+        role="tabpanel"
+        aria-hidden={resultTab !== 'users'}
+        inert={resultTab !== 'users' ? '' : undefined}
+        className={panelCls('users')}
+      >
         <div className="glass-card rounded-2xl p-6 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="text-base font-bold text-slate-900 dark:text-white">{t('ratelimit.slaSectionTitle')}</h3>
-            <StatusBadge status={report.rateLimitAnalysis.total429 > 0 ? 'WARNING' : 'PASS'} />
+            <div>
+              <h3 className="text-base font-bold text-slate-900 dark:text-white">{t('results.userSummaryTitle')}</h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400">{t('results.userSummarySub')}</p>
+            </div>
+            <span className="text-xs font-semibold px-3 py-1 rounded-full bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 border border-indigo-500/25">
+              {credentialModeLabel}
+            </span>
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 text-xs">
             <div className="rounded-xl bg-slate-100/80 dark:bg-white/[0.03] border border-slate-200/70 dark:border-white/10 p-3">
-              <div className="text-slate-500 dark:text-slate-400">{t('ratelimit.actualThroughput')}</div>
-              <div className="text-base font-bold text-slate-900 dark:text-white mt-0.5">{report.rateLimitAnalysis.actualRps} RPS</div>
-            </div>
-            <div className="rounded-xl bg-slate-100/80 dark:bg-white/[0.03] border border-slate-200/70 dark:border-white/10 p-3">
-              <div className="text-slate-500 dark:text-slate-400">{t('ratelimit.remainingBudget')}</div>
-              <div className="text-base font-bold text-emerald-500 mt-0.5">{report.rateLimitAnalysis.remainingBudget ?? t('ratelimit.unknown')}</div>
-            </div>
-            <div className="rounded-xl bg-slate-100/80 dark:bg-white/[0.03] border border-slate-200/70 dark:border-white/10 p-3">
-              <div className="text-slate-500 dark:text-slate-400">{t('ratelimit.count429')}</div>
-              <div className={`text-base font-bold mt-0.5 ${report.rateLimitAnalysis.total429 > 0 ? 'text-rose-500' : 'text-emerald-500'}`}>
-                {numFmt.format(report.rateLimitAnalysis.total429 || 0)}
+              <div className="text-slate-500 dark:text-slate-400">{t('results.configuredVsActualVUs')}</div>
+              <div className="text-base font-bold text-slate-900 dark:text-white mt-0.5">
+                {ti.configuredVUs ?? 0} / <span className="text-indigo-500">{cc.peakActiveVUs ?? 0}</span>
               </div>
             </div>
             <div className="rounded-xl bg-slate-100/80 dark:bg-white/[0.03] border border-slate-200/70 dark:border-white/10 p-3">
-              <div className="text-slate-500 dark:text-slate-400">{t('ratelimit.retryCount')}</div>
-              <div className="text-base font-bold text-slate-900 dark:text-white mt-0.5">{numFmt.format(report.rateLimitAnalysis.retryCount || 0)}</div>
+              <div className="text-slate-500 dark:text-slate-400">{t('results.uniqueUsersTested')}</div>
+              <div className="text-base font-bold text-slate-900 dark:text-white mt-0.5">
+                {us.collected ? numFmt.format(us.uniqueUsersTested) : t('results.notCollected')}
+              </div>
             </div>
             <div className="rounded-xl bg-slate-100/80 dark:bg-white/[0.03] border border-slate-200/70 dark:border-white/10 p-3">
-              <div className="text-slate-500 dark:text-slate-400">{t('ratelimit.queueWaitTime')}</div>
-              <div className="text-base font-bold text-slate-900 dark:text-white mt-0.5">{report.rateLimitAnalysis.avgQueueWaitMs ?? 0} ms</div>
+              <div className="text-slate-500 dark:text-slate-400">{t('results.usersPassed')}</div>
+              <div className="text-base font-bold text-emerald-600 dark:text-emerald-400 mt-0.5">
+                {us.collected ? `${numFmt.format(us.usersPassed)} (${us.userSuccessRatePct}%)` : '-'}
+              </div>
             </div>
             <div className="rounded-xl bg-slate-100/80 dark:bg-white/[0.03] border border-slate-200/70 dark:border-white/10 p-3">
-              <div className="text-slate-500 dark:text-slate-400">{t('ratelimit.unknownLimits')}</div>
-              <div className="text-base font-bold text-amber-500 mt-0.5">{report.rateLimitAnalysis.unknownCount ?? 0}</div>
+              <div className="text-slate-500 dark:text-slate-400">{t('results.usersFailed')}</div>
+              <div className={`text-base font-bold mt-0.5 ${us.usersFailed > 0 ? 'text-rose-500' : 'text-slate-700 dark:text-slate-300'}`}>
+                {us.collected ? `${numFmt.format(us.usersFailed)} (${us.userFailureRatePct}%)` : '-'}
+              </div>
+            </div>
+            <div className="rounded-xl bg-slate-100/80 dark:bg-white/[0.03] border border-slate-200/70 dark:border-white/10 p-3">
+              <div className="text-slate-500 dark:text-slate-400">{t('results.totalRequests')}</div>
+              <div className="text-base font-bold text-slate-900 dark:text-white mt-0.5">
+                {numFmt.format(tp.totalRequests || 0)}
+              </div>
+            </div>
+            <div className="rounded-xl bg-slate-100/80 dark:bg-white/[0.03] border border-slate-200/70 dark:border-white/10 p-3">
+              <div className="text-slate-500 dark:text-slate-400">{t('results.reqSuccessVsFail')}</div>
+              <div className="text-base font-bold mt-0.5">
+                <span className="text-emerald-500">{numFmt.format(tp.successfulRequests || 0)}</span>
+                {' / '}
+                <span className="text-rose-500">{numFmt.format(tp.failedRequests || 0)}</span>
+              </div>
             </div>
           </div>
 
-          {(report.rateLimitAnalysis.endpoints || []).length > 0 && (
-            <div className="overflow-x-auto rounded-xl border border-slate-200/70 dark:border-white/10">
+          {report.authSummary && (
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 text-xs pt-2 border-t border-slate-200/70 dark:border-white/10">
+              <div className="rounded-xl bg-slate-50 dark:bg-white/[0.02] p-2.5">
+                <div className="text-[10px] text-slate-500 dark:text-slate-400">Logins Passed</div>
+                <div className="font-mono font-bold text-emerald-500 mt-0.5">{report.authSummary.loginsSuccess ?? 0}</div>
+              </div>
+              <div className="rounded-xl bg-slate-50 dark:bg-white/[0.02] p-2.5">
+                <div className="text-[10px] text-slate-500 dark:text-slate-400">Logins Failed</div>
+                <div className="font-mono font-bold text-rose-500 mt-0.5">{report.authSummary.loginsFailed ?? 0}</div>
+              </div>
+              <div className="rounded-xl bg-slate-50 dark:bg-white/[0.02] p-2.5">
+                <div className="text-[10px] text-slate-500 dark:text-slate-400">Token Refreshes</div>
+                <div className="font-mono font-bold text-indigo-500 mt-0.5">{report.authSummary.tokenRefreshes ?? 0}</div>
+              </div>
+              <div className="rounded-xl bg-slate-50 dark:bg-white/[0.02] p-2.5">
+                <div className="text-[10px] text-slate-500 dark:text-slate-400">Refresh Failures</div>
+                <div className="font-mono font-bold text-rose-500 mt-0.5">{report.authSummary.refreshFailures ?? 0}</div>
+              </div>
+              <div className="rounded-xl bg-slate-50 dark:bg-white/[0.02] p-2.5">
+                <div className="text-[10px] text-slate-500 dark:text-slate-400">401 Unauthorized</div>
+                <div className="font-mono font-bold text-amber-500 mt-0.5">{report.authSummary.unauthorized401 ?? 0}</div>
+              </div>
+              <div className="rounded-xl bg-slate-50 dark:bg-white/[0.02] p-2.5">
+                <div className="text-[10px] text-slate-500 dark:text-slate-400">403 Forbidden</div>
+                <div className="font-mono font-bold text-rose-500 mt-0.5">{report.authSummary.forbidden403 ?? 0}</div>
+              </div>
+            </div>
+          )}
+
+          {(us.users || []).length > 0 && (
+            <div className="space-y-3 pt-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                  {t('results.userWiseStatusTitle')} ({filteredUsers.length})
+                </h4>
+                <div className="flex flex-wrap items-center gap-2">
+                  <input
+                    type="text"
+                    value={userSearch}
+                    onChange={(e) => setUserSearch(e.target.value)}
+                    placeholder={t('results.searchUserPlaceholder')}
+                    className="px-3 py-1 rounded-lg text-xs bg-white dark:bg-[#0c1a40] border border-slate-300 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  />
+                  {['ALL', 'PASS', 'FAIL'].map((f) => (
+                    <button
+                      key={f}
+                      type="button"
+                      onClick={() => setUserFilter(f)}
+                      className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold cursor-pointer border ${
+                        userFilter === f
+                          ? 'bg-indigo-600 text-white border-indigo-500'
+                          : 'bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-white/10'
+                      }`}
+                    >
+                      {f}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="print-expand overflow-x-auto max-h-72 overflow-y-auto rounded-xl border border-slate-200/70 dark:border-white/10">
+                <table className="w-full text-left text-xs">
+                  <thead className="bg-slate-100/90 dark:bg-[#101f47]/90 text-slate-600 dark:text-slate-400 uppercase sticky top-0">
+                    <tr>
+                      <th className="px-3 py-2">{t('results.colUserAccount')}</th>
+                      <th className="px-3 py-2">VU</th>
+                      <th className="px-3 py-2">{t('results.colReqsSent')}</th>
+                      <th className="px-3 py-2">{t('results.colPassFail')}</th>
+                      <th className="px-3 py-2">{t('results.colStatus')}</th>
+                      <th className="px-3 py-2">{t('results.colLoginStatus')}</th>
+                      <th className="px-3 py-2">Avg (ms)</th>
+                      <th className="px-3 py-2">{t('results.colErrorDetails')}</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-200/70 dark:divide-slate-800">
+                    {filteredUsers.slice(0, 200).map((u, idx) => (
+                      <tr key={idx} className="hover:bg-slate-50 dark:hover:bg-white/[0.02]">
+                        <td className="px-3 py-2 font-mono font-semibold text-slate-900 dark:text-white">{u.account}</td>
+                        <td className="px-3 py-2 font-mono">VU-{u.vu}</td>
+                        <td className="px-3 py-2 font-mono">{u.requestsSent}</td>
+                        <td className="px-3 py-2 font-mono">
+                          <span className="text-emerald-500">{u.successCount}</span> / <span className="text-rose-500">{u.failCount}</span>
+                        </td>
+                        <td className="px-3 py-2 font-mono">{u.lastStatus}</td>
+                        <td className="px-3 py-2"><StatusBadge status={u.loginStatus === 'PARTIAL' ? 'WARNING' : u.loginStatus} /></td>
+                        <td className="px-3 py-2 font-mono">{u.avgDurationMs} ms</td>
+                        <td className="px-3 py-2 font-mono text-[11px] text-rose-500 dark:text-rose-300 break-all">{u.errorDetails}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+
+      <div
+        role="tabpanel"
+        aria-hidden={resultTab !== 'requests'}
+        inert={resultTab !== 'requests' ? '' : undefined}
+        className={panelCls('requests')}
+      >
+        {(report.responseSamples || []).length > 0 && (
+          <div className="glass-card rounded-2xl p-6">
+            <h3 className="text-base font-bold text-slate-900 dark:text-white mb-3">{t('results.samplesTitle')}</h3>
+            <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="bg-slate-100/90 dark:bg-slate-900/90 text-slate-600 dark:text-slate-400 uppercase">
+                <thead className="bg-slate-100/80 dark:bg-[#101f47]/70 text-slate-600 dark:text-slate-400 uppercase">
                   <tr>
-                    <th className="px-3 py-2">Endpoint</th>
-                    <th className="px-3 py-2">Status</th>
-                    <th className="px-3 py-2">{t('ratelimit.detectedVsConfig')}</th>
-                    <th className="px-3 py-2">{t('ratelimit.colRemaining')}</th>
-                    <th className="px-3 py-2">{t('ratelimit.colScope')}</th>
-                    <th className="px-3 py-2">{t('ratelimit.colSource')}</th>
-                    <th className="px-3 py-2">429s</th>
+                    <th className="px-3 py-2.5">{t('results.colMethod')}</th>
+                    <th className="px-3 py-2.5">{t('results.colUrl')}</th>
+                    <th className="px-3 py-2.5">{t('results.colPayload')}</th>
+                    <th className="px-3 py-2.5">{t('results.colStatus')}</th>
+                    <th className="px-3 py-2.5">{t('results.colTime')}</th>
+                    <th className="px-3 py-2.5">{t('results.colResult')}</th>
+                    <th className="px-3 py-2.5">{t('results.colResponse')}</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-200/70 dark:divide-slate-800 font-mono">
-                  {report.rateLimitAnalysis.endpoints.map((ep, idx) => (
+                <tbody className="divide-y divide-slate-200/70 dark:divide-slate-800">
+                  {report.responseSamples.map((s, idx) => (
                     <tr key={idx}>
-                      <td className="px-3 py-2 font-semibold">{ep.method} {ep.url}</td>
-                      <td className="px-3 py-2">{ep.detectionStatus}</td>
-                      <td className="px-3 py-2">{ep.detectedLimit ?? 'UNKNOWN'} / {ep.configuredLimit ?? 'N/A'}</td>
-                      <td className="px-3 py-2">{ep.remaining ?? '-'}</td>
-                      <td className="px-3 py-2 uppercase">{ep.scope || 'unknown'}</td>
-                      <td className="px-3 py-2">{ep.detectionSource}</td>
-                      <td className="px-3 py-2">{ep.throttled429Count}</td>
+                      <td className="px-3 py-2.5 font-bold">{s.method}</td>
+                      <td className="px-3 py-2.5 font-mono">{s.url}</td>
+                      <td className="px-3 py-2.5 font-mono text-[11px] break-all text-slate-500 dark:text-slate-400">{s.reqPayload || '-'}</td>
+                      <td className="px-3 py-2.5">{s.status}</td>
+                      <td className="px-3 py-2.5">{s.durationMs} ms</td>
+                      <td className="px-3 py-2.5"><StatusBadge status={s.result} /></td>
+                      <td className="px-3 py-2.5 font-mono text-[11px] break-all text-slate-700 dark:text-slate-300">{s.body}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
+          </div>
+        )}
+
+        <div className="glass-card rounded-2xl p-6 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="text-base font-bold text-slate-900 dark:text-white">{t('results.threadProcessTitle')}</h3>
+            <span className="text-xs font-mono px-2.5 py-1 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-300 border border-indigo-500/20 uppercase">
+              {ti.testType || 'load'}
+            </span>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 text-xs">
+            <div className="rounded-xl bg-slate-100/80 dark:bg-white/[0.03] border border-slate-200/70 dark:border-white/10 p-3">
+              <div className="text-slate-500 dark:text-slate-400">{t('results.configuredVUs')}</div>
+              <div className="text-base font-bold text-slate-900 dark:text-white mt-0.5">{ti.configuredVUs ?? 0} VUs</div>
+            </div>
+            <div className="rounded-xl bg-slate-100/80 dark:bg-white/[0.03] border border-slate-200/70 dark:border-white/10 p-3">
+              <div className="text-slate-500 dark:text-slate-400">{t('results.peakActiveVUs')}</div>
+              <div className="text-base font-bold text-indigo-600 dark:text-indigo-400 mt-0.5">{cc.peakActiveVUs ?? 0} ({t('results.avgShort')}: {cc.avgActiveVUs ?? 0})</div>
+            </div>
+            <div className="rounded-xl bg-slate-100/80 dark:bg-white/[0.03] border border-slate-200/70 dark:border-white/10 p-3">
+              <div className="text-slate-500 dark:text-slate-400">{t('results.concurrentReqs')}</div>
+              <div className="text-base font-bold text-sky-600 dark:text-sky-400 mt-0.5">{cc.peakConcurrentReqs ?? 0} ({t('results.avgShort')}: {cc.avgConcurrentReqs ?? 0})</div>
+            </div>
+            <div className="rounded-xl bg-slate-100/80 dark:bg-white/[0.03] border border-slate-200/70 dark:border-white/10 p-3">
+              <div className="text-slate-500 dark:text-slate-400">{t('results.connReuse')}</div>
+              <div className="text-base font-bold text-emerald-600 dark:text-emerald-400 mt-0.5">{cc.connectionReusePct ?? 0}%</div>
+            </div>
+            <div className="rounded-xl bg-slate-100/80 dark:bg-white/[0.03] border border-slate-200/70 dark:border-white/10 p-3">
+              <div className="text-slate-500 dark:text-slate-400">{t('results.newConns')}</div>
+              <div className="text-base font-bold text-slate-900 dark:text-white mt-0.5">{numFmt.format(cc.newConnections ?? 0)}</div>
+            </div>
+            <div className="rounded-xl bg-slate-100/80 dark:bg-white/[0.03] border border-slate-200/70 dark:border-white/10 p-3">
+              <div className="text-slate-500 dark:text-slate-400">{t('results.connErrorsTimeouts')}</div>
+              <div className={`text-base font-bold mt-0.5 ${(cc.connectionFailures || 0) + (cc.connectionTimeouts || 0) > 0 ? 'text-rose-500' : 'text-emerald-500'}`}>
+                {cc.connectionFailures ?? 0} / {cc.connectionTimeouts ?? 0}
+              </div>
+            </div>
+          </div>
+
+          {Array.isArray(ti.stages) && ti.stages.length > 0 && (
+            <div className="text-xs text-slate-600 dark:text-slate-300 flex flex-wrap items-center gap-2 pt-1">
+              <span className="font-semibold">{t('results.stagesSchedule')}:</span>
+              {ti.stages.map((s, idx) => (
+                <span key={idx} className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 font-mono">
+                  {s.target} VUs ({s.duration})
+                </span>
+              ))}
+            </div>
+          )}
+
+          <div className="pt-2 border-t border-slate-200/70 dark:border-white/10">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2.5">
+              {t('results.protocolTimingTitle')}
+            </h4>
+            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5 text-xs">
+              {[
+                { k: 'Min / Max', v: `${rt.minMs ?? 0} / ${rt.maxMs ?? 0} ms` },
+                { k: 'P50 / P90', v: `${rt.p50Ms ?? 0} / ${rt.p90Ms ?? 0} ms` },
+                { k: 'DNS Lookup', v: `${rt.dnsLookupAvgMs ?? 0} ms` },
+                { k: 'TCP Connect', v: `${rt.tcpConnectAvgMs ?? 0} ms` },
+                { k: 'TLS Handshake', v: `${rt.tlsHandshakeAvgMs ?? 0} ms` },
+                { k: 'TTFB (Wait)', v: `${rt.ttfbAvgMs ?? 0} ms` },
+                { k: 'Download', v: `${rt.downloadAvgMs ?? 0} ms` },
+              ].map((item) => (
+                <div key={item.k} className="rounded-xl bg-slate-50 dark:bg-white/[0.02] border border-slate-200/60 dark:border-white/5 p-2.5">
+                  <div className="text-[10px] text-slate-500 dark:text-slate-400">{item.k}</div>
+                  <div className="font-mono font-bold text-slate-900 dark:text-white mt-0.5">{item.v}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {hasRateLimit && (
+        <div
+          role="tabpanel"
+          aria-hidden={resultTab !== 'ratelimit'}
+          inert={resultTab !== 'ratelimit' ? '' : undefined}
+          className={panelCls('ratelimit')}
+        >
+          {report.rateLimitAnalysis && (
+            <div className="glass-card rounded-2xl p-6 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="text-base font-bold text-slate-900 dark:text-white">{t('ratelimit.slaSectionTitle')}</h3>
+                <StatusBadge status={report.rateLimitAnalysis.total429 > 0 ? 'WARNING' : 'PASS'} />
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 text-xs">
+                <div className="rounded-xl bg-slate-100/80 dark:bg-white/[0.03] border border-slate-200/70 dark:border-white/10 p-3">
+                  <div className="text-slate-500 dark:text-slate-400">{t('ratelimit.actualThroughput')}</div>
+                  <div className="text-base font-bold text-slate-900 dark:text-white mt-0.5">{report.rateLimitAnalysis.actualRps} RPS</div>
+                </div>
+                <div className="rounded-xl bg-slate-100/80 dark:bg-white/[0.03] border border-slate-200/70 dark:border-white/10 p-3">
+                  <div className="text-slate-500 dark:text-slate-400">{t('ratelimit.remainingBudget')}</div>
+                  <div className="text-base font-bold text-emerald-500 mt-0.5">{report.rateLimitAnalysis.remainingBudget ?? t('ratelimit.unknown')}</div>
+                </div>
+                <div className="rounded-xl bg-slate-100/80 dark:bg-white/[0.03] border border-slate-200/70 dark:border-white/10 p-3">
+                  <div className="text-slate-500 dark:text-slate-400">{t('ratelimit.count429')}</div>
+                  <div className={`text-base font-bold mt-0.5 ${report.rateLimitAnalysis.total429 > 0 ? 'text-rose-500' : 'text-emerald-500'}`}>
+                    {numFmt.format(report.rateLimitAnalysis.total429 || 0)}
+                  </div>
+                </div>
+                <div className="rounded-xl bg-slate-100/80 dark:bg-white/[0.03] border border-slate-200/70 dark:border-white/10 p-3">
+                  <div className="text-slate-500 dark:text-slate-400">{t('ratelimit.retryCount')}</div>
+                  <div className="text-base font-bold text-slate-900 dark:text-white mt-0.5">{numFmt.format(report.rateLimitAnalysis.retryCount || 0)}</div>
+                </div>
+                <div className="rounded-xl bg-slate-100/80 dark:bg-white/[0.03] border border-slate-200/70 dark:border-white/10 p-3">
+                  <div className="text-slate-500 dark:text-slate-400">{t('ratelimit.queueWaitTime')}</div>
+                  <div className="text-base font-bold text-slate-900 dark:text-white mt-0.5">{report.rateLimitAnalysis.avgQueueWaitMs ?? 0} ms</div>
+                </div>
+                <div className="rounded-xl bg-slate-100/80 dark:bg-white/[0.03] border border-slate-200/70 dark:border-white/10 p-3">
+                  <div className="text-slate-500 dark:text-slate-400">{t('ratelimit.unknownLimits')}</div>
+                  <div className="text-base font-bold text-amber-500 mt-0.5">{report.rateLimitAnalysis.unknownCount ?? 0}</div>
+                </div>
+              </div>
+
+              {(report.rateLimitAnalysis.endpoints || []).length > 0 && (
+                <div className="overflow-x-auto rounded-xl border border-slate-200/70 dark:border-white/10">
+                  <table className="w-full text-left text-xs">
+                    <thead className="bg-slate-100/90 dark:bg-[#101f47]/90 text-slate-600 dark:text-slate-400 uppercase">
+                      <tr>
+                        <th className="px-3 py-2">Endpoint</th>
+                        <th className="px-3 py-2">Status</th>
+                        <th className="px-3 py-2">{t('ratelimit.detectedVsConfig')}</th>
+                        <th className="px-3 py-2">{t('ratelimit.colRemaining')}</th>
+                        <th className="px-3 py-2">{t('ratelimit.colScope')}</th>
+                        <th className="px-3 py-2">{t('ratelimit.colSource')}</th>
+                        <th className="px-3 py-2">429s</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-200/70 dark:divide-slate-800 font-mono">
+                      {report.rateLimitAnalysis.endpoints.map((ep, idx) => (
+                        <tr key={idx}>
+                          <td className="px-3 py-2 font-semibold">{ep.method} {ep.url}</td>
+                          <td className="px-3 py-2">{ep.detectionStatus}</td>
+                          <td className="px-3 py-2">{ep.detectedLimit ?? 'UNKNOWN'} / {ep.configuredLimit ?? 'N/A'}</td>
+                          <td className="px-3 py-2">{ep.remaining ?? '-'}</td>
+                          <td className="px-3 py-2 uppercase">{ep.scope || 'unknown'}</td>
+                          <td className="px-3 py-2">{ep.detectionSource}</td>
+                          <td className="px-3 py-2">{ep.throttled429Count}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
           )}
         </div>
       )}
 
-      {(v.rootCauseAnalysis || []).length > 0 && (
-        <div className="glass-card rounded-2xl p-6 space-y-3">
-          <h3 className="text-base font-bold text-slate-900 dark:text-white">
-            Root Cause Analysis (Confirmed vs Suspected)
-          </h3>
-          <div className="space-y-2.5">
-            {v.rootCauseAnalysis.map((rca, idx) => (
-              <div key={idx} className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3.5 text-xs space-y-1">
-                <div className="flex items-center justify-between font-bold text-amber-800 dark:text-amber-300">
-                  <span>{rca.category}</span>
-                  <StatusBadge status={rca.status === 'CONFIRMED' ? 'FAIL' : 'WARNING'} />
-                </div>
-                <div className="text-slate-700 dark:text-slate-200">
-                  <strong>Evidence ({rca.status}):</strong> {rca.evidence}
-                </div>
-                <div className="text-slate-600 dark:text-slate-300">{rca.detail}</div>
+      <div
+        role="tabpanel"
+        aria-hidden={resultTab !== 'infra'}
+        inert={resultTab !== 'infra' ? '' : undefined}
+        className={panelCls('infra')}
+      >
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="glass-card rounded-2xl p-5">
+            <div className="flex items-center justify-between mb-2">
+              <h4 className="text-sm font-bold text-slate-900 dark:text-white">{t('results.pgTitle')}</h4>
+              <StatusBadge status={db.status} />
+            </div>
+            {db.status === 'COLLECTED' ? (
+              <div className="grid grid-cols-2 gap-2 text-xs text-slate-700 dark:text-slate-300">
+                <div>Max Connections: <strong>{db.maxConnections}</strong></div>
+                <div>Peak Connections: <strong>{db.peakConnections}</strong></div>
+                <div>Utilization: <strong>{db.maxConnectionUtilizationPct}%</strong></div>
+                <div>Deadlocks / Blocked: <strong>{db.deadlocks} / {db.blockedQueries}</strong></div>
               </div>
-            ))}
+            ) : (
+              <p className="text-xs text-amber-600 dark:text-amber-300">{db.reason}</p>
+            )}
+          </div>
+
+          <div className="glass-card rounded-2xl p-5">
+            <div className="flex items-center justify-between mb-2">
+              <h4 className="text-sm font-bold text-slate-900 dark:text-white">{t('results.dockerTitle')}</h4>
+              <StatusBadge status={inf.status} />
+            </div>
+            {inf.status === 'COLLECTED' ? (
+              <div className="grid grid-cols-2 gap-2 text-xs text-slate-700 dark:text-slate-300">
+                <div>Backend CPU Peak: <strong>{inf.backendMaxCpuPct}%</strong></div>
+                <div>Backend RAM Peak: <strong>{inf.backendMaxMemPct}%</strong></div>
+                <div>DB CPU Peak: <strong>{inf.dbMaxCpuPct}%</strong></div>
+                <div>Restarts: <strong>{inf.containerRestarts}</strong></div>
+              </div>
+            ) : (
+              <p className="text-xs text-amber-600 dark:text-amber-300">{inf.reason}</p>
+            )}
           </div>
         </div>
-      )}
+      </div>
 
-      <div className="glass-card rounded-2xl p-6 space-y-3">
-        <h3 className="text-base font-bold text-slate-900 dark:text-white">{t('results.bottlenecksTitle')}</h3>
-        {(v.bottlenecks || []).length === 0 ? (
-          <div className="flex items-center gap-2 text-sm text-emerald-500">
-            <CheckCircle2 className="w-4 h-4" /> {t('results.noBottlenecks')}
-          </div>
-        ) : (
-          v.bottlenecks.map((b, i) => (
-            <div key={i} className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-3.5 text-xs space-y-1">
-              <div className="flex items-center justify-between font-bold text-rose-700 dark:text-rose-300">
-                <span className="flex items-center gap-1.5"><AlertTriangle className="w-4 h-4" /> {b.issue}</span>
-                <StatusBadge status={b.severity} />
-              </div>
-              <div className="text-slate-700 dark:text-slate-200"><strong>{t('results.observed')}:</strong> {b.observed} | <strong>{t('results.expected')}:</strong> {b.expected}</div>
-              <div className="text-slate-700 dark:text-slate-200"><strong>{t('results.cause')}:</strong> {b.cause}</div>
-              <div className="text-slate-700 dark:text-slate-200"><strong>{t('results.optimization')}:</strong> {b.optimization}</div>
-            </div>
-          ))
-        )}
-        {(v.recommendations || []).length > 0 && (
-          <div className="pt-3 border-t border-slate-200/70 dark:border-white/10 space-y-1.5">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
-              {t('results.recommendationsTitle')}
-            </h4>
-            <ul className="list-disc list-inside text-xs text-slate-700 dark:text-slate-300 space-y-1">
-              {v.recommendations.map((rec, idx) => (
-                <li key={idx}>{rec}</li>
+      <div
+        role="tabpanel"
+        aria-hidden={resultTab !== 'insights'}
+        inert={resultTab !== 'insights' ? '' : undefined}
+        className={panelCls('insights')}
+      >
+        {(v.rootCauseAnalysis || []).length > 0 && (
+          <div className="glass-card rounded-2xl p-6 space-y-3">
+            <h3 className="text-base font-bold text-slate-900 dark:text-white">
+              Root Cause Analysis (Confirmed vs Suspected)
+            </h3>
+            <div className="space-y-2.5">
+              {v.rootCauseAnalysis.map((rca, idx) => (
+                <div key={idx} className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3.5 text-xs space-y-1">
+                  <div className="flex items-center justify-between font-bold text-amber-800 dark:text-amber-300">
+                    <span>{rca.category}</span>
+                    <StatusBadge status={rca.status === 'CONFIRMED' ? 'FAIL' : 'WARNING'} />
+                  </div>
+                  <div className="text-slate-700 dark:text-slate-200">
+                    <strong>Evidence ({rca.status}):</strong> {rca.evidence}
+                  </div>
+                  <div className="text-slate-600 dark:text-slate-300">{rca.detail}</div>
+                </div>
               ))}
-            </ul>
+            </div>
           </div>
         )}
+
+        <div className="glass-card rounded-2xl p-6 space-y-3">
+          <h3 className="text-base font-bold text-slate-900 dark:text-white">{t('results.bottlenecksTitle')}</h3>
+          {(v.bottlenecks || []).length === 0 ? (
+            <div className="flex items-center gap-2 text-sm text-emerald-500">
+              <CheckCircle2 className="w-4 h-4" /> {t('results.noBottlenecks')}
+            </div>
+          ) : (
+            v.bottlenecks.map((b, i) => (
+              <div key={i} className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-3.5 text-xs space-y-1">
+                <div className="flex items-center justify-between font-bold text-rose-700 dark:text-rose-300">
+                  <span className="flex items-center gap-1.5"><AlertTriangle className="w-4 h-4" /> {b.issue}</span>
+                  <StatusBadge status={b.severity} />
+                </div>
+                <div className="text-slate-700 dark:text-slate-200"><strong>{t('results.observed')}:</strong> {b.observed} | <strong>{t('results.expected')}:</strong> {b.expected}</div>
+                <div className="text-slate-700 dark:text-slate-200"><strong>{t('results.cause')}:</strong> {b.cause}</div>
+                <div className="text-slate-700 dark:text-slate-200"><strong>{t('results.optimization')}:</strong> {b.optimization}</div>
+              </div>
+            ))
+          )}
+          {(v.recommendations || []).length > 0 && (
+            <div className="pt-3 border-t border-slate-200/70 dark:border-white/10 space-y-1.5">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+                {t('results.recommendationsTitle')}
+              </h4>
+              <ul className="list-disc list-inside text-xs text-slate-700 dark:text-slate-300 space-y-1">
+                {v.recommendations.map((rec, idx) => (
+                  <li key={idx}>{rec}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );

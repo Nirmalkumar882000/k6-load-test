@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 export function StatusBadge({ status }) {
   const { t } = useTranslation();
   const s = String(status || 'NOT COLLECTED').toUpperCase();
-  let cls = 'bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 ring-slate-500/25';
+  let cls = 'bg-slate-100 dark:bg-[#18295a]/80 text-slate-700 dark:text-slate-300 ring-slate-500/25';
   let dot = 'bg-slate-400';
 
   if (s === 'PASS' || s === 'FAST' || s === 'COLLECTED') {

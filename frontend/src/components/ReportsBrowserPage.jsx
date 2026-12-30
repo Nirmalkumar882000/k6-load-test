@@ -1,11 +1,28 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Download, Eye, RefreshCw, Trash2 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { ChevronLeft, ChevronRight, Download, Eye, RefreshCw, Trash2 } from 'lucide-react';
 
 // One flat table of every report run, newest first. Columns: API, test type, date, result, files, actions.
 // Data comes from /api/report-files (folders on disk: reports/<testType>/<apiName>/<runId>.{html,pdf,json,csv}).
 
 const FORMATS = ['html', 'pdf', 'json', 'csv'];
-const PAGE_SIZE = 20;
+const PAGE_SIZE_OPTIONS = [10, 25, 50];
+const DEFAULT_PAGE_SIZE = 10;
+
+// Compact page list with ellipses, e.g. [0, '…', 4, 5, 6, '…', 19] (0-based page indexes).
+function pageItems(current, total) {
+  if (total <= 7) return Array.from({ length: total }, (_, i) => i);
+  const set = new Set([0, total - 1, current - 1, current, current + 1]);
+  if (current <= 2) [1, 2, 3].forEach((i) => set.add(i));
+  if (current >= total - 3) [total - 2, total - 3, total - 4].forEach((i) => set.add(i));
+  const nums = [...set].filter((i) => i >= 0 && i < total).sort((a, b) => a - b);
+  const out = [];
+  nums.forEach((n, i) => {
+    if (i > 0 && n - nums[i - 1] > 1) out.push('…');
+    out.push(n);
+  });
+  return out;
+}
 
 function fileUrl(relPath, download = false) {
   return `/api/report-files/file?path=${encodeURIComponent(relPath)}${download ? '&download=1' : ''}`;
@@ -62,6 +79,8 @@ function ResultBadge({ value }) {
 const btn = 'inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-semibold';
 
 export function ReportsBrowserPage() {
+  const { t } = useTranslation();
+  const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE);
   const [tree, setTree] = useState({ apis: [] });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -114,13 +133,15 @@ export function ReportsBrowserPage() {
     );
   }, [allRuns, q]);
 
-  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  // currentPage is clamped, so deleting rows (or a smaller result set) never leaves an empty page.
+  const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
   const currentPage = Math.min(page, totalPages - 1);
-  const pageRows = filtered.slice(currentPage * PAGE_SIZE, currentPage * PAGE_SIZE + PAGE_SIZE);
+  const pageRows = filtered.slice(currentPage * pageSize, currentPage * pageSize + pageSize);
 
+  // New search or page size -> back to the first page.
   useEffect(() => {
     setPage(0);
-  }, [q]);
+  }, [q, pageSize]);
 
   const runAction = async (fn, confirmText) => {
     if (confirmText && !window.confirm(confirmText)) return;
@@ -155,7 +176,7 @@ export function ReportsBrowserPage() {
           type="button"
           onClick={load}
           disabled={loading}
-          className={`${btn} border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700`}
+          className={`${btn} border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#18295a] px-3 py-1.5 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700`}
         >
           <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} /> Refresh
         </button>
@@ -166,7 +187,7 @@ export function ReportsBrowserPage() {
         value={query}
         onChange={(e) => setQuery(e.target.value)}
         placeholder="Search by API, test type, run ID or date (dd/mm/yyyy)…"
-        className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500"
+        className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#101f47] px-3 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500"
       />
 
       {error && <div className="rounded-lg border border-rose-300 dark:border-rose-500/40 bg-rose-50 dark:bg-rose-500/10 px-3 py-2 text-xs text-rose-700 dark:text-rose-300">{error}</div>}
@@ -246,29 +267,73 @@ export function ReportsBrowserPage() {
         </div>
       )}
 
-      {filtered.length > PAGE_SIZE && (
-        <div className="flex items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400">
-          <span>
-            {currentPage * PAGE_SIZE + 1}–{Math.min((currentPage + 1) * PAGE_SIZE, filtered.length)} of {filtered.length}
-          </span>
-          <div className="flex gap-2">
-            <button
-              type="button"
-              onClick={() => setPage(currentPage - 1)}
-              disabled={currentPage === 0}
-              className="rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2 py-1 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-40"
-            >
-              Previous
-            </button>
-            <button
-              type="button"
-              onClick={() => setPage(currentPage + 1)}
-              disabled={currentPage >= totalPages - 1}
-              className="rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2 py-1 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-40"
-            >
-              Next
-            </button>
+      {filtered.length > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-3 text-[11px] text-slate-500 dark:text-slate-400">
+          <div className="flex flex-wrap items-center gap-3">
+            <span>
+              {t('reportsList.showing', {
+                from: currentPage * pageSize + 1,
+                to: Math.min((currentPage + 1) * pageSize, filtered.length),
+                total: filtered.length,
+                defaultValue: 'Showing {{from}}–{{to}} of {{total}}',
+              })}
+            </span>
+            <label className="inline-flex items-center gap-1.5">
+              <span>{t('reportsList.perPage', { defaultValue: 'Rows per page' })}</span>
+              <select
+                value={pageSize}
+                onChange={(e) => setPageSize(Number(e.target.value))}
+                className="rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#18295a] px-1.5 py-1 text-slate-700 dark:text-slate-200"
+              >
+                {PAGE_SIZE_OPTIONS.map((n) => (
+                  <option key={n} value={n}>
+                    {n}
+                  </option>
+                ))}
+              </select>
+            </label>
           </div>
+
+          {totalPages > 1 && (
+            <nav aria-label={t('reportsList.pagination', { defaultValue: 'Pagination' })} className="flex flex-wrap items-center gap-1">
+              <button
+                type="button"
+                onClick={() => setPage(currentPage - 1)}
+                disabled={currentPage === 0}
+                className="inline-flex items-center gap-0.5 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#18295a] px-2 py-1 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed"
+              >
+                <ChevronLeft className="w-3 h-3" /> {t('reportsList.prev', { defaultValue: 'Previous' })}
+              </button>
+              {pageItems(currentPage, totalPages).map((item, idx) =>
+                item === '…' ? (
+                  <span key={`gap-${idx}`} className="px-1.5 select-none">…</span>
+                ) : (
+                  <button
+                    key={item}
+                    type="button"
+                    onClick={() => setPage(item)}
+                    aria-current={item === currentPage ? 'page' : undefined}
+                    aria-label={t('reportsList.page', { n: item + 1, defaultValue: 'Page {{n}}' })}
+                    className={`min-w-[28px] rounded-md border px-2 py-1 font-semibold ${
+                      item === currentPage
+                        ? 'border-blue-500 bg-blue-600 text-white'
+                        : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-[#18295a] text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700'
+                    }`}
+                  >
+                    {item + 1}
+                  </button>
+                )
+              )}
+              <button
+                type="button"
+                onClick={() => setPage(currentPage + 1)}
+                disabled={currentPage >= totalPages - 1}
+                className="inline-flex items-center gap-0.5 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#18295a] px-2 py-1 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed"
+              >
+                {t('reportsList.next', { defaultValue: 'Next' })} <ChevronRight className="w-3 h-3" />
+              </button>
+            </nav>
+          )}
         </div>
       )}
     </div>

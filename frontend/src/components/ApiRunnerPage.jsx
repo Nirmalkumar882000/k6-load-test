@@ -18,7 +18,22 @@ import {
   Sparkles,
   Check,
   Table,
+  SlidersHorizontal,
+  Zap,
+  ChevronDown,
+  ChevronRight,
 } from 'lucide-react';
+
+// Small heading used to group the request builder into clear sections.
+function SectionLabel({ order = '', icon: Icon, title, hint }) {
+  return (
+    <div className={`${order} flex items-center gap-2`}>
+      {Icon && <Icon className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0" />}
+      <span className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">{title}</span>
+      {hint && <span className="hidden sm:inline text-[11px] text-slate-500 dark:text-slate-400">— {hint}</span>}
+    </div>
+  );
+}
 
 // FleetMate endpoint catalogue (generated from fleetmate-api-dev.csv)
 const FLEETMATE_ENDPOINTS = fleetmateEndpoints;
@@ -224,6 +239,27 @@ function loadSavedForm() {
 export function ApiRunnerPage({ configs, running, logs, traces = [], liveStats = null, livePoints = [], latestRunId = null, requestedScenario = null, onViewReport, onRunTest, onStopTest }) {
   const { t } = useTranslation();
   const [saved] = useState(() => loadSavedForm());
+  // Quick = Target + Load only. Advanced = every option (thresholds, rate limits, DB monitoring, saved presets).
+  // Hidden options keep their values and are still sent with the run.
+  const [uiMode, setUiMode] = useState(() => {
+    try { return localStorage.getItem('k6-runner-ui-mode') === 'quick' ? 'quick' : 'advanced'; } catch { return 'advanced'; }
+  });
+  useEffect(() => {
+    try { localStorage.setItem('k6-runner-ui-mode', uiMode); } catch { /* ignore */ }
+  }, [uiMode]);
+  const showAdvanced = uiMode === 'advanced';
+  const [presetsOpen, setPresetsOpen] = useState(false);
+  const [reqTab, setReqTab] = useState('auth'); // request builder tab: 'auth' | 'body' | 'checks'
+  const rt = reqTab === 'checks' && !showAdvanced ? 'auth' : reqTab;
+  // Results area tabs. Jump to live telemetry when a run starts and to the summary when it ends.
+  const [resTab, setResTab] = useState('live'); // 'live' | 'summary' | 'console'
+  const prevRunning = useRef(running);
+  useEffect(() => {
+    if (running && !prevRunning.current) setResTab('live');
+    if (!running && prevRunning.current) setResTab('summary');
+    prevRunning.current = running;
+  }, [running]);
+  const [collapsedSteps, setCollapsedSteps] = useState({}); // step index -> true while folded in the flow builder
   const [channel, setChannel] = useState(saved.channel || 'website');
   const [runnerMode, setRunnerMode] = useState(saved.runnerMode || 'dynamic-single'); // 'dynamic-single' | 'dynamic-flow'
   const [scenarioName, setScenarioName] = useState(saved.scenarioName || 'Dynamic Multi-Step Flow');
@@ -887,88 +923,105 @@ export function ApiRunnerPage({ configs, running, logs, traces = [], liveStats =
 
   return (
     <div className="space-y-6">
-      <div className="glass-card rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2 text-xs font-semibold text-slate-600 dark:text-slate-300">
-          <Sparkles className="w-4 h-4 text-indigo-500" /> {t('runner.quickPresets')}
-        </div>
-        <div className="flex flex-wrap gap-2">
-          {[
-            { id: 'quick-1', label: t('runner.preset1') },
-            { id: 'burst-10', label: t('runner.preset10') },
-            { id: 'sim-100', label: t('runner.preset100') },
-            { id: 'sim-1000', label: '1,000-User Burst (1 Req/VU)' },
-            { id: 'scale-1000', label: t('runner.preset1000') },
-          ].map((p) => (
+      <div role="tablist" className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        {[
+          { id: 'dynamic-single', title: t('runner.tabSingleTitle'), desc: t('runner.tabSingleDesc'), icon: Zap },
+          { id: 'dynamic-flow', title: t('runner.tabFlowTitle'), desc: t('runner.tabFlowDesc'), icon: Layers },
+        ].map((tab) => {
+          const TabIcon = tab.icon;
+          const on = runnerMode === tab.id;
+          return (
             <button
+              key={tab.id}
               type="button"
-              key={p.id}
-              onClick={() => applyQuickPreset(p.id)}
-              className="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800/80 hover:bg-indigo-50 dark:hover:bg-indigo-900/50 hover:text-indigo-700 dark:hover:text-indigo-300 border border-slate-200 dark:border-indigo-500/20 text-xs font-semibold text-slate-700 dark:text-slate-200 transition"
+              role="tab"
+              aria-selected={on}
+              onClick={() => setRunnerMode(tab.id)}
+              className={`text-left flex items-start gap-3 rounded-2xl border px-4 py-3.5 transition cursor-pointer ${on
+                ? 'border-blue-500 bg-blue-600/15 ring-2 ring-blue-500/30 shadow-lg shadow-blue-600/10'
+                : 'border-slate-200 dark:border-white/10 bg-white/60 dark:bg-white/[0.04] hover:border-blue-400/50'}`}
             >
-              {p.label}
+              <span className={`mt-0.5 w-9 h-9 shrink-0 rounded-xl flex items-center justify-center ${on ? 'bg-blue-600 text-white' : 'bg-slate-200 dark:bg-white/10 text-slate-600 dark:text-slate-300'}`}>
+                <TabIcon className="w-4 h-4" />
+              </span>
+              <span>
+                <span className={`block text-sm font-bold ${on ? 'text-blue-700 dark:text-blue-200' : 'text-slate-800 dark:text-slate-100'}`}>{tab.title}</span>
+                <span className="block text-xs text-slate-500 dark:text-slate-400 mt-0.5">{tab.desc}</span>
+              </span>
             </button>
-          ))}
-        </div>
+          );
+        })}
       </div>
 
-      <div className="flex flex-wrap items-center gap-2 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white/80 dark:bg-slate-900/70 px-4 py-3 text-sm">
-        <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">Saved presets:</span>
-        <select
-          value={selectedPresetName}
-          onChange={(e) => handleLoadPreset(e.target.value)}
-          className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2 py-1 text-xs text-slate-900 dark:text-slate-100"
-        >
-          <option value="">— Select —</option>
-          {savedPresets.map((p) => (
-            <option key={p.name} value={p.name}>
-              {p.name}
-            </option>
-          ))}
-        </select>
-        <button type="button" onClick={handleSavePreset} className="rounded-lg bg-blue-600 px-3 py-1 text-xs font-semibold text-white hover:bg-blue-700">
-          Save current
-        </button>
-        <button
-          type="button"
-          onClick={handleDeletePreset}
-          disabled={!selectedPresetName}
-          className="rounded-lg bg-slate-200 dark:bg-slate-700 px-3 py-1 text-xs font-semibold text-slate-800 dark:text-slate-100 hover:bg-slate-300 dark:hover:bg-slate-600 disabled:opacity-40"
-        >
-          Delete
-        </button>
-      </div>
-
-      <form onSubmit={handleStart} className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2 glass-card rounded-2xl p-6 space-y-5">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/70 dark:border-slate-800 pb-4">
-            <div className="flex items-center gap-2">
-              <Layers className="w-5 h-5 text-indigo-500" />
-              <h2 className="text-lg font-bold text-slate-900 dark:text-white">{t('runner.builderTitle')}</h2>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              <div className="flex rounded-lg bg-slate-100 dark:bg-slate-800 p-1">
+      <div className="relative flex flex-wrap items-center justify-between gap-3">
+        <div className="relative">
+          <button
+            type="button"
+            onClick={() => setPresetsOpen((o) => !o)}
+            aria-expanded={presetsOpen}
+            className="inline-flex items-center gap-2 rounded-xl border border-blue-400/30 bg-blue-600/15 hover:bg-blue-600/25 px-4 py-2.5 text-sm font-semibold text-blue-700 dark:text-blue-200 transition"
+          >
+            <Sparkles className="w-4 h-4" /> Quick start
+            <ChevronDown className={`w-4 h-4 transition ${presetsOpen ? 'rotate-180' : ''}`} />
+          </button>
+          {presetsOpen && (
+            <>
+              <div className="fixed inset-0 z-30" onClick={() => setPresetsOpen(false)} />
+              <div className="absolute left-0 top-full mt-2 z-40 w-[min(92vw,420px)] rounded-2xl border border-blue-400/25 bg-white dark:bg-[#10204a] shadow-2xl shadow-black/40 p-2">
+                <div className="px-3 pt-2 pb-1 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Ready-made tests</div>
                 {[
-                  { id: 'dynamic-single', label: t('runner.dynamicUrl') },
-                  { id: 'dynamic-flow', label: t('runner.multiStepFlow') },
-                ].map((m) => (
+                  { id: 'quick-1', label: t('runner.preset1'), desc: '1 user, 1 request. Just confirm the API responds.' },
+                  { id: 'burst-10', label: t('runner.preset10'), desc: '10 users hit it at the same moment.' },
+                  { id: 'sim-100', label: t('runner.preset100'), desc: '100 users log in together.' },
+                  { id: 'sim-1000', label: '1,000-User Burst (1 Req/VU)', desc: '1,000 users, one request each.' },
+                  { id: 'scale-1000', label: t('runner.preset1000'), desc: 'Ramp up to 1,000 users in stages.' },
+                ].map((pr) => (
                   <button
                     type="button"
-                    key={m.id}
-                    onClick={() => setRunnerMode(m.id)}
-                    className={`px-3 py-1 rounded-md text-xs font-semibold transition ${runnerMode === m.id ? 'bg-slate-900 dark:bg-indigo-600 text-white shadow' : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
-                      }`}
+                    key={pr.id}
+                    onClick={() => { applyQuickPreset(pr.id); setPresetsOpen(false); }}
+                    className="w-full text-left rounded-xl px-3 py-2.5 hover:bg-blue-50 dark:hover:bg-blue-500/15 transition"
                   >
-                    {m.label}
+                    <div className="text-sm font-semibold text-slate-800 dark:text-slate-100">{pr.label}</div>
+                    <div className="text-xs text-slate-500 dark:text-slate-400">{pr.desc}</div>
                   </button>
                 ))}
               </div>
-              <div className="flex rounded-lg bg-slate-100 p-1">
+            </>
+          )}
+        </div>
+
+        <button
+          type="button"
+          role="switch"
+          aria-checked={showAdvanced}
+          onClick={() => setUiMode(showAdvanced ? 'quick' : 'advanced')}
+          className="inline-flex items-center gap-3 rounded-xl px-2 py-1.5 text-sm font-semibold text-slate-700 dark:text-slate-200"
+          title="Show every option (rate limits, thresholds, DB monitoring)"
+        >
+          Advanced options
+          <span className={`relative inline-flex h-6 w-11 items-center rounded-full transition ${showAdvanced ? 'bg-blue-600' : 'bg-slate-300 dark:bg-white/20'}`}>
+            <span className={`inline-block h-5 w-5 rounded-full bg-white shadow transition ${showAdvanced ? 'translate-x-5' : 'translate-x-0.5'}`} />
+          </span>
+        </button>
+      </div>
+
+      <form onSubmit={handleStart} className="grid grid-cols-1 gap-6">
+        <div className="glass-card rounded-2xl p-6 space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/70 dark:border-slate-800 pb-4">
+            <div className="flex items-center gap-2">
+              <span className="w-7 h-7 rounded-full bg-blue-600 text-white text-xs font-bold flex items-center justify-center shrink-0">1</span>
+              <Layers className="w-5 h-5 text-indigo-500" />
+              <h2 className="text-lg font-bold text-slate-900 dark:text-white">{runnerMode === 'dynamic-flow' ? t('runner.flowCardTitle') : t('runner.singleCardTitle')}</h2>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <div className="flex rounded-lg bg-slate-100 dark:bg-[#18295a] p-1">
                 {['website', 'mobile'].map((ch) => (
                   <button
                     type="button"
                     key={ch}
                     onClick={() => handleChannelChange(ch)}
-                    className={`px-3 py-1 rounded-md text-xs font-semibold uppercase transition ${channel === ch ? 'bg-blue-600 text-white shadow' : 'text-slate-600 hover:text-slate-900'
+                    className={`px-3 py-1 rounded-md text-xs font-semibold uppercase transition ${channel === ch ? 'bg-blue-600 text-white shadow' : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
                       }`}
                   >
                     {ch}
@@ -979,24 +1032,28 @@ export function ApiRunnerPage({ configs, running, logs, traces = [], liveStats =
           </div>
 
           {runnerMode !== 'dynamic-flow' ? (
-            <>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-
-                <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">HTTP Method</label>
-                  <select
-                    value={method}
-                    onChange={(e) => setMethod(e.target.value)}
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold"
+            <div className="flex flex-col gap-5">
+              <div className="order-3 flex flex-wrap items-center gap-1 border-b border-slate-200 dark:border-white/10 -mb-1">
+                {[
+                  { id: 'auth', label: 'Authentication', dot: authMode !== 'none' ? 'bg-blue-500' : '' },
+                  { id: 'body', label: 'Headers & body', dot: (headersError || payloadError) ? 'bg-rose-500' : '' },
+                  ...(showAdvanced ? [{ id: 'checks', label: 'Response checks', dot: requiredFieldsText.trim() ? 'bg-blue-500' : '' }] : []),
+                ].map((tb) => (
+                  <button
+                    key={tb.id}
+                    type="button"
+                    onClick={() => setReqTab(tb.id)}
+                    className={`inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold border-b-2 -mb-px transition ${rt === tb.id ? 'border-blue-500 text-blue-600 dark:text-blue-300' : 'border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-100'}`}
                   >
-                    {['GET', 'POST', 'PUT', 'PATCH', 'DELETE'].map((m) => (
-                      <option key={m} value={m}>{m}</option>
-                    ))}
-                  </select>
-                </div>
+                    {tb.label}
+                    {tb.dot && <span className={`w-1.5 h-1.5 rounded-full ${tb.dot}`} />}
+                  </button>
+                ))}
+              </div>
+              {rt === 'auth' && (<div className="grid grid-cols-1 sm:grid-cols-2 gap-4 order-4">
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">Authentication</label>
+                  <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Authentication</label>
                   <select
                     value={authMode}
                     onChange={(e) => setAuthMode(e.target.value)}
@@ -1010,7 +1067,7 @@ export function ApiRunnerPage({ configs, running, logs, traces = [], liveStats =
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">Expected Status</label>
+                  <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Expected Status</label>
                   <input
                     type="text"
                     value={expectedStatusStr}
@@ -1019,10 +1076,10 @@ export function ApiRunnerPage({ configs, running, logs, traces = [], liveStats =
                     className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-mono"
                   />
                 </div>
-              </div>
+              </div>)}
 
-              {authMode === 'multi-user-jwt' && (
-                <div className="rounded-xl border border-indigo-500/30 bg-indigo-500/10 p-4 space-y-3">
+              {rt === 'auth' && authMode === 'multi-user-jwt' && (
+                <div className="rounded-xl border border-indigo-500/30 bg-indigo-500/10 p-4 space-y-3 order-5">
                   <div className="text-xs font-bold text-indigo-700 dark:text-indigo-300">
                     Per-User Dynamic Authentication &amp; Token Refresh (100+ Isolated Sessions from data/users.csv)
                   </div>
@@ -1077,14 +1134,38 @@ export function ApiRunnerPage({ configs, running, logs, traces = [], liveStats =
                 </div>
               )}
 
-              <div>
-                <div className="flex items-center justify-between mb-1">
-                  <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300">Target URL / Endpoint</label>
-                  <label className="inline-flex items-center gap-2 text-sm font-semibold text-slate-700 dark:text-slate-200 cursor-pointer">
-                    <input type="checkbox" className="h-4 w-4" checked={usePicker} onChange={(e) => setUsePicker(e.target.checked)} />
-                    Pick from project endpoints
-                  </label>
-                </div>
+              <div className="order-1 flex flex-wrap items-stretch gap-2">
+                <select
+                  value={method}
+                  onChange={(e) => setMethod(e.target.value)}
+                  aria-label="HTTP method"
+                  className="w-28 rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-bold text-blue-700 dark:text-blue-300"
+                >
+                  {['GET', 'POST', 'PUT', 'PATCH', 'DELETE'].map((m) => (
+                    <option key={m} value={m}>{m}</option>
+                  ))}
+                </select>
+                <input
+                  type="text"
+                  value={url}
+                  onChange={(e) => setUrl(e.target.value)}
+                  aria-label="Target URL / Endpoint"
+                  placeholder="https://api.example.com/api/users"
+                  className="flex-1 min-w-[220px] rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-mono"
+                />
+                <button
+                  type="submit"
+                  disabled={running || hasJsonErrors}
+                  className="inline-flex items-center gap-2 rounded-xl bg-blue-600 hover:bg-blue-500 px-5 py-2.5 text-sm font-bold text-white shadow-md shadow-blue-600/25 disabled:opacity-50"
+                >
+                  <Play className="w-4 h-4" /> {running ? t('runner.running') : 'Start'}
+                </button>
+              </div>
+              <div className="order-2">
+                <label className="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-200 cursor-pointer mb-2">
+                  <input type="checkbox" className="h-4 w-4" checked={usePicker} onChange={(e) => setUsePicker(e.target.checked)} />
+                  Pick from project endpoints
+                </label>
                 {usePicker && (
                   <div className="mb-2 space-y-2">
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -1156,17 +1237,10 @@ export function ApiRunnerPage({ configs, running, logs, traces = [], liveStats =
                     )}
                   </div>
                 )}
-                <input
-                  type="text"
-                  value={url}
-                  onChange={(e) => setUrl(e.target.value)}
-                  placeholder="https://api.example.com/api/users"
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-mono"
-                />
               </div>
 
-              <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1">
+              {showAdvanced && rt === 'checks' && (<div className="order-10">
+                <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
                   Required response fields <span className="font-normal text-slate-400">(comma-separated, e.g. data.token)</span>
                 </label>
                 <input
@@ -1176,11 +1250,11 @@ export function ApiRunnerPage({ configs, running, logs, traces = [], liveStats =
                   placeholder="data.token, data.user.id"
                   className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-mono"
                 />
-              </div>
+              </div>)}
 
-              {authMode === 'bearer' && (
-                <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">
+              {rt === 'auth' && authMode === 'bearer' && (
+                <div className="order-5">
+                  <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
                     Bearer Token (sent as <code className="text-blue-600">Authorization: Bearer &lt;token&gt;</code>)
                   </label>
                   <input
@@ -1196,9 +1270,9 @@ export function ApiRunnerPage({ configs, running, logs, traces = [], liveStats =
                 </div>
               )}
 
-              {authMode === 'cookie' && (
-                <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">
+              {rt === 'auth' && authMode === 'cookie' && (
+                <div className="order-5">
+                  <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
                     Cookie Token / Session String (sent as <code className="text-blue-600">Cookie: ...</code> header)
                   </label>
                   <input
@@ -1214,10 +1288,10 @@ export function ApiRunnerPage({ configs, running, logs, traces = [], liveStats =
                 </div>
               )}
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {rt === 'body' && (<div className="grid grid-cols-1 md:grid-cols-2 gap-4 order-7">
                 <div>
                   <div className="flex items-center justify-between mb-1">
-                    <label className="block text-xs font-semibold text-slate-600">Headers (JSON)</label>
+                    <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300">Headers (JSON)</label>
                     <button type="button" onClick={() => formatJsonField(headersJson, setHeadersJson)} className="text-[11px] text-blue-600 hover:underline">Format</button>
                   </div>
                   <textarea
@@ -1230,7 +1304,7 @@ export function ApiRunnerPage({ configs, running, logs, traces = [], liveStats =
                 </div>
                 <div>
                   <div className="flex items-center justify-between mb-1">
-                    <label className="block text-xs font-semibold text-slate-600">
+                    <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300">
                       Payload (JSON — <code className="text-blue-600">{'{{vu}}'}</code>, <code className="text-blue-600">{'{{csv.email}}'}</code>)
                     </label>
                     <button type="button" onClick={() => formatJsonField(payloadJson, setPayloadJson)} className="text-[11px] text-blue-600 hover:underline">Format</button>
@@ -1243,10 +1317,10 @@ export function ApiRunnerPage({ configs, running, logs, traces = [], liveStats =
                   />
                   {payloadError && <p className="mt-1 text-[11px] text-rose-600">{payloadError}</p>}
                 </div>
-              </div>
+              </div>)}
 
-              {exampleForUrl && (
-                <div>
+              {rt === 'body' && exampleForUrl && (
+                <div className="order-8">
                   <div className="flex items-center justify-between mb-1">
                     <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">Example</span>
                     {exampleForUrl.payload !== null && (
@@ -1262,16 +1336,17 @@ export function ApiRunnerPage({ configs, running, logs, traces = [], liveStats =
                   {exampleForUrl.payload === null ? (
                     <p className="text-xs text-slate-500 dark:text-slate-400">This endpoint takes no request body.</p>
                   ) : (
-                    <pre className="w-full max-h-60 overflow-auto rounded-xl border border-slate-300 dark:border-white/10 bg-slate-50 dark:bg-[#0B1020] px-3 py-2 text-xs font-mono text-slate-800 dark:text-slate-200 whitespace-pre">
+                    <pre className="w-full max-h-60 overflow-auto rounded-xl border border-slate-300 dark:border-white/10 bg-slate-50 dark:bg-[#0c1a40] px-3 py-2 text-xs font-mono text-slate-800 dark:text-slate-200 whitespace-pre">
                       {JSON.stringify(exampleForUrl.payload, null, 2)}
                     </pre>
                   )}
                 </div>
               )}
-            </>
+            </div>
           ) : (
             /* Multi-Step Dynamic Scenario Flow */
             <div className="space-y-4">
+              <SectionLabel icon={Layers} title="Flow setup" hint="Name the scenario and choose where its URLs come from" />
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div>
                   <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
@@ -1282,7 +1357,7 @@ export function ApiRunnerPage({ configs, running, logs, traces = [], liveStats =
                     value={scenarioName}
                     onChange={(e) => setScenarioName(e.target.value)}
                     placeholder="e.g. Login & Fetch Dashboard Flow"
-                    className="w-full rounded-xl border border-slate-300 dark:border-white/10 bg-white dark:bg-[#0B1020] text-slate-900 dark:text-white px-3.5 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    className="w-full rounded-xl border border-slate-300 dark:border-white/10 bg-white dark:bg-[#0c1a40] text-slate-900 dark:text-white px-3.5 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500"
                   />
                 </div>
                 <div>
@@ -1292,7 +1367,7 @@ export function ApiRunnerPage({ configs, running, logs, traces = [], liveStats =
                   <select
                     value={projectId}
                     onChange={(e) => handleProjectChange(e.target.value)}
-                    className="w-full rounded-xl border border-slate-300 dark:border-white/10 bg-white dark:bg-[#0B1020] text-slate-900 dark:text-white px-3.5 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    className="w-full rounded-xl border border-slate-300 dark:border-white/10 bg-white dark:bg-[#0c1a40] text-slate-900 dark:text-white px-3.5 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500"
                   >
                     <option value="">Select project</option>
                     {profiles.map((p) => (
@@ -1311,7 +1386,7 @@ export function ApiRunnerPage({ configs, running, logs, traces = [], liveStats =
                     onChange={(e) => handleEnvChange(e.target.value)}
                     disabled={!projectId}
                         title={projectId ? undefined : "Select a project first"}
-                        className="w-full rounded-xl border border-slate-300 dark:border-white/10 bg-white dark:bg-[#0B1020] text-slate-900 dark:text-white px-3.5 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="w-full rounded-xl border border-slate-300 dark:border-white/10 bg-white dark:bg-[#0c1a40] text-slate-900 dark:text-white px-3.5 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     <option value="">{projectId ? 'Select environment' : 'Select a project first'}</option>
                     {ENVIRONMENTS.map((env) => {
@@ -1362,6 +1437,7 @@ export function ApiRunnerPage({ configs, running, logs, traces = [], liveStats =
                 </div>
               )}
 
+              <SectionLabel icon={ShieldAlert} title="Authentication" hint="How users sign in and how the token is carried" />
               <div className="space-y-2">
                 <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Token handling</div>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -1469,16 +1545,31 @@ export function ApiRunnerPage({ configs, running, logs, traces = [], liveStats =
                           </div>
                         )}
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => setSteps((prev) => [...prev, createEmptyStep(prev.length + 1)])}
-                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-sm shadow-indigo-500/20 transition cursor-pointer"
-                      >
-                        <Plus className="w-4 h-4" /> Add Step
-                      </button>
                     </div>
                   )}
                 </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                <SectionLabel icon={Play} title={`Steps (${loginType ? steps.length : 0})`} hint="Run in order for every virtual user" />
+                {loginType && steps.length > 0 && (
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setCollapsedSteps(steps.every((_, i) => collapsedSteps[i]) ? {} : Object.fromEntries(steps.map((_, i) => [i, true])))}
+                      className="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-white/10 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/5 cursor-pointer"
+                    >
+                      {steps.every((_, i) => collapsedSteps[i]) ? 'Expand all' : 'Collapse all'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setSteps((prev) => [...prev, createEmptyStep(prev.length + 1)])}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold shadow-sm cursor-pointer"
+                    >
+                      <Plus className="w-3.5 h-3.5" /> Add step
+                    </button>
+                  </div>
+                )}
+              </div>
 
               <div className="space-y-3">
                 {!loginType && (
@@ -1490,32 +1581,45 @@ export function ApiRunnerPage({ configs, running, logs, traces = [], liveStats =
                   const isBodyless = st.method === 'GET' || st.method === 'DELETE';
                   return (
                     <div key={idx} className="relative">
-                      <div className="rounded-2xl border border-slate-200 dark:border-white/10 bg-slate-50/80 dark:bg-[#0E1528]/90 p-4 space-y-3.5 shadow-sm">
+                      <div className="rounded-2xl border border-slate-200 dark:border-white/10 bg-slate-50/80 dark:bg-[#122450]/90 p-4 space-y-3.5 shadow-sm">
                         {/* Step Header Row */}
                         <div className="flex flex-wrap items-center gap-2.5 pb-2.5 border-b border-slate-200/80 dark:border-white/10">
                           <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-indigo-600 text-white text-xs font-bold shrink-0">
                             {idx + 1}
                           </span>
+                          <button
+                            type="button"
+                            title={collapsedSteps[idx] ? 'Expand step' : 'Collapse step'}
+                            onClick={() => setCollapsedSteps((prev) => ({ ...prev, [idx]: !prev[idx] }))}
+                            className="p-1 rounded-md text-slate-500 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/70 dark:hover:bg-white/10 cursor-pointer"
+                          >
+                            {collapsedSteps[idx] ? <ChevronRight className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+                          </button>
                           <div className="flex-1 min-w-[160px]">
                             <input
                               type="text"
                               value={st.name}
                               onChange={(e) => updateStep(idx, 'name', e.target.value)}
                               placeholder={`Step ${idx + 1} Name`}
-                              className="w-full font-semibold text-sm bg-transparent text-slate-900 dark:text-white border border-transparent hover:border-slate-300 dark:hover:border-white/15 focus:border-indigo-500 focus:bg-white dark:focus:bg-[#0B1020] rounded-lg px-2 py-1 focus:outline-none transition"
+                              className="w-full font-semibold text-sm bg-transparent text-slate-900 dark:text-white border border-transparent hover:border-slate-300 dark:hover:border-white/15 focus:border-indigo-500 focus:bg-white dark:focus:bg-[#0c1a40] rounded-lg px-2 py-1 focus:outline-none transition"
                             />
                           </div>
+                          {collapsedSteps[idx] && (
+                            <span className="hidden md:inline max-w-[280px] truncate font-mono text-[11px] text-slate-500 dark:text-slate-400" title={st.url}>
+                              {st.url || 'No URL yet'}
+                            </span>
+                          )}
                           <div className="flex items-center gap-2">
                             <select
                               value={st.method}
                               onChange={(e) => updateStep(idx, 'method', e.target.value)}
-                              className="text-xs font-bold bg-white dark:bg-[#0B1020] text-indigo-600 dark:text-indigo-300 border border-slate-300 dark:border-white/15 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                              className="text-xs font-bold bg-white dark:bg-[#0c1a40] text-indigo-600 dark:text-indigo-300 border border-slate-300 dark:border-white/15 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-indigo-500"
                             >
                               {['GET', 'POST', 'PUT', 'PATCH', 'DELETE'].map((m) => (
-                                <option key={m} value={m} className="bg-white dark:bg-[#0B1020] text-slate-900 dark:text-white">{m}</option>
+                                <option key={m} value={m} className="bg-white dark:bg-[#0c1a40] text-slate-900 dark:text-white">{m}</option>
                               ))}
                             </select>
-                            <div className="flex items-center gap-1.5 bg-white dark:bg-[#0B1020] border border-slate-300 dark:border-white/15 rounded-lg px-2.5 py-1">
+                            <div className="flex items-center gap-1.5 bg-white dark:bg-[#0c1a40] border border-slate-300 dark:border-white/15 rounded-lg px-2.5 py-1">
                               <span className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">Status</span>
                               <input
                                 type="text"
@@ -1538,6 +1642,7 @@ export function ApiRunnerPage({ configs, running, logs, traces = [], liveStats =
                           </div>
                         </div>
 
+                        {!collapsedSteps[idx] && (<>
                         {/* URL + Bearer Token Row */}
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                           <div className="md:col-span-2">
@@ -1549,7 +1654,7 @@ export function ApiRunnerPage({ configs, running, logs, traces = [], liveStats =
                               value={st.url}
                               onChange={(e) => updateStep(idx, 'url', e.target.value)}
                               placeholder="https://api.example.com/v1/resource"
-                              className="w-full text-xs font-mono bg-white dark:bg-[#0B1020] text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 border border-slate-300 dark:border-white/10 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                              className="w-full text-xs font-mono bg-white dark:bg-[#0c1a40] text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 border border-slate-300 dark:border-white/10 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500"
                             />
                           </div>
                           <div>
@@ -1561,7 +1666,7 @@ export function ApiRunnerPage({ configs, running, logs, traces = [], liveStats =
                               value={st.bearerToken}
                               onChange={(e) => updateStep(idx, 'bearerToken', e.target.value)}
                               placeholder="{{authToken}} or paste JWT"
-                              className="w-full text-xs font-mono bg-white dark:bg-[#0B1020] text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 border border-slate-300 dark:border-white/10 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                              className="w-full text-xs font-mono bg-white dark:bg-[#0c1a40] text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 border border-slate-300 dark:border-white/10 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500"
                             />
                           </div>
                         </div>
@@ -1586,8 +1691,8 @@ export function ApiRunnerPage({ configs, running, logs, traces = [], liveStats =
                               onChange={(e) => updateStep(idx, 'payloadText', e.target.value)}
                               placeholder={isBodyless ? `${st.method} requests do not send a JSON body` : '{\n  "email": "{{csv.email}}",\n  "password": "{{csv.password}}"\n}'}
                               className={`w-full text-xs font-mono rounded-xl px-3 py-2 border focus:outline-none focus:ring-2 focus:ring-indigo-500 leading-relaxed ${isBodyless
-                                ? 'bg-slate-100 dark:bg-[#0B1020]/40 text-slate-400 dark:text-slate-600 border-slate-200 dark:border-white/5 cursor-not-allowed'
-                                : 'bg-white dark:bg-[#0B1020] text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 border-slate-300 dark:border-white/10'
+                                ? 'bg-slate-100 dark:bg-[#0c1a40]/40 text-slate-400 dark:text-slate-600 border-slate-200 dark:border-white/5 cursor-not-allowed'
+                                : 'bg-white dark:bg-[#0c1a40] text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 border-slate-300 dark:border-white/10'
                                 }`}
                             />
                           </div>
@@ -1605,10 +1710,11 @@ export function ApiRunnerPage({ configs, running, logs, traces = [], liveStats =
                               value={st.extractVarsText}
                               onChange={(e) => updateStep(idx, 'extractVarsText', e.target.value)}
                               placeholder={'{\n  "authToken": "accessToken"\n}'}
-                              className="w-full text-xs font-mono bg-white dark:bg-[#0B1020] text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 border border-slate-300 dark:border-white/10 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500 leading-relaxed"
+                              className="w-full text-xs font-mono bg-white dark:bg-[#0c1a40] text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 border border-slate-300 dark:border-white/10 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500 leading-relaxed"
                             />
                           </div>
                         </div>
+                        </>)}
                       </div>
 
                       {idx < steps.length - 1 && (
@@ -1625,40 +1731,57 @@ export function ApiRunnerPage({ configs, running, logs, traces = [], liveStats =
         </div>
 
         <div className="glass-card rounded-2xl p-6 space-y-4">
-          <h2 className="text-lg font-bold text-slate-900 dark:text-white border-b border-slate-200/70 dark:border-slate-800 pb-3">{t('runner.loadScenarioTitle')}</h2>
+          <div className="flex items-center gap-2 border-b border-slate-200/70 dark:border-slate-800 pb-3">
+            <span className="w-7 h-7 rounded-full bg-blue-600 text-white text-xs font-bold flex items-center justify-center shrink-0">2</span>
+            <h2 className="text-lg font-bold text-slate-900 dark:text-white">{t('runner.loadScenarioTitle')}</h2>
+          </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">{t('runner.testScenario')}</label>
-            <select
-              value={testType}
-              onChange={(e) => {
-                const nextType = e.target.value;
-                setTestType(nextType);
-                const def = SCENARIO_DEFAULTS[nextType];
-                if (def) {
-                  setExecutionMode(def.executionMode);
-                  setVus(def.vus);
-                  setDuration(def.duration);
-                  if (nextType === 'simultaneous') setIterationsPerVu(1);
-                }
-              }}
-              className="w-full rounded-lg border px-3 py-2 text-sm font-medium"
-            >
-              <option value="smoke">{t('runner.typeSmoke')}</option>
-              <option value="load">{t('runner.typeLoad')}</option>
-              <option value="tiered">{t('runner.typeTiered')}</option>
-              <option value="stress">{t('runner.typeStress')}</option>
-              <option value="spike">{t('runner.typeSpike')}</option>
-              <option value="endurance">{t('runner.typeEndurance')}</option>
-              <option value="simultaneous">{t('runner.typeSimultaneous')}</option>
-            </select>
+            <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-2">{t('runner.testScenario')}</label>
+            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2">
+              {[
+                { id: 'smoke', label: t('runner.typeSmoke') },
+                { id: 'load', label: t('runner.typeLoad') },
+                { id: 'tiered', label: t('runner.typeTiered') },
+                { id: 'stress', label: t('runner.typeStress') },
+                { id: 'spike', label: t('runner.typeSpike') },
+                { id: 'endurance', label: t('runner.typeEndurance') },
+                { id: 'simultaneous', label: t('runner.typeSimultaneous') },
+              ].map((opt) => {
+                const on = testType === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    aria-pressed={on}
+                    onClick={() => {
+                      setTestType(opt.id);
+                      const def = SCENARIO_DEFAULTS[opt.id];
+                      if (def) {
+                        setExecutionMode(def.executionMode);
+                        setVus(def.vus);
+                        setDuration(def.duration);
+                        if (opt.id === 'simultaneous') setIterationsPerVu(1);
+                      }
+                    }}
+                    className={`text-left rounded-xl border px-3 py-2.5 text-xs font-semibold leading-snug transition cursor-pointer ${on
+                      ? 'border-blue-500 bg-blue-600/10 text-blue-700 dark:text-blue-300 ring-2 ring-blue-500/30'
+                      : 'border-slate-200 dark:border-white/10 bg-white dark:bg-white/5 text-slate-700 dark:text-slate-200 hover:border-blue-400/60'}`}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
+            </div>
             {SCENARIO_DEFAULTS[testType]?.desc && (
-              <p className="mt-1.5 text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
+              <p className="mt-2 text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
                 {SCENARIO_DEFAULTS[testType].desc}
               </p>
             )}
           </div>
 
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-x-8 gap-y-4">
+          <div className="lg:col-span-2 space-y-4">
           <div>
             <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">{t('runner.executionMode')}</label>
             <select
@@ -1754,7 +1877,17 @@ export function ApiRunnerPage({ configs, running, logs, traces = [], liveStats =
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3 pt-2 border-t border-slate-200/70 dark:border-slate-800">
+          {!showAdvanced && (
+            <p className="text-[11px] text-slate-500 dark:text-slate-400 rounded-lg bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 px-3 py-2">
+              Quick view: thresholds, rate-limit strategy and DB monitoring are hidden and keep their current values.
+              Switch to <button type="button" onClick={() => setUiMode('advanced')} className="font-semibold text-blue-600 dark:text-blue-400 hover:underline">Advanced</button> to change them.
+            </p>
+          )}
+          {showAdvanced && (<>
+          <div className="flex items-center gap-2 pt-2 border-t border-slate-200/70 dark:border-slate-800 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            <SlidersHorizontal className="w-3.5 h-3.5" /> Advanced options
+          </div>
+          <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">{t('runner.targetRps')}</label>
               <input type="number" value={targetRps} onChange={(e) => setTargetRps(e.target.value)} className="w-full rounded-lg border px-3 py-2 text-sm" />
@@ -1794,7 +1927,7 @@ export function ApiRunnerPage({ configs, running, logs, traces = [], liveStats =
               </select>
             </div>
             {rlStrategy !== 'stress' && (
-              <div className="grid grid-cols-2 gap-2.5 pt-1">
+              <div className="grid grid-cols-1 xl:grid-cols-2 gap-2.5 pt-1">
                 <div>
                   <label className="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Mode</label>
                   <select value={rlMode} onChange={(e) => setRlMode(e.target.value)} className="w-full rounded-lg border px-2.5 py-1.5 text-xs">
@@ -1875,6 +2008,9 @@ export function ApiRunnerPage({ configs, running, logs, traces = [], liveStats =
                 : 'Add a DB connection in "Databases & Test Data" to monitor DB load during REST API runs.'}
             </p>
           </div>
+          </>)}
+          </div>
+          <div className="space-y-4 lg:sticky lg:top-24 self-start">
 
           {executionMode === 'per-vu' && configs?.users?.count > 0 && Number(vus) > configs.users.count && (
             <div className="flex items-start gap-2 rounded-lg bg-indigo-50 dark:bg-indigo-500/15 border border-indigo-200 dark:border-indigo-500/30 p-2.5 text-xs text-indigo-800 dark:text-indigo-200">
@@ -1891,6 +2027,19 @@ export function ApiRunnerPage({ configs, running, logs, traces = [], liveStats =
               <span>{t('runner.highLoadWarning')}</span>
             </div>
           )}
+
+          <div className="rounded-xl bg-blue-50 dark:bg-blue-500/10 border border-blue-200 dark:border-blue-400/25 px-3 py-2.5 text-xs text-slate-700 dark:text-slate-200 space-y-1">
+            <div className="text-[10px] font-bold uppercase tracking-wider text-blue-700 dark:text-blue-300">Ready to run</div>
+            <div className="flex flex-wrap gap-x-3 gap-y-1 font-semibold">
+              <span>{runnerMode === 'dynamic-flow' ? `${steps.length} step flow` : method}</span>
+              <span>· {testType}</span>
+              <span>· {vus} VU{Number(vus) === 1 ? '' : 's'}</span>
+              <span>· {executionMode === 'per-vu' ? `${iterationsPerVu} iter/VU` : duration}</span>
+            </div>
+            {runnerMode !== 'dynamic-flow' && (
+              <div className="font-mono text-[11px] text-slate-500 dark:text-slate-400 truncate" title={url}>{url || 'No target URL yet — set it in step 1'}</div>
+            )}
+          </div>
 
           <div className="pt-2 flex gap-2">
             <button
@@ -1919,18 +2068,70 @@ export function ApiRunnerPage({ configs, running, logs, traces = [], liveStats =
               </button>
             )}
           </div>
+          </div>
+          </div>
         </div>
       </form>
 
-      <div className="glass-card rounded-2xl p-5">
-        <div className="flex items-center justify-between mb-3">
-          <h3 className="text-sm font-bold text-slate-900 dark:text-white">Live Performance Telemetry</h3>
-          <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
-            {liveSeries.length > 0 ? `${liveSeries.length}s window` : 'Awaiting metrics'}
-          </span>
+      <div className="flex flex-wrap items-center gap-1 border-b border-slate-200 dark:border-white/10">
+        {[
+          { id: 'live', label: 'Live telemetry' },
+          { id: 'summary', label: 'Run summary' },
+          { id: 'console', label: 'Console & trace' },
+        ].map((tb) => (
+          <button
+            key={tb.id}
+            type="button"
+            onClick={() => setResTab(tb.id)}
+            className={`px-4 py-2 text-sm font-semibold border-b-2 -mb-px transition ${resTab === tb.id ? 'border-blue-500 text-blue-600 dark:text-blue-300' : 'border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-100'}`}
+          >
+            {tb.label}
+          </button>
+        ))}
+      </div>
+
+      {resTab === 'live' && (
+      <div className="glass-card rounded-2xl p-5 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className="inline-flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
+            <span className="w-6 h-6 rounded-full bg-blue-600 text-white text-[11px] font-bold flex items-center justify-center">3</span>
+            Live Performance Telemetry
+          </h3>
+          <div className="inline-flex items-center gap-2">
+            <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold border ${running ? 'bg-amber-500/10 text-amber-600 dark:text-amber-300 border-amber-500/30' : 'bg-slate-500/10 text-slate-600 dark:text-slate-300 border-slate-500/20'}`}>
+              <span className={`w-1.5 h-1.5 rounded-full ${running ? 'bg-amber-400 animate-ping' : 'bg-slate-400'}`} />
+              {running ? 'Live' : 'Idle'}
+            </span>
+            <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
+              {liveSeries.length > 0 ? `${liveSeries.length}s window` : 'Awaiting metrics'}
+            </span>
+          </div>
         </div>
+
+        {(() => {
+          const last = liveSeries.length > 0 ? liveSeries[liveSeries.length - 1] : null;
+          const fmt = (v, d = 0) => (v === undefined || v === null || Number.isNaN(Number(v)) ? '—' : Number(v).toFixed(d));
+          const tiles = [
+            { k: 'Success RPS', v: fmt(last?.successRps, 1), c: 'text-emerald-500' },
+            { k: 'Failed RPS', v: fmt(last?.failedRps, 1), c: last && Number(last.failedRps) > 0 ? 'text-rose-500' : 'text-slate-500 dark:text-slate-300' },
+            { k: 'Avg (ms)', v: fmt(last?.avgMs), c: 'text-sky-500' },
+            { k: 'P95 (ms)', v: fmt(last?.p95Ms), c: 'text-amber-500' },
+            { k: 'P99 (ms)', v: fmt(last?.p99Ms), c: 'text-indigo-400' },
+          ];
+          return (
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+              {tiles.map((tile) => (
+                <div key={tile.k} className="rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/[0.03] px-3 py-2.5">
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">{tile.k}</div>
+                  <div className={`text-xl font-extrabold tabular-nums ${tile.c}`}>{tile.v}</div>
+                </div>
+              ))}
+            </div>
+          );
+        })()}
+
         {liveSeries.length === 0 ? (
-          <div className="h-40 rounded-xl border border-dashed border-slate-300 dark:border-white/10 flex items-center justify-center text-xs text-slate-500 dark:text-slate-400">
+          <div className="h-48 rounded-xl border border-dashed border-slate-300 dark:border-white/10 flex flex-col gap-1 items-center justify-center text-center px-6 text-xs text-slate-500 dark:text-slate-400">
             No live time-series points yet. Start a load test to stream RPS, Latency (Avg/P95/P99), and 429/500 counts.
           </div>
         ) : (
@@ -1953,7 +2154,7 @@ export function ApiRunnerPage({ configs, running, logs, traces = [], liveStats =
                 <Legend wrapperStyle={{ fontSize: '11px' }} />
                 <Line yAxisId="left" type="monotone" dataKey="avgMs" name="Avg (ms)" stroke="#38bdf8" strokeWidth={2} dot={false} />
                 <Line yAxisId="left" type="monotone" dataKey="p95Ms" name="P95 (ms)" stroke="#f59e0b" strokeWidth={2} dot={false} />
-                <Line yAxisId="left" type="monotone" dataKey="p99Ms" name="P99 (ms)" stroke="#a855f7" strokeWidth={1.8} dot={false} />
+                <Line yAxisId="left" type="monotone" dataKey="p99Ms" name="P99 (ms)" stroke="#818cf8" strokeWidth={1.8} dot={false} />
                 <Line yAxisId="right" type="monotone" dataKey="successRps" name="Success RPS" stroke="#10b981" strokeWidth={2} dot={false} />
                 <Line yAxisId="right" type="monotone" dataKey="failedRps" name="Failed RPS" stroke="#f43f5e" strokeWidth={2} dot={false} />
               </LineChart>
@@ -1961,21 +2162,19 @@ export function ApiRunnerPage({ configs, running, logs, traces = [], liveStats =
           </div>
         )}
       </div>
+      )}
 
-      {summary && (
-        <div className="glass-card rounded-2xl p-5">
-          <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
-            <h3 className="text-sm font-bold text-slate-900 dark:text-white">Run Summary</h3>
-            <div className="flex items-center gap-2">
-              {!running && latestRunId && onViewReport && (
-                <button
-                  type="button"
-                  onClick={onViewReport}
-                  className="px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-bold shadow cursor-pointer"
-                >
-                  View Full Report &rarr;
-                </button>
-              )}
+      {resTab === 'summary' && !summary && (
+        <div className="glass-card rounded-2xl p-10 text-center text-sm text-slate-500 dark:text-slate-400">
+          No run summary yet. Start a test and the SLA result appears here when it finishes.
+        </div>
+      )}
+
+      {resTab === 'summary' && summary && (
+        <div className={`glass-card rounded-2xl p-5 space-y-4 border-l-4 ${summary.slaPass ? '!border-l-emerald-500' : '!border-l-rose-500'}`}>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <h3 className="text-sm font-bold text-slate-900 dark:text-white">Run Summary</h3>
               <span
                 className={`px-2.5 py-1 rounded-full text-[11px] font-bold ${
                   summary.slaPass
@@ -1986,40 +2185,52 @@ export function ApiRunnerPage({ configs, running, logs, traces = [], liveStats =
                 {summary.slaPass ? 'SLA PASS' : 'SLA FAIL'}
               </span>
             </div>
+            {!running && latestRunId && onViewReport && (
+              <button
+                type="button"
+                onClick={onViewReport}
+                className="px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold shadow cursor-pointer"
+              >
+                View Full Report &rarr;
+              </button>
+            )}
           </div>
-          <div className="grid grid-cols-2 md:grid-cols-5 gap-3 text-sm">
-            <div>
-              <div className="text-[11px] text-slate-500 dark:text-slate-400">Requests</div>
-              <div className="font-semibold text-slate-900 dark:text-white">{summary.total}</div>
+          <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
+            <div className="rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/[0.03] px-3 py-2.5">
+              <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Requests</div>
+              <div className="text-xl font-extrabold text-slate-900 dark:text-white tabular-nums">{summary.total}</div>
             </div>
-            <div>
-              <div className="text-[11px] text-slate-500 dark:text-slate-400">Avg latency</div>
-              <div className={`font-semibold ${summary.avg <= summary.avgLimit ? 'text-emerald-500' : 'text-rose-500'}`}>
-                {summary.avg} ms <span className="text-[10px] text-slate-400">/ max {summary.avgLimit}</span>
+            <div className="rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/[0.03] px-3 py-2.5">
+              <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Avg latency</div>
+              <div className={`text-xl font-extrabold tabular-nums ${summary.avg <= summary.avgLimit ? 'text-emerald-500' : 'text-rose-500'}`}>
+                {summary.avg} ms
               </div>
+              <div className="text-[10px] text-slate-400">max {summary.avgLimit} ms</div>
             </div>
-            <div>
-              <div className="text-[11px] text-slate-500 dark:text-slate-400">P95 latency</div>
-              <div className={`font-semibold ${summary.p95 <= summary.p95Limit ? 'text-emerald-500' : 'text-rose-500'}`}>
-                {summary.p95} ms <span className="text-[10px] text-slate-400">/ max {summary.p95Limit}</span>
+            <div className="rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/[0.03] px-3 py-2.5">
+              <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">P95 latency</div>
+              <div className={`text-xl font-extrabold tabular-nums ${summary.p95 <= summary.p95Limit ? 'text-emerald-500' : 'text-rose-500'}`}>
+                {summary.p95} ms
               </div>
+              <div className="text-[10px] text-slate-400">max {summary.p95Limit} ms</div>
             </div>
-            <div>
-              <div className="text-[11px] text-slate-500 dark:text-slate-400">Error rate</div>
-              <div className={`font-semibold ${summary.failed ? 'text-rose-500' : 'text-emerald-500'}`}>
-                {summary.errorRate.toFixed(1)}% <span className="text-[10px] text-slate-400">/ max {summary.errorLimit}% ({summary.failed} failed)</span>
+            <div className="rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/[0.03] px-3 py-2.5">
+              <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Error rate</div>
+              <div className={`text-xl font-extrabold tabular-nums ${summary.failed ? 'text-rose-500' : 'text-emerald-500'}`}>
+                {summary.errorRate.toFixed(1)}%
               </div>
+              <div className="text-[10px] text-slate-400">max {summary.errorLimit}% · {summary.failed} failed</div>
             </div>
-            <div>
-              <div className="text-[11px] text-slate-500 dark:text-slate-400">Channel</div>
-              <div className="font-semibold text-slate-900 dark:text-white">{channel === 'mobile' ? 'Mobile' : 'Website'}</div>
+            <div className="rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/[0.03] px-3 py-2.5">
+              <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Channel</div>
+              <div className="text-xl font-extrabold text-slate-900 dark:text-white">{channel === 'mobile' ? 'Mobile' : 'Website'}</div>
             </div>
           </div>
         </div>
       )}
 
-      {/* Unique Interactive Terminal & Live Trace Output */}
-      <div className="bg-slate-950 rounded-2xl border border-slate-800/90 shadow-xl overflow-hidden">
+      {resTab === 'console' && (
+      <div className="bg-[#0a1633] rounded-2xl border border-blue-400/15 shadow-xl shadow-black/30 overflow-hidden">
         <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 bg-slate-900 border-b border-slate-800">
           <div className="flex items-center gap-3">
             <div className="flex items-center gap-1.5">
@@ -2098,7 +2309,7 @@ export function ApiRunnerPage({ configs, running, logs, traces = [], liveStats =
         {running && (
           <div className="px-4 pt-2">
             <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
-              <div className="h-full w-1/3 rounded-full bg-gradient-to-r from-blue-500 to-purple-500 animate-pulse" />
+              <div className="h-full w-1/3 rounded-full bg-gradient-to-r from-blue-500 to-sky-400 animate-pulse" />
             </div>
             <div className="mt-1 text-[10px] text-slate-400">Test running… {parsedTraces.length} requests so far</div>
           </div>
@@ -2206,6 +2417,7 @@ export function ApiRunnerPage({ configs, running, logs, traces = [], liveStats =
           </div>
         )}
       </div>
+      )}
     </div>
   );
 }

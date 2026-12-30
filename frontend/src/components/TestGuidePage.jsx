@@ -102,7 +102,7 @@ export function TestGuidePage({ onUseScenario }) {
                   {t(`testGuide.items.${item.key}.purpose`)}
                 </p>
 
-                <div className="rounded-xl bg-slate-100/80 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-800 px-3 py-2 text-xs text-slate-600 dark:text-slate-300">
+                <div className="rounded-xl bg-slate-100/80 dark:bg-[#101f47]/60 border border-slate-200/70 dark:border-slate-800 px-3 py-2 text-xs text-slate-600 dark:text-slate-300">
                   <span className="font-semibold text-slate-800 dark:text-slate-100">{t('testGuide.whenToUse')}: </span>
                   {t(`testGuide.items.${item.key}.when`)}
                 </div>

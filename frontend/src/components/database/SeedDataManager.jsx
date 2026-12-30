@@ -275,7 +275,7 @@ export default function SeedDataManager({
                 max={100000}
                 value={count}
                 onChange={(e) => { setCustomMode(true); setCount(e.target.value); }}
-                className="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-[#0B1020] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-[#0c1a40] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
               />
             </div>
             <div>
@@ -288,7 +288,7 @@ export default function SeedDataManager({
                 max={2000}
                 value={batchSize}
                 onChange={(e) => setBatchSize(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-[#0B1020] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-[#0c1a40] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
               />
             </div>
             <div>
@@ -300,7 +300,7 @@ export default function SeedDataManager({
                   type="text"
                   value={testRunId}
                   onChange={(e) => setTestRunId(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl text-xs font-mono bg-slate-50 dark:bg-[#0B1020] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="w-full px-3 py-2 rounded-xl text-xs font-mono bg-slate-50 dark:bg-[#0c1a40] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 />
                 <button
                   type="button"
@@ -383,7 +383,7 @@ export default function SeedDataManager({
                 placeholder={t('multidb.cleanupRunIdPlaceholder')}
                 value={cleanupRunId}
                 onChange={(e) => setCleanupRunId(e.target.value)}
-                className="flex-1 min-w-[180px] px-3 py-2 rounded-xl text-xs font-mono bg-slate-50 dark:bg-[#0B1020] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-rose-500"
+                className="flex-1 min-w-[180px] px-3 py-2 rounded-xl text-xs font-mono bg-slate-50 dark:bg-[#0c1a40] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-rose-500"
               />
               <button
                 type="button"
