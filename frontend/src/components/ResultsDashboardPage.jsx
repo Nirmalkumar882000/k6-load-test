@@ -57,6 +57,7 @@ export function ResultsDashboardPage({ report, darkMode = true, onStartTest = nu
   const [userFilter, setUserFilter] = useState('ALL');
   const [userSearch, setUserSearch] = useState('');
   const [resultTab, setResultTab] = useState('overview');
+  const [chartView, setChartView] = useState('all');
 
   if (!report) {
     return (
@@ -157,6 +158,7 @@ export function ResultsDashboardPage({ report, darkMode = true, onStartTest = nu
   const translatedVerdict = t(`status.${String(v.overallResult || '').toUpperCase()}`, { defaultValue: v.overallResult });
 
   const hasRateLimit = Boolean(report.rateLimitAnalysis);
+  const showChart = (id) => (chartView === 'all' || chartView === id ? '' : 'hidden print:block');
   const resultTabs = [
     { id: 'overview', label: t('results.tabOverview', { defaultValue: 'Overview' }), Icon: LayoutGrid },
     { id: 'charts', label: t('results.tabCharts', { defaultValue: 'Charts' }), Icon: BarChart3 },
@@ -288,6 +290,20 @@ export function ResultsDashboardPage({ report, darkMode = true, onStartTest = nu
             {dot && <span className={`w-2 h-2 rounded-full ${dot}`} />}
           </button>
         ))}
+        <span
+          className={`ml-auto inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-bold border ${
+            v.overallResult === 'PASS'
+              ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-300 dark:border-emerald-500/30'
+              : v.overallResult === 'FAIL'
+              ? 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/10 dark:text-rose-300 dark:border-rose-500/30'
+              : 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-500/10 dark:text-amber-300 dark:border-amber-500/30'
+          }`}
+        >
+          <span className="text-[10px] uppercase tracking-wider opacity-70">
+            {t('results.overallVerdict', { defaultValue: 'Overall result' })}
+          </span>
+          {translatedVerdict}
+        </span>
       </div>
 
       <div
@@ -528,8 +544,31 @@ export function ResultsDashboardPage({ report, darkMode = true, onStartTest = nu
         inert={resultTab !== 'charts' ? '' : undefined}
         className={panelCls('charts')}
       >
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div className="glass-card rounded-2xl p-5">
+        <div role="group" className="print:hidden flex flex-wrap gap-1.5">
+          {[
+            ['all', t('re.chartAll', { defaultValue: 'All charts' })],
+            ['load', t('results.chartVus')],
+            ['rps', t('results.chartRps')],
+            ['latency', t('results.chartLatency')],
+            ['status', t('results.chartStatus')],
+            ['table', t('results.secondBySecondTitle')],
+          ].map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => setChartView(id)}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition cursor-pointer ${
+                chartView === id
+                  ? 'bg-blue-600 text-white border-blue-600'
+                  : 'border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5'
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        <div className={`grid grid-cols-1 gap-6 ${chartView === 'all' ? 'lg:grid-cols-2' : ''}`}>
+          <div className={`glass-card rounded-2xl p-5 ${showChart('load')}`}>
             <h4 className="text-sm font-bold text-slate-900 dark:text-white mb-3">{t('results.chartVus')}</h4>
             <div className="h-60">
               <ResponsiveContainer width="100%" height="100%">
@@ -546,7 +585,7 @@ export function ResultsDashboardPage({ report, darkMode = true, onStartTest = nu
             </div>
           </div>
 
-          <div className="glass-card rounded-2xl p-5">
+          <div className={`glass-card rounded-2xl p-5 ${showChart('rps')}`}>
             <h4 className="text-sm font-bold text-slate-900 dark:text-white mb-3">{t('results.chartRps')}</h4>
             <div className="h-60">
               <ResponsiveContainer width="100%" height="100%">
@@ -564,7 +603,7 @@ export function ResultsDashboardPage({ report, darkMode = true, onStartTest = nu
             </div>
           </div>
 
-          <div className="glass-card rounded-2xl p-5">
+          <div className={`glass-card rounded-2xl p-5 ${showChart('latency')}`}>
             <h4 className="text-sm font-bold text-slate-900 dark:text-white mb-3">{t('results.chartLatency')}</h4>
             <div className="h-60">
               <ResponsiveContainer width="100%" height="100%">
@@ -581,7 +620,7 @@ export function ResultsDashboardPage({ report, darkMode = true, onStartTest = nu
             </div>
           </div>
 
-          <div className="glass-card rounded-2xl p-5">
+          <div className={`glass-card rounded-2xl p-5 ${showChart('status')}`}>
             <h4 className="text-sm font-bold text-slate-900 dark:text-white mb-3">{t('results.chartStatus')}</h4>
             <div className="h-60">
               <ResponsiveContainer width="100%" height="100%">
@@ -598,7 +637,7 @@ export function ResultsDashboardPage({ report, darkMode = true, onStartTest = nu
         </div>
 
         {k6Series.length > 0 && (
-          <div className="glass-card rounded-2xl p-6 space-y-3">
+          <div className={`glass-card rounded-2xl p-6 space-y-3 ${showChart('table')}`}>
             <h3 className="text-base font-bold text-slate-900 dark:text-white">{t('results.secondBySecondTitle')}</h3>
             <div className="print-expand overflow-x-auto max-h-72 overflow-y-auto rounded-xl border border-slate-200/70 dark:border-white/10">
               <table className="w-full text-left text-xs">

@@ -2,6 +2,13 @@
 // Keep technical terms (URL, JSON, VUs, RPS, P95, HTTP, API, SLA, CSV, 429...) as-is in Tamil.
 export const en = {
   sh: {
+    dlgConfirm: 'Please confirm',
+    dlgNotice: 'Notice',
+    dlgCancel: 'Cancel',
+    dlgYes: 'Yes, continue',
+    dlgOk: 'OK',
+    emptyHint: 'Run a test and its results will show up here.',
+    runTest: 'Run a test',
     collapseSidebar: 'Collapse sidebar',
     expandSidebar: 'Expand sidebar',
     openMenu: 'Open menu',
@@ -21,6 +28,13 @@ export const en = {
 
 export const ta = {
   sh: {
+    dlgConfirm: 'உறுதிப்படுத்தவும்',
+    dlgNotice: 'அறிவிப்பு',
+    dlgCancel: 'ரத்து',
+    dlgYes: 'ஆம், தொடரவும்',
+    dlgOk: 'சரி',
+    emptyHint: 'ஒரு சோதனையை இயக்கினால் அதன் முடிவுகள் இங்கே தெரியும்.',
+    runTest: 'சோதனையை இயக்கு',
     collapseSidebar: 'பக்கப்பட்டியைச் சுருக்கு',
     expandSidebar: 'பக்கப்பட்டியை விரி',
     openMenu: 'மெனுவைத் திற',

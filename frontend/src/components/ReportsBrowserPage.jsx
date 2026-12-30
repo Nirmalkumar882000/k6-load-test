@@ -1,6 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ChevronLeft, ChevronRight, Download, Eye, RefreshCw, Trash2 } from 'lucide-react';
+import { useDialog } from './DialogProvider.jsx';
+import { EmptyState } from './EmptyState.jsx';
+import { FolderOpen, ChevronLeft, ChevronRight, Download, Eye, RefreshCw, Trash2 } from 'lucide-react';
 import { InfoTip } from './InfoTip.jsx';
 
 // One flat table of every report run, newest first. Columns: API, test type, date, result, files, actions.
@@ -80,7 +82,7 @@ function ResultBadge({ value }) {
 
 const btn = 'inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-semibold';
 
-export function ReportsBrowserPage() {
+export function ReportsBrowserPage({ onStartTest }) {
   const { t } = useTranslation();
   const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE);
   const [tree, setTree] = useState({ apis: [] });
@@ -145,8 +147,9 @@ export function ReportsBrowserPage() {
     setPage(0);
   }, [q, pageSize]);
 
+  const dialog = useDialog();
   const runAction = async (fn, confirmText) => {
-    if (confirmText && !window.confirm(confirmText)) return;
+    if (confirmText && !(await dialog.confirm({ message: confirmText, tone: 'danger' }))) return;
     try {
       await fn();
       await load();
@@ -198,8 +201,8 @@ export function ReportsBrowserPage() {
       {error && <div className="rounded-lg border border-rose-300 dark:border-rose-500/40 bg-rose-50 dark:bg-rose-500/10 px-3 py-2 text-xs text-rose-700 dark:text-rose-300">{error}</div>}
 
       {!loading && allRuns.length === 0 && (
-        <div className="glass-card rounded-xl p-6 text-sm text-slate-500 dark:text-slate-400">
-          {t('re.noReports')}
+        <div className="glass-card rounded-xl">
+          <EmptyState icon={FolderOpen} title={t('re.noReports')} hint={t('sh.emptyHint')} actionLabel={t('sh.runTest')} onAction={onStartTest} />
         </div>
       )}
       {allRuns.length > 0 && filtered.length === 0 && (

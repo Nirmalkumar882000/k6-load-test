@@ -34,6 +34,7 @@ import { ReportsBrowserPage } from './components/ReportsBrowserPage.jsx';
 import { RateLimitManagerPage } from './components/RateLimitManagerPage.jsx';
 import { ProjectsPage } from './components/ProjectsPage.jsx';
 import { LanguageSwitcher } from './components/LanguageSwitcher.jsx';
+import { useDialog } from './components/DialogProvider.jsx';
 import { PageIntro } from './components/PageIntro.jsx';
 
 export default function App() {
@@ -213,6 +214,7 @@ export default function App() {
     setRunning(false);
   };
 
+  const dialog = useDialog();
   const handleSaveApi = async (payload) => {
     const res = await fetch('/api/configs/api', {
       method: 'POST',
@@ -221,7 +223,7 @@ export default function App() {
     });
     if (res.ok) {
       await loadConfigs();
-      alert(t('runner.savedSuccess', { id: payload.id, channel: payload.channel }));
+      await dialog.notify({ message: t('runner.savedSuccess', { id: payload.id, channel: payload.channel }), tone: 'success' });
     }
   };
 
@@ -464,12 +466,13 @@ export default function App() {
                 />
               )}
               {tab === 'results' && <ResultsDashboardPage report={activeReport} darkMode={darkMode} onStartTest={() => setTab('runner')} />}
-              {tab === 'ratelimit' && <RateLimitManagerPage />}
+              {tab === 'ratelimit' && <RateLimitManagerPage onStartTest={() => setTab('runner')} />}
               {tab === 'database' && <DatabaseSeedPage configs={configs} onRefreshConfigs={loadConfigs} />}
-              {tab === 'reports' && <ReportsBrowserPage />}
+              {tab === 'reports' && <ReportsBrowserPage onStartTest={() => setTab('runner')} />}
               {tab === 'history' && (
                 <HistoryPage
                   runs={runs}
+                  onStartTest={() => setTab('runner')}
                   onSelectRun={async (runId) => {
                     await loadReportById(runId);
                     setTab('results');

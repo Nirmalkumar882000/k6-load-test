@@ -6,6 +6,7 @@ import projectEnvironments from '../data/project-environments.json';
 import { importEndpoints, rowsToLines } from '../utils/endpointImport.js';
 import { useTranslation } from 'react-i18next';
 import i18n from '../i18n';
+import { useDialog } from './DialogProvider.jsx';
 import { InfoTip } from './InfoTip.jsx';
 
 // Translate outside React components (module-level helpers); the page re-renders on language change via useTranslation.
@@ -440,8 +441,9 @@ export function ProjectsPage() {
     }
   };
 
+  const dialog = useDialog();
   const remove = async (p) => {
-    if (!window.confirm(T('confirmDelete', { name: p.name }))) return;
+    if (!(await dialog.confirm({ message: T('confirmDelete', { name: p.name }), tone: 'danger' }))) return;
     setPageNotice('');
     try {
       const res = await fetch(`/api/auth-profiles?id=${encodeURIComponent(p.id)}`, { method: 'DELETE' });

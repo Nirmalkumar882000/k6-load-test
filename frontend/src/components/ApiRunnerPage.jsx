@@ -23,6 +23,7 @@ import {
   ChevronDown,
   ChevronRight,
 } from 'lucide-react';
+import { useDialog } from './DialogProvider.jsx';
 import { InfoTip } from './InfoTip.jsx';
 
 // Small heading used to group the request builder into clear sections.
@@ -243,7 +244,7 @@ export function ApiRunnerPage({ configs, running, logs, traces = [], liveStats =
   // Quick = Target + Load only. Advanced = every option (thresholds, rate limits, DB monitoring, saved presets).
   // Hidden options keep their values and are still sent with the run.
   const [uiMode, setUiMode] = useState(() => {
-    try { return localStorage.getItem('k6-runner-ui-mode') === 'quick' ? 'quick' : 'advanced'; } catch { return 'advanced'; }
+    try { return localStorage.getItem('k6-runner-ui-mode') === 'advanced' ? 'advanced' : 'quick'; } catch { return 'quick'; }
   });
   useEffect(() => {
     try { localStorage.setItem('k6-runner-ui-mode', uiMode); } catch { /* ignore */ }
@@ -770,10 +771,11 @@ export function ApiRunnerPage({ configs, running, logs, traces = [], liveStats =
       .map((s) => parseInt(s.trim(), 10))
       .filter((n) => !Number.isNaN(n));
 
+  const dialog = useDialog();
   const handleStart = async (e) => {
     e.preventDefault();
     // Production needs written approval before any load is sent to it.
-    if (envName === 'production' && !window.confirm(t('ru.prodConfirm'))) {
+    if (envName === 'production' && !(await dialog.confirm({ message: t('ru.prodConfirm'), tone: 'danger' }))) {
       return;
     }
     const env = channel === 'mobile' ? 'logistic' : 'local';
@@ -782,7 +784,7 @@ export function ApiRunnerPage({ configs, running, logs, traces = [], liveStats =
       let dynamicSteps = [];
       if (runnerMode === 'dynamic-single') {
         if (!url.trim()) {
-          alert(t('ru.alertNoUrl'));
+          await dialog.notify({ message: t('ru.alertNoUrl'), tone: 'warning' });
           return;
         }
         const hdrs = headersJson.trim() ? JSON.parse(headersJson) : {};
@@ -813,11 +815,11 @@ export function ApiRunnerPage({ configs, running, logs, traces = [], liveStats =
         ];
       } else {
         if (!loginType || steps.length === 0) {
-          alert(t('ru.alertNoLogin'));
+          await dialog.notify({ message: t('ru.alertNoLogin'), tone: 'warning' });
           return;
         }
         if (steps.some((st) => !String(st.url || '').trim())) {
-          alert(t('ru.alertStepUrl'));
+          await dialog.notify({ message: t('ru.alertStepUrl'), tone: 'warning' });
           return;
         }
         dynamicSteps = steps.map((st, idx) => ({
@@ -894,7 +896,7 @@ export function ApiRunnerPage({ configs, running, logs, traces = [], liveStats =
       setLastRunPayload(runPayload);
       onRunTest(runPayload);
     } catch (err) {
-      alert(`${t('ru.alertBadJson')}: ${err.message}`);
+      await dialog.notify({ message: `${t('ru.alertBadJson')}: ${err.message}`, tone: 'danger' });
     }
   };
 
@@ -942,7 +944,7 @@ export function ApiRunnerPage({ configs, running, logs, traces = [], liveStats =
               role="tab"
               aria-selected={on}
               onClick={() => setRunnerMode(tab.id)}
-              className={`text-left flex items-start gap-3 rounded-2xl border px-4 py-3.5 transition cursor-pointer ${on
+              className={`text-left flex items-start gap-3 rounded-2xl border px-4 py-2.5 transition cursor-pointer ${on
                 ? 'border-blue-500 bg-blue-600/15 ring-2 ring-blue-500/30 shadow-lg shadow-blue-600/10'
                 : 'border-slate-200 dark:border-white/10 bg-white/60 dark:bg-white/[0.04] hover:border-blue-400/50'}`}
             >
@@ -951,7 +953,7 @@ export function ApiRunnerPage({ configs, running, logs, traces = [], liveStats =
               </span>
               <span>
                 <span className={`block text-sm font-bold ${on ? 'text-blue-700 dark:text-blue-200' : 'text-slate-800 dark:text-slate-100'}`}>{tab.title}</span>
-                <span className="block text-xs text-slate-500 dark:text-slate-400 mt-0.5">{tab.desc}</span>
+                <span className="block text-xs text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-1">{tab.desc}</span>
               </span>
             </button>
           );

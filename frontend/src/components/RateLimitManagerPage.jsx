@@ -13,6 +13,7 @@ import {
   CheckCircle2,
   Gauge,
 } from 'lucide-react';
+import { EmptyState } from './EmptyState.jsx';
 import { StatusBadge } from './StatusBadge.jsx';
 import { InfoTip } from './InfoTip.jsx';
 
@@ -29,7 +30,7 @@ const EMPTY_FORM = {
   maxRetries: 2,
 };
 
-export function RateLimitManagerPage() {
+export function RateLimitManagerPage({ onStartTest }) {
   const { t } = useTranslation();
   const [snapshot, setSnapshot] = useState(null);
   const [form, setForm] = useState(EMPTY_FORM);
@@ -540,8 +541,10 @@ export function RateLimitManagerPage() {
               <tbody className="divide-y divide-slate-200/70 dark:divide-slate-800">
                 {pageRows.length === 0 ? (
                   <tr>
-                    <td colSpan={7} className="px-3 py-8 text-center text-slate-400">
-                      {q ? L('noMatch', 'No endpoints match your search.') : t('ratelimit.noEndpoints')}
+                    <td colSpan={7} className="px-3 text-center text-slate-400">
+                      {q ? <div className="py-8">{L('noMatch', 'No endpoints match your search.')}</div> : (
+                        <EmptyState icon={Gauge} title={t('ratelimit.noEndpoints')} hint={t('sh.emptyHint')} actionLabel={t('sh.runTest')} onAction={onStartTest} />
+                      )}
                     </td>
                   </tr>
                 ) : (

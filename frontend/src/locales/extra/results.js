@@ -1,5 +1,6 @@
 // Extra translations for the results area. Keys live under the "re" namespace: t('re.something').
 export const en = { re: {
+    chartAll: 'All charts',
   status: {
     COOLDOWN: 'COOLDOWN', UNKNOWN: 'UNKNOWN', PARTIAL: 'PARTIAL', CONFIRMED: 'CONFIRMED', SUSPECTED: 'SUSPECTED',
     DETECTED: 'DETECTED', 'NOT DETECTED': 'NOT DETECTED', 'N/A': 'N/A', NOT_COLLECTED: 'NOT COLLECTED',
@@ -105,6 +106,7 @@ export const en = { re: {
   page: 'Page {{n}}',
 } };
 export const ta = { re: {
+    chartAll: 'அனைத்து வரைபடங்கள்',
   status: {
     COOLDOWN: 'குளிர்வு', UNKNOWN: 'தெரியவில்லை', PARTIAL: 'பகுதி', CONFIRMED: 'உறுதி', SUSPECTED: 'சந்தேகம்',
     DETECTED: 'கண்டறியப்பட்டது', 'NOT DETECTED': 'கண்டறியப்படவில்லை', 'N/A': 'பொருந்தாது', NOT_COLLECTED: 'சேகரிக்கப்படவில்லை',

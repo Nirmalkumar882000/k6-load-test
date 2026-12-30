@@ -1,3 +1,5 @@
+import { History } from 'lucide-react';
+import { EmptyState } from './EmptyState.jsx';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StatusBadge } from './StatusBadge.jsx';
@@ -172,7 +174,7 @@ function Slot({ label, run, onClear }) {
   );
 }
 
-export function HistoryPage({ runs, onSelectRun }) {
+export function HistoryPage({ runs, onSelectRun, onStartTest }) {
   const { t, i18n } = useTranslation();
   const [filter, setFilter] = useState('all');
   const [selected, setSelected] = useState([]); // up to two runIds: [A, B]
@@ -319,7 +321,9 @@ export function HistoryPage({ runs, onSelectRun }) {
             })}
             {pageRows.length === 0 && (
               <tr>
-                <td colSpan={12} className="px-3 py-6 text-center text-slate-500">{t('re.noRuns')}</td>
+                <td colSpan={12}>
+                  <EmptyState icon={History} title={t('re.noRuns')} hint={t('sh.emptyHint')} actionLabel={t('sh.runTest')} onAction={onStartTest} />
+                </td>
               </tr>
             )}
           </tbody>
