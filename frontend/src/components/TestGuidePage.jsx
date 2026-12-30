@@ -11,6 +11,7 @@ const TEST_DEFINITIONS = [
     accent: 'from-purple-500 to-indigo-600',
     badgeClass: 'bg-purple-500/15 text-purple-700 dark:text-purple-300 border-purple-500/30',
     profile: '500 VUs • 30m+ sustained',
+    profileKey: 'sh.profileSoak',
   },
   {
     id: 'spike',
@@ -47,6 +48,7 @@ const TEST_DEFINITIONS = [
     accent: 'from-blue-500 to-indigo-600',
     badgeClass: 'bg-blue-500/15 text-blue-700 dark:text-blue-300 border-blue-500/30',
     profile: '100 VUs • Steady Ramp',
+    profileKey: 'sh.profileLoad',
   },
   {
     id: 'smoke',
@@ -56,6 +58,7 @@ const TEST_DEFINITIONS = [
     accent: 'from-emerald-500 to-teal-600',
     badgeClass: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30',
     profile: '1–5 VUs • 30s',
+    profileKey: 'sh.profileSmoke',
   },
 ];
 
@@ -95,7 +98,7 @@ export function TestGuidePage({ onUseScenario }) {
                 </div>
 
                 <span className={`inline-block rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${item.badgeClass}`}>
-                  {item.profile}
+                  {item.profileKey ? t(item.profileKey, { defaultValue: item.profile }) : item.profile}
                 </span>
 
                 <p className="text-sm leading-relaxed text-slate-700 dark:text-slate-200">

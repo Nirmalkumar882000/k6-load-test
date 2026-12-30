@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
+import { InfoTip } from '../InfoTip.jsx';
 import {
   Play, Gauge, BarChart3, AlertCircle, CheckCircle2, Clock
 } from 'lucide-react';
@@ -117,7 +118,7 @@ export default function DatabaseTestResults({
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div>
             <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
-              {t('multidb.concurrentConns')} (1–200)
+              {t('multidb.concurrentConns')} (1–200)<InfoTip id="db_concurrentConns" />
             </label>
             <input
               type="number"
@@ -130,7 +131,7 @@ export default function DatabaseTestResults({
           </div>
           <div>
             <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
-              {t('multidb.iterationsPerVu')} (1–100)
+              {t('multidb.iterationsPerVu')} (1–100)<InfoTip id="db_iterations" />
             </label>
             <input
               type="number"
@@ -143,7 +144,7 @@ export default function DatabaseTestResults({
           </div>
           <div>
             <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
-              {t('multidb.bulkBatchSize')} (10–1000)
+              {t('multidb.bulkBatchSize')} (10–1000)<InfoTip id="db_bulkBatch" />
             </label>
             <input
               type="number"
@@ -173,7 +174,7 @@ export default function DatabaseTestResults({
                 <p className="text-sm font-bold font-mono text-emerald-600 dark:text-emerald-400 mt-0.5">{latestRun.throughputOpsPerSec} ops/s</p>
               </div>
               <div className="p-3 rounded-xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200 dark:border-white/10">
-                <p className="text-[11px] text-slate-500 dark:text-slate-400">Avg / P95</p>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400">{t('da.avgP95', { defaultValue: 'Avg / P95' })}</p>
                 <p className="text-sm font-bold font-mono text-slate-900 dark:text-white mt-0.5">
                   {latestRun.overallLatency?.avgMs} / {latestRun.overallLatency?.p95Ms} ms
                 </p>
@@ -196,7 +197,7 @@ export default function DatabaseTestResults({
                 <thead className="bg-slate-100 dark:bg-white/5 text-slate-500 dark:text-slate-400">
                   <tr>
                     <th className="px-3 py-2.5 font-semibold">{t('multidb.operation')}</th>
-                    <th className="px-3 py-2.5 font-semibold">Count</th>
+                    <th className="px-3 py-2.5 font-semibold">{t('da.count', { defaultValue: 'Count' })}</th>
                     <th className="px-3 py-2.5 font-semibold">Avg (ms)</th>
                     <th className="px-3 py-2.5 font-semibold">P50 (ms)</th>
                     <th className="px-3 py-2.5 font-semibold">P90 (ms)</th>
@@ -291,7 +292,7 @@ export default function DatabaseTestResults({
                     }}
                   />
                   <Legend wrapperStyle={{ fontSize: '11px' }} />
-                  <Bar dataKey="throughput" name="Ops / Sec" fill="#10b981" radius={[6, 6, 0, 0]} />
+                  <Bar dataKey="throughput" name={t('da.opsPerSec', { defaultValue: 'Ops / Sec' })} fill="#10b981" radius={[6, 6, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>

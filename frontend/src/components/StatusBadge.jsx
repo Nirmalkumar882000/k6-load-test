@@ -18,7 +18,7 @@ export function StatusBadge({ status }) {
     dot = 'bg-amber-400';
   }
 
-  const label = t(`status.${s}`, { defaultValue: s });
+  const label = t(`status.${s}`, { defaultValue: t(`re.status.${s}`, { defaultValue: s }) });
 
   return (
     <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold ring-1 ring-inset ${cls}`}>

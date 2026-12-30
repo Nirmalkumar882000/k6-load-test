@@ -84,7 +84,7 @@ export function DatabaseSeedPage({ configs, onRefreshConfigs }) {
       const data = await res.json();
       setConnResult(data);
       if (data.connected) {
-        showToast('success', `${data.type.toUpperCase()} connected (${data.latencyMs} ms)`);
+        showToast('success', t('da.connectedMs', { defaultValue: '{{type}} connected ({{ms}} ms)', type: data.type.toUpperCase(), ms: data.latencyMs }));
       } else {
         showToast('error', data.error || t('multidb.connectionFailed'));
       }
@@ -177,7 +177,7 @@ export function DatabaseSeedPage({ configs, onRefreshConfigs }) {
       const data = await res.json();
       setConnResult(data);
       if (data.connected) {
-        showToast('success', `${data.type.toUpperCase()} reconnected (${data.latencyMs} ms)`);
+        showToast('success', t('da.reconnectedMs', { defaultValue: '{{type}} reconnected ({{ms}} ms)', type: data.type.toUpperCase(), ms: data.latencyMs }));
       } else {
         showToast('error', data.error || t('multidb.connectionFailed'));
       }
@@ -217,15 +217,15 @@ export function DatabaseSeedPage({ configs, onRefreshConfigs }) {
 
       <div
         role="tablist"
-        aria-label={t('multidb.tabsLabel', { defaultValue: 'Database sections' })}
+        aria-label={t('da.tabsLabel', { defaultValue: 'Database sections' })}
         className="flex flex-wrap gap-1.5 p-1.5 rounded-2xl border border-slate-200 dark:border-white/10 bg-white/70 dark:bg-white/[0.03]"
       >
         {[
-          { id: 'connection', label: t('multidb.tabConnection', { defaultValue: 'Connection' }), hint: t('multidb.tabConnectionHint', { defaultValue: 'Connect & test' }), Icon: Plug },
-          { id: 'seed', label: t('multidb.tabSeed', { defaultValue: 'Test Data' }), hint: t('multidb.tabSeedHint', { defaultValue: 'Create records' }), Icon: Database },
-          { id: 'csv', label: t('multidb.tabCsv', { defaultValue: 'Test Users (CSV)' }), hint: t('multidb.tabCsvHint', { defaultValue: 'Users for k6' }), Icon: Users },
-          { id: 'cleanup', label: t('multidb.tabCleanup', { defaultValue: 'Cleanup' }), hint: t('multidb.tabCleanupHint', { defaultValue: 'Remove test data' }), Icon: ShieldAlert },
-          { id: 'perf', label: t('multidb.tabPerf', { defaultValue: 'DB Performance' }), hint: t('multidb.tabPerfHint', { defaultValue: 'Benchmark & compare' }), Icon: Activity },
+          { id: 'connection', label: t('da.tabConnection', { defaultValue: 'Connection' }), hint: t('da.tabConnectionHint', { defaultValue: 'Connect & test' }), Icon: Plug },
+          { id: 'seed', label: t('da.tabSeed', { defaultValue: 'Test Data' }), hint: t('da.tabSeedHint', { defaultValue: 'Create records' }), Icon: Database },
+          { id: 'csv', label: t('da.tabCsv', { defaultValue: 'Test Users (CSV)' }), hint: t('da.tabCsvHint', { defaultValue: 'Users for k6' }), Icon: Users },
+          { id: 'cleanup', label: t('da.tabCleanup', { defaultValue: 'Cleanup' }), hint: t('da.tabCleanupHint', { defaultValue: 'Remove test data' }), Icon: ShieldAlert },
+          { id: 'perf', label: t('da.tabPerf', { defaultValue: 'DB Performance' }), hint: t('da.tabPerfHint', { defaultValue: 'Benchmark & compare' }), Icon: Activity },
         ].map(({ id, label, hint, Icon }) => (
           <button
             key={id}

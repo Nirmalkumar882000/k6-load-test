@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ChevronLeft, ChevronRight, Download, Eye, RefreshCw, Trash2 } from 'lucide-react';
+import { InfoTip } from './InfoTip.jsx';
 
 // One flat table of every report run, newest first. Columns: API, test type, date, result, files, actions.
 // Data comes from /api/report-files (folders on disk: reports/<testType>/<apiName>/<runId>.{html,pdf,json,csv}).
@@ -61,6 +62,7 @@ async function callApi(url, options = {}) {
 }
 
 function ResultBadge({ value }) {
+  const { t } = useTranslation();
   if (!value) return <span className="text-xs text-slate-500 dark:text-slate-400">—</span>;
   const pass = String(value).toUpperCase() === 'PASS';
   return (
@@ -71,7 +73,7 @@ function ResultBadge({ value }) {
           : 'bg-rose-500/15 text-rose-700 dark:text-rose-300'
       }`}
     >
-      {String(value).toUpperCase()}
+      {t(`status.${String(value).toUpperCase()}`, { defaultValue: String(value).toUpperCase() })}
     </span>
   );
 }
@@ -156,21 +158,21 @@ export function ReportsBrowserPage() {
   const deleteFile = (relPath) =>
     runAction(
       () => callApi(`/api/report-files?path=${encodeURIComponent(relPath)}&only=1`, { method: 'DELETE' }),
-      `Delete this file?\n\n${relPath}`
+      t('re.confirmDeleteFile', { path: relPath })
     );
 
   const deleteRun = (relPath, runId) =>
     runAction(
       () => callApi(`/api/report-files?path=${encodeURIComponent(relPath)}`, { method: 'DELETE' }),
-      `Delete run "${runId}" with all its files and its history entry?`
+      t('re.confirmDeleteRun', { runId })
     );
 
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">Reports</h2>
-          <p className="text-xs text-slate-500 dark:text-slate-400">Latest runs first.</p>
+          <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">{t('re.reports')}</h2>
+          <p className="text-xs text-slate-500 dark:text-slate-400">{t('re.latestFirst')}</p>
         </div>
         <button
           type="button"
@@ -178,27 +180,30 @@ export function ReportsBrowserPage() {
           disabled={loading}
           className={`${btn} border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#18295a] px-3 py-1.5 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700`}
         >
-          <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} /> Refresh
+          <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} /> {t('re.refresh')}
         </button>
       </div>
 
+      <div className="flex items-center gap-2">
       <input
         type="search"
         value={query}
         onChange={(e) => setQuery(e.target.value)}
-        placeholder="Search by API, test type, run ID or date (dd/mm/yyyy)…"
+        placeholder={t('re.searchPlaceholder')}
         className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#101f47] px-3 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500"
       />
+        <InfoTip id="misc_reportsSearch" />
+      </div>
 
       {error && <div className="rounded-lg border border-rose-300 dark:border-rose-500/40 bg-rose-50 dark:bg-rose-500/10 px-3 py-2 text-xs text-rose-700 dark:text-rose-300">{error}</div>}
 
       {!loading && allRuns.length === 0 && (
         <div className="glass-card rounded-xl p-6 text-sm text-slate-500 dark:text-slate-400">
-          No reports yet. Run a test and its reports will appear here.
+          {t('re.noReports')}
         </div>
       )}
       {allRuns.length > 0 && filtered.length === 0 && (
-        <div className="glass-card rounded-xl p-4 text-sm text-slate-500 dark:text-slate-400">No reports match “{query}”.</div>
+        <div className="glass-card rounded-xl p-4 text-sm text-slate-500 dark:text-slate-400">{t('re.noMatch', { query })}</div>
       )}
 
       {filtered.length > 0 && (
@@ -206,12 +211,12 @@ export function ReportsBrowserPage() {
           <table className="w-full text-left text-xs text-slate-700 dark:text-slate-200">
             <thead className="bg-slate-100/80 dark:bg-slate-950/70 text-[11px] uppercase tracking-wide text-slate-500 dark:text-slate-400">
               <tr>
-                <th className="px-4 py-2">API</th>
-                <th className="px-4 py-2">Test type</th>
-                <th className="px-4 py-2">Date</th>
-                <th className="px-4 py-2">Result</th>
-                <th className="px-4 py-2">Files</th>
-                <th className="px-4 py-2 text-right">Actions</th>
+                <th className="px-4 py-2">{t('re.colApi')}</th>
+                <th className="px-4 py-2">{t('re.colTestType')}</th>
+                <th className="px-4 py-2">{t('re.colDate')}</th>
+                <th className="px-4 py-2">{t('re.colResult')}</th>
+                <th className="px-4 py-2">{t('re.colFiles')}</th>
+                <th className="px-4 py-2 text-right">{t('re.colActions')}</th>
               </tr>
             </thead>
             <tbody>
@@ -236,14 +241,14 @@ export function ReportsBrowserPage() {
                               <span className="w-10 text-[10px] font-semibold uppercase text-slate-500 dark:text-slate-400">{ext}</span>
                               {(ext === 'html' || ext === 'pdf' || ext === 'csv' || ext === 'json') && (
                                 <a href={fileUrl(rel)} target="_blank" rel="noreferrer" className={`${btn} text-sky-600 dark:text-sky-300 hover:bg-slate-100 dark:hover:bg-slate-800`}>
-                                  <Eye className="w-3 h-3" /> View
+                                  <Eye className="w-3 h-3" /> {t('re.view')}
                                 </a>
                               )}
                               <a href={fileUrl(rel, true)} className={`${btn} text-emerald-600 dark:text-emerald-300 hover:bg-slate-100 dark:hover:bg-slate-800`}>
-                                <Download className="w-3 h-3" /> Download
+                                <Download className="w-3 h-3" /> {t('re.downloadBtn')}
                               </a>
                               <button type="button" onClick={() => deleteFile(rel)} className={`${btn} text-rose-600 dark:text-rose-300 hover:bg-slate-100 dark:hover:bg-slate-800`}>
-                                <Trash2 className="w-3 h-3" /> Delete
+                                <Trash2 className="w-3 h-3" /> {t('re.delete')}
                               </button>
                             </div>
                           );
@@ -256,7 +261,7 @@ export function ReportsBrowserPage() {
                         onClick={() => deleteRun(anyRel, row.runId)}
                         className={`${btn} bg-rose-500/10 dark:bg-rose-600/20 text-rose-600 dark:text-rose-300 hover:bg-rose-500/20 dark:hover:bg-rose-600/40`}
                       >
-                        <Trash2 className="w-3 h-3" /> Delete run
+                        <Trash2 className="w-3 h-3" /> {t('re.deleteRun')}
                       </button>
                     </td>
                   </tr>
@@ -271,15 +276,14 @@ export function ReportsBrowserPage() {
         <div className="flex flex-wrap items-center justify-between gap-3 text-[11px] text-slate-500 dark:text-slate-400">
           <div className="flex flex-wrap items-center gap-3">
             <span>
-              {t('reportsList.showing', {
+              {t('re.showing', {
                 from: currentPage * pageSize + 1,
                 to: Math.min((currentPage + 1) * pageSize, filtered.length),
                 total: filtered.length,
-                defaultValue: 'Showing {{from}}–{{to}} of {{total}}',
               })}
             </span>
             <label className="inline-flex items-center gap-1.5">
-              <span>{t('reportsList.perPage', { defaultValue: 'Rows per page' })}</span>
+              <span>{t('re.rowsPerPage')}</span><InfoTip id="misc_reportsPageSize" />
               <select
                 value={pageSize}
                 onChange={(e) => setPageSize(Number(e.target.value))}
@@ -295,14 +299,14 @@ export function ReportsBrowserPage() {
           </div>
 
           {totalPages > 1 && (
-            <nav aria-label={t('reportsList.pagination', { defaultValue: 'Pagination' })} className="flex flex-wrap items-center gap-1">
+            <nav aria-label={t('re.pagination')} className="flex flex-wrap items-center gap-1">
               <button
                 type="button"
                 onClick={() => setPage(currentPage - 1)}
                 disabled={currentPage === 0}
                 className="inline-flex items-center gap-0.5 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#18295a] px-2 py-1 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed"
               >
-                <ChevronLeft className="w-3 h-3" /> {t('reportsList.prev', { defaultValue: 'Previous' })}
+                <ChevronLeft className="w-3 h-3" /> {t('re.previous')}
               </button>
               {pageItems(currentPage, totalPages).map((item, idx) =>
                 item === '…' ? (
@@ -313,7 +317,7 @@ export function ReportsBrowserPage() {
                     type="button"
                     onClick={() => setPage(item)}
                     aria-current={item === currentPage ? 'page' : undefined}
-                    aria-label={t('reportsList.page', { n: item + 1, defaultValue: 'Page {{n}}' })}
+                    aria-label={t('re.page', { n: item + 1 })}
                     className={`min-w-[28px] rounded-md border px-2 py-1 font-semibold ${
                       item === currentPage
                         ? 'border-blue-500 bg-blue-600 text-white'
@@ -330,7 +334,7 @@ export function ReportsBrowserPage() {
                 disabled={currentPage >= totalPages - 1}
                 className="inline-flex items-center gap-0.5 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#18295a] px-2 py-1 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed"
               >
-                {t('reportsList.next', { defaultValue: 'Next' })} <ChevronRight className="w-3 h-3" />
+                {t('re.next')} <ChevronRight className="w-3 h-3" />
               </button>
             </nav>
           )}

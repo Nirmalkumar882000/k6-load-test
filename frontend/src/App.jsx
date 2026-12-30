@@ -257,12 +257,15 @@ export default function App() {
             </div>
             <button
               onClick={() => setSidebarCollapsed((c) => !c)}
+              title={sidebarCollapsed ? t('sh.expandSidebar') : t('sh.collapseSidebar')}
+              aria-label={sidebarCollapsed ? t('sh.expandSidebar') : t('sh.collapseSidebar')}
               className="hidden md:inline-flex p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10"
             >
               {sidebarCollapsed ? <PanelLeftOpen className="w-4 h-4" /> : <PanelLeftClose className="w-4 h-4" />}
             </button>
             <button
               onClick={() => setMobileMenuOpen(false)}
+              aria-label={t('sh.closeMenu')}
               className="md:hidden p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10"
             >
               <X className="w-4 h-4" />
@@ -331,6 +334,7 @@ export default function App() {
           <div className="flex items-center gap-3 min-w-0">
             <button
               onClick={() => setMobileMenuOpen(true)}
+              aria-label={t('sh.openMenu')}
               className="md:hidden p-2 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 shrink-0"
             >
               <Menu className="w-4 h-4" />

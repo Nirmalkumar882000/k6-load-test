@@ -33,6 +33,7 @@ import {
   Lightbulb,
 } from 'lucide-react';
 import { StatusBadge } from './StatusBadge.jsx';
+import { InfoTip } from './InfoTip.jsx';
 
 // "Throughput FAIL: Expected >= 9 RPS ..." -> { name, status, detail }
 function parseVerdictReason(reason) {
@@ -67,7 +68,7 @@ export function ResultsDashboardPage({ report, darkMode = true, onStartTest = nu
             onClick={onStartTest}
             className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-sm font-semibold text-white shadow"
           >
-            Go to Test Runner and start a test
+            {t('re.goRunner')}
           </button>
         )}
       </div>
@@ -231,7 +232,7 @@ export function ResultsDashboardPage({ report, darkMode = true, onStartTest = nu
               }}
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/25 text-xs font-bold shadow-md transition cursor-pointer"
             >
-              <Download className="w-3.5 h-3.5" /> Export CSV
+              <Download className="w-3.5 h-3.5" /> {t('re.exportCsv')}
             </button>
           </div>
         </div>
@@ -253,7 +254,7 @@ export function ResultsDashboardPage({ report, darkMode = true, onStartTest = nu
             {[
               { k: t('results.duration'), v: `${ti.durationSeconds ?? 0}s` },
               { k: t('results.testTypeShort', { defaultValue: 'Type' }), v: String(ti.testType || 'load') },
-              { k: 'VUs', v: `${ti.configuredVUs ?? 0}` },
+              { k: t('re.vus'), v: `${ti.configuredVUs ?? 0}` },
             ].map((x) => (
               <div key={x.k} className="rounded-xl bg-white/10 border border-white/15 px-3 py-1.5">
                 <div className="text-[10px] uppercase tracking-wider text-indigo-200/80">{x.k}</div>
@@ -330,7 +331,7 @@ export function ResultsDashboardPage({ report, darkMode = true, onStartTest = nu
                   <Icon className={`w-4 h-4 mt-0.5 shrink-0 ${cls}`} />
                   <span>
                     <strong className="text-slate-900 dark:text-white">{p.name}</strong>
-                    <span className={`ml-2 text-[10px] font-bold uppercase tracking-wider ${cls}`}>{p.status}</span>
+                    <span className={`ml-2 text-[10px] font-bold uppercase tracking-wider ${cls}`}>{t(`status.${p.status}`, { defaultValue: t(`re.status.${p.status}`, { defaultValue: p.status }) })}</span>
                     <span className="block text-slate-600 dark:text-slate-300">{p.detail}</span>
                   </span>
                 </li>
@@ -383,7 +384,7 @@ export function ResultsDashboardPage({ report, darkMode = true, onStartTest = nu
                   <th className="px-3 py-2.5">{t('results.colActualAvg')}</th>
                   <th className="px-3 py-2.5">{t('results.colDelta')}</th>
                   <th className="px-3 py-2.5">P50</th>
-                  <th className="px-3 py-2.5">P95 (SLA)</th>
+                  <th className="px-3 py-2.5">{t('re.p95Sla')}</th>
                   <th className="px-3 py-2.5">P99</th>
                   <th className="px-3 py-2.5">{t('results.colSpeed')}</th>
                   <th className="px-3 py-2.5 rounded-r-lg">{t('results.colVerdict')}</th>
@@ -505,13 +506,13 @@ export function ResultsDashboardPage({ report, darkMode = true, onStartTest = nu
                 </tr>
                 <tr>
                   <td className="px-3 py-2.5">{t('results.pgTitle')}</td>
-                  <td className="px-3 py-2.5">COLLECTED</td>
+                  <td className="px-3 py-2.5">{t('re.collected')}</td>
                   <td className="px-3 py-2.5 font-semibold">{db.status === 'COLLECTED' ? `${db.peakConnections}/${db.maxConnections} (${db.maxConnectionUtilizationPct}%)` : db.status}</td>
                   <td className="px-3 py-2.5"><StatusBadge status={db.status} /></td>
                 </tr>
                 <tr>
                   <td className="px-3 py-2.5">{t('results.dockerTitle')}</td>
-                  <td className="px-3 py-2.5">COLLECTED</td>
+                  <td className="px-3 py-2.5">{t('re.collected')}</td>
                   <td className="px-3 py-2.5 font-semibold">{inf.status === 'COLLECTED' ? `CPU ${inf.backendMaxCpuPct}% / RAM ${inf.backendMaxMemPct}%` : inf.status}</td>
                   <td className="px-3 py-2.5"><StatusBadge status={inf.status} /></td>
                 </tr>
@@ -538,8 +539,8 @@ export function ResultsDashboardPage({ report, darkMode = true, onStartTest = nu
                   <YAxis stroke={axisColor} fontSize={11} />
                   <Tooltip contentStyle={tooltipStyle} />
                   <Legend />
-                  <Line type="monotone" dataKey="vus" name="VUs" stroke="#6366f1" strokeWidth={2.2} dot={false} />
-                  <Line type="monotone" dataKey="concurrentReqs" name="Concurrent Reqs" stroke="#38bdf8" strokeWidth={2.2} dot={false} />
+                  <Line type="monotone" dataKey="vus" name={t('re.vus')} stroke="#6366f1" strokeWidth={2.2} dot={false} />
+                  <Line type="monotone" dataKey="concurrentReqs" name={t('re.concurrentReqsLegend')} stroke="#38bdf8" strokeWidth={2.2} dot={false} />
                 </LineChart>
               </ResponsiveContainer>
             </div>
@@ -555,9 +556,9 @@ export function ResultsDashboardPage({ report, darkMode = true, onStartTest = nu
                   <YAxis stroke={axisColor} fontSize={11} />
                   <Tooltip contentStyle={tooltipStyle} />
                   <Legend />
-                  <Line type="monotone" dataKey="rps" name="Total RPS" stroke="#38bdf8" strokeWidth={2.2} dot={false} />
-                  <Line type="monotone" dataKey="successRps" name="Success RPS" stroke="#10b981" strokeWidth={2.2} dot={false} />
-                  <Line type="monotone" dataKey="failedRps" name="Failed RPS" stroke="#f43f5e" strokeWidth={2.2} dot={false} />
+                  <Line type="monotone" dataKey="rps" name={t('re.totalRps')} stroke="#38bdf8" strokeWidth={2.2} dot={false} />
+                  <Line type="monotone" dataKey="successRps" name={t('re.successRps')} stroke="#10b981" strokeWidth={2.2} dot={false} />
+                  <Line type="monotone" dataKey="failedRps" name={t('re.failedRps')} stroke="#f43f5e" strokeWidth={2.2} dot={false} />
                 </LineChart>
               </ResponsiveContainer>
             </div>
@@ -573,8 +574,8 @@ export function ResultsDashboardPage({ report, darkMode = true, onStartTest = nu
                   <YAxis stroke={axisColor} fontSize={11} />
                   <Tooltip contentStyle={tooltipStyle} />
                   <Legend />
-                  <Line type="monotone" dataKey="avgDurationMs" name="Avg (ms)" stroke="#a855f7" strokeWidth={2.2} dot={false} />
-                  <Line type="monotone" dataKey="p95DurationMs" name="P95 (ms)" stroke="#f59e0b" strokeWidth={2.2} dot={false} />
+                  <Line type="monotone" dataKey="avgDurationMs" name={t('re.avgMs')} stroke="#a855f7" strokeWidth={2.2} dot={false} />
+                  <Line type="monotone" dataKey="p95DurationMs" name={t('re.p95Ms')} stroke="#f59e0b" strokeWidth={2.2} dot={false} />
                 </LineChart>
               </ResponsiveContainer>
             </div>
@@ -589,7 +590,7 @@ export function ResultsDashboardPage({ report, darkMode = true, onStartTest = nu
                   <XAxis dataKey="name" stroke={axisColor} fontSize={11} />
                   <YAxis stroke={axisColor} fontSize={11} />
                   <Tooltip contentStyle={tooltipStyle} />
-                  <Bar dataKey="count" name="HTTP" fill="#6366f1" radius={[6, 6, 0, 0]} />
+                  <Bar dataKey="count" name={t('re.http')} fill="#6366f1" radius={[6, 6, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -606,11 +607,11 @@ export function ResultsDashboardPage({ report, darkMode = true, onStartTest = nu
                     <th className="px-3 py-2">{t('results.colTimeSec')}</th>
                     <th className="px-3 py-2">{t('results.colThreadsVus')}</th>
                     <th className="px-3 py-2">{t('results.concurrentReqs')}</th>
-                    <th className="px-3 py-2">Total RPS</th>
-                    <th className="px-3 py-2">Success RPS</th>
-                    <th className="px-3 py-2">Failed RPS</th>
-                    <th className="px-3 py-2">Avg (ms)</th>
-                    <th className="px-3 py-2">P95 (ms)</th>
+                    <th className="px-3 py-2">{t('re.totalRps')}</th>
+                    <th className="px-3 py-2">{t('re.successRps')}</th>
+                    <th className="px-3 py-2">{t('re.failedRps')}</th>
+                    <th className="px-3 py-2">{t('re.avgMs')}</th>
+                    <th className="px-3 py-2">{t('re.p95Ms')}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-200/70 dark:divide-slate-800 font-mono">
@@ -694,27 +695,27 @@ export function ResultsDashboardPage({ report, darkMode = true, onStartTest = nu
           {report.authSummary && (
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 text-xs pt-2 border-t border-slate-200/70 dark:border-white/10">
               <div className="rounded-xl bg-slate-50 dark:bg-white/[0.02] p-2.5">
-                <div className="text-[10px] text-slate-500 dark:text-slate-400">Logins Passed</div>
+                <div className="text-[10px] text-slate-500 dark:text-slate-400">{t('re.loginsPassed')}</div>
                 <div className="font-mono font-bold text-emerald-500 mt-0.5">{report.authSummary.loginsSuccess ?? 0}</div>
               </div>
               <div className="rounded-xl bg-slate-50 dark:bg-white/[0.02] p-2.5">
-                <div className="text-[10px] text-slate-500 dark:text-slate-400">Logins Failed</div>
+                <div className="text-[10px] text-slate-500 dark:text-slate-400">{t('re.loginsFailed')}</div>
                 <div className="font-mono font-bold text-rose-500 mt-0.5">{report.authSummary.loginsFailed ?? 0}</div>
               </div>
               <div className="rounded-xl bg-slate-50 dark:bg-white/[0.02] p-2.5">
-                <div className="text-[10px] text-slate-500 dark:text-slate-400">Token Refreshes</div>
+                <div className="text-[10px] text-slate-500 dark:text-slate-400">{t('re.tokenRefreshes')}</div>
                 <div className="font-mono font-bold text-indigo-500 mt-0.5">{report.authSummary.tokenRefreshes ?? 0}</div>
               </div>
               <div className="rounded-xl bg-slate-50 dark:bg-white/[0.02] p-2.5">
-                <div className="text-[10px] text-slate-500 dark:text-slate-400">Refresh Failures</div>
+                <div className="text-[10px] text-slate-500 dark:text-slate-400">{t('re.refreshFailures')}</div>
                 <div className="font-mono font-bold text-rose-500 mt-0.5">{report.authSummary.refreshFailures ?? 0}</div>
               </div>
               <div className="rounded-xl bg-slate-50 dark:bg-white/[0.02] p-2.5">
-                <div className="text-[10px] text-slate-500 dark:text-slate-400">401 Unauthorized</div>
+                <div className="text-[10px] text-slate-500 dark:text-slate-400">{t('re.unauthorized401')}</div>
                 <div className="font-mono font-bold text-amber-500 mt-0.5">{report.authSummary.unauthorized401 ?? 0}</div>
               </div>
               <div className="rounded-xl bg-slate-50 dark:bg-white/[0.02] p-2.5">
-                <div className="text-[10px] text-slate-500 dark:text-slate-400">403 Forbidden</div>
+                <div className="text-[10px] text-slate-500 dark:text-slate-400">{t('re.forbidden403')}</div>
                 <div className="font-mono font-bold text-rose-500 mt-0.5">{report.authSummary.forbidden403 ?? 0}</div>
               </div>
             </div>
@@ -733,7 +734,7 @@ export function ResultsDashboardPage({ report, darkMode = true, onStartTest = nu
                     onChange={(e) => setUserSearch(e.target.value)}
                     placeholder={t('results.searchUserPlaceholder')}
                     className="px-3 py-1 rounded-lg text-xs bg-white dark:bg-[#0c1a40] border border-slate-300 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                  />
+                  /><InfoTip id="misc_userSearch" />
                   {['ALL', 'PASS', 'FAIL'].map((f) => (
                     <button
                       key={f}
@@ -745,9 +746,9 @@ export function ResultsDashboardPage({ report, darkMode = true, onStartTest = nu
                           : 'bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-white/10'
                       }`}
                     >
-                      {f}
+                      {f === 'ALL' ? t('re.filterAll') : f === 'PASS' ? t('re.filterPass') : t('re.filterFail')}
                     </button>
-                  ))}
+                  ))}<InfoTip id="misc_userFilter" />
                 </div>
               </div>
 
@@ -756,12 +757,12 @@ export function ResultsDashboardPage({ report, darkMode = true, onStartTest = nu
                   <thead className="bg-slate-100/90 dark:bg-[#101f47]/90 text-slate-600 dark:text-slate-400 uppercase sticky top-0">
                     <tr>
                       <th className="px-3 py-2">{t('results.colUserAccount')}</th>
-                      <th className="px-3 py-2">VU</th>
+                      <th className="px-3 py-2">{t('re.vuShort')}</th>
                       <th className="px-3 py-2">{t('results.colReqsSent')}</th>
                       <th className="px-3 py-2">{t('results.colPassFail')}</th>
                       <th className="px-3 py-2">{t('results.colStatus')}</th>
                       <th className="px-3 py-2">{t('results.colLoginStatus')}</th>
-                      <th className="px-3 py-2">Avg (ms)</th>
+                      <th className="px-3 py-2">{t('re.avgMs')}</th>
                       <th className="px-3 py-2">{t('results.colErrorDetails')}</th>
                     </tr>
                   </thead>
@@ -769,7 +770,7 @@ export function ResultsDashboardPage({ report, darkMode = true, onStartTest = nu
                     {filteredUsers.slice(0, 200).map((u, idx) => (
                       <tr key={idx} className="hover:bg-slate-50 dark:hover:bg-white/[0.02]">
                         <td className="px-3 py-2 font-mono font-semibold text-slate-900 dark:text-white">{u.account}</td>
-                        <td className="px-3 py-2 font-mono">VU-{u.vu}</td>
+                        <td className="px-3 py-2 font-mono">{t('re.vuN', { n: u.vu })}</td>
                         <td className="px-3 py-2 font-mono">{u.requestsSent}</td>
                         <td className="px-3 py-2 font-mono">
                           <span className="text-emerald-500">{u.successCount}</span> / <span className="text-rose-500">{u.failCount}</span>
@@ -882,13 +883,13 @@ export function ResultsDashboardPage({ report, darkMode = true, onStartTest = nu
             </h4>
             <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5 text-xs">
               {[
-                { k: 'Min / Max', v: `${rt.minMs ?? 0} / ${rt.maxMs ?? 0} ms` },
-                { k: 'P50 / P90', v: `${rt.p50Ms ?? 0} / ${rt.p90Ms ?? 0} ms` },
-                { k: 'DNS Lookup', v: `${rt.dnsLookupAvgMs ?? 0} ms` },
-                { k: 'TCP Connect', v: `${rt.tcpConnectAvgMs ?? 0} ms` },
-                { k: 'TLS Handshake', v: `${rt.tlsHandshakeAvgMs ?? 0} ms` },
-                { k: 'TTFB (Wait)', v: `${rt.ttfbAvgMs ?? 0} ms` },
-                { k: 'Download', v: `${rt.downloadAvgMs ?? 0} ms` },
+                { k: t('re.minMax'), v: `${rt.minMs ?? 0} / ${rt.maxMs ?? 0} ms` },
+                { k: t('re.p50p90'), v: `${rt.p50Ms ?? 0} / ${rt.p90Ms ?? 0} ms` },
+                { k: t('re.dnsLookup'), v: `${rt.dnsLookupAvgMs ?? 0} ms` },
+                { k: t('re.tcpConnect'), v: `${rt.tcpConnectAvgMs ?? 0} ms` },
+                { k: t('re.tlsHandshake'), v: `${rt.tlsHandshakeAvgMs ?? 0} ms` },
+                { k: t('re.ttfbWait'), v: `${rt.ttfbAvgMs ?? 0} ms` },
+                { k: t('re.download'), v: `${rt.downloadAvgMs ?? 0} ms` },
               ].map((item) => (
                 <div key={item.k} className="rounded-xl bg-slate-50 dark:bg-white/[0.02] border border-slate-200/60 dark:border-white/5 p-2.5">
                   <div className="text-[10px] text-slate-500 dark:text-slate-400">{item.k}</div>
@@ -948,8 +949,8 @@ export function ResultsDashboardPage({ report, darkMode = true, onStartTest = nu
                   <table className="w-full text-left text-xs">
                     <thead className="bg-slate-100/90 dark:bg-[#101f47]/90 text-slate-600 dark:text-slate-400 uppercase">
                       <tr>
-                        <th className="px-3 py-2">Endpoint</th>
-                        <th className="px-3 py-2">Status</th>
+                        <th className="px-3 py-2">{t('re.endpoint')}</th>
+                        <th className="px-3 py-2">{t('re.colStatusLbl')}</th>
                         <th className="px-3 py-2">{t('ratelimit.detectedVsConfig')}</th>
                         <th className="px-3 py-2">{t('ratelimit.colRemaining')}</th>
                         <th className="px-3 py-2">{t('ratelimit.colScope')}</th>
@@ -962,9 +963,9 @@ export function ResultsDashboardPage({ report, darkMode = true, onStartTest = nu
                         <tr key={idx}>
                           <td className="px-3 py-2 font-semibold">{ep.method} {ep.url}</td>
                           <td className="px-3 py-2">{ep.detectionStatus}</td>
-                          <td className="px-3 py-2">{ep.detectedLimit ?? 'UNKNOWN'} / {ep.configuredLimit ?? 'N/A'}</td>
+                          <td className="px-3 py-2">{ep.detectedLimit ?? t('re.unknownLimit')} / {ep.configuredLimit ?? t('re.notAvailable')}</td>
                           <td className="px-3 py-2">{ep.remaining ?? '-'}</td>
-                          <td className="px-3 py-2 uppercase">{ep.scope || 'unknown'}</td>
+                          <td className="px-3 py-2 uppercase">{ep.scope || t('re.scopeUnknown')}</td>
                           <td className="px-3 py-2">{ep.detectionSource}</td>
                           <td className="px-3 py-2">{ep.throttled429Count}</td>
                         </tr>
@@ -992,10 +993,10 @@ export function ResultsDashboardPage({ report, darkMode = true, onStartTest = nu
             </div>
             {db.status === 'COLLECTED' ? (
               <div className="grid grid-cols-2 gap-2 text-xs text-slate-700 dark:text-slate-300">
-                <div>Max Connections: <strong>{db.maxConnections}</strong></div>
-                <div>Peak Connections: <strong>{db.peakConnections}</strong></div>
-                <div>Utilization: <strong>{db.maxConnectionUtilizationPct}%</strong></div>
-                <div>Deadlocks / Blocked: <strong>{db.deadlocks} / {db.blockedQueries}</strong></div>
+                <div>{t('re.maxConnections')}: <strong>{db.maxConnections}</strong></div>
+                <div>{t('re.peakConnections')}: <strong>{db.peakConnections}</strong></div>
+                <div>{t('re.utilization')}: <strong>{db.maxConnectionUtilizationPct}%</strong></div>
+                <div>{t('re.deadlocksBlocked')}: <strong>{db.deadlocks} / {db.blockedQueries}</strong></div>
               </div>
             ) : (
               <p className="text-xs text-amber-600 dark:text-amber-300">{db.reason}</p>
@@ -1009,10 +1010,10 @@ export function ResultsDashboardPage({ report, darkMode = true, onStartTest = nu
             </div>
             {inf.status === 'COLLECTED' ? (
               <div className="grid grid-cols-2 gap-2 text-xs text-slate-700 dark:text-slate-300">
-                <div>Backend CPU Peak: <strong>{inf.backendMaxCpuPct}%</strong></div>
-                <div>Backend RAM Peak: <strong>{inf.backendMaxMemPct}%</strong></div>
-                <div>DB CPU Peak: <strong>{inf.dbMaxCpuPct}%</strong></div>
-                <div>Restarts: <strong>{inf.containerRestarts}</strong></div>
+                <div>{t('re.backendCpuPeak')}: <strong>{inf.backendMaxCpuPct}%</strong></div>
+                <div>{t('re.backendRamPeak')}: <strong>{inf.backendMaxMemPct}%</strong></div>
+                <div>{t('re.dbCpuPeak')}: <strong>{inf.dbMaxCpuPct}%</strong></div>
+                <div>{t('re.restarts')}: <strong>{inf.containerRestarts}</strong></div>
               </div>
             ) : (
               <p className="text-xs text-amber-600 dark:text-amber-300">{inf.reason}</p>
@@ -1030,7 +1031,7 @@ export function ResultsDashboardPage({ report, darkMode = true, onStartTest = nu
         {(v.rootCauseAnalysis || []).length > 0 && (
           <div className="glass-card rounded-2xl p-6 space-y-3">
             <h3 className="text-base font-bold text-slate-900 dark:text-white">
-              Root Cause Analysis (Confirmed vs Suspected)
+              {t('re.rootCauseTitle')}
             </h3>
             <div className="space-y-2.5">
               {v.rootCauseAnalysis.map((rca, idx) => (
@@ -1040,7 +1041,7 @@ export function ResultsDashboardPage({ report, darkMode = true, onStartTest = nu
                     <StatusBadge status={rca.status === 'CONFIRMED' ? 'FAIL' : 'WARNING'} />
                   </div>
                   <div className="text-slate-700 dark:text-slate-200">
-                    <strong>Evidence ({rca.status}):</strong> {rca.evidence}
+                    <strong>{t('re.evidence', { status: t(`re.status.${rca.status}`, { defaultValue: rca.status }) })}:</strong> {rca.evidence}
                   </div>
                   <div className="text-slate-600 dark:text-slate-300">{rca.detail}</div>
                 </div>

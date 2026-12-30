@@ -1,5 +1,6 @@
 import React, { useState, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
+import { InfoTip } from '../InfoTip.jsx';
 import {
   Users, Upload, Download, Database, Trash2, CheckCircle2, AlertTriangle,
   RefreshCw, ShieldAlert, History
@@ -237,7 +238,7 @@ export default function SeedDataManager({
           {/* Preset Count Chips */}
           <div>
             <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-2">
-              {t('multidb.recordCount')}
+              {t('multidb.recordCount')}<InfoTip id="db_recordCount" />
             </label>
             <div className="flex flex-wrap gap-2">
               {PRESET_COUNTS.map((preset) => (
@@ -271,7 +272,7 @@ export default function SeedDataManager({
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
               <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
-                {t('multidb.userCountInput')}
+                {t('multidb.userCountInput')}<InfoTip id="db_userCount" />
               </label>
               <input
                 type="number"
@@ -284,7 +285,7 @@ export default function SeedDataManager({
             </div>
             <div>
               <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
-                {t('multidb.batchSize')}
+                {t('multidb.batchSize')}<InfoTip id="db_batchSize" />
               </label>
               <input
                 type="number"
@@ -297,7 +298,7 @@ export default function SeedDataManager({
             </div>
             <div>
               <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
-                {t('multidb.testRunId')}
+                {t('multidb.testRunId')}<InfoTip id="db_testRunId" />
               </label>
               <div className="flex gap-1.5">
                 <input
@@ -354,7 +355,7 @@ export default function SeedDataManager({
                   {t('multidb.seededCount')}: {seedResult.inserted.toLocaleString()} ({seedResult.durationMs} ms)
                 </p>
                 <p className="font-mono text-[11px] text-slate-500 dark:text-slate-400">
-                  Target: {seedResult.target} • Run ID: {seedResult.testRunId}
+                  {t('da.targetRunId', { defaultValue: 'Target: {{target}} • Run ID: {{id}}', target: seedResult.target, id: seedResult.testRunId })}
                 </p>
               </div>
             </div>
@@ -391,6 +392,7 @@ export default function SeedDataManager({
                 onChange={(e) => setCleanupRunId(e.target.value)}
                 className="flex-1 min-w-[180px] px-3 py-2 rounded-xl text-xs font-mono bg-slate-50 dark:bg-[#0c1a40] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-rose-500"
               />
+              <InfoTip id="db_cleanupRunId" />
               <button
                 type="button"
                 disabled={previewLoading}
@@ -503,6 +505,7 @@ export default function SeedDataManager({
                 <Upload className="w-3.5 h-3.5" />
                 {t('database.uploadCsv')}
               </button>
+              <InfoTip id="db_csvUpload" />
             </div>
           </div>
 

@@ -4,6 +4,16 @@ import fleetmateEndpoints from '../data/fleetmate-endpoints.json';
 import { BODY_STEPS, bodiesFor } from '../data/login-bodies';
 import projectEnvironments from '../data/project-environments.json';
 import { importEndpoints, rowsToLines } from '../utils/endpointImport.js';
+import { useTranslation } from 'react-i18next';
+import i18n from '../i18n';
+import { InfoTip } from './InfoTip.jsx';
+
+// Translate outside React components (module-level helpers); the page re-renders on language change via useTranslation.
+const T = (k, o) => i18n.t('pr.' + k, o);
+const ENV_HINT = { dev: 'envDev', uat: 'envUat', staging: 'envStaging', production: 'envProduction' };
+const TOKEN_KEY = { bearer: 'tokBearer', cookie: 'tokCookie', session: 'tokSession' };
+const pathLabel = (f) => T(`path_${f.key}`);
+const bodyLabel = (st) => T(`body_${st.key}`);
 
 // Environments every project can define. The user gives one base URL for each one they use.
 export const ENVIRONMENTS = [
@@ -23,21 +33,20 @@ const PATH_FIELDS = [
 ];
 
 const LOGIN_TYPES = [
-  { id: 'otp', label: 'OTP (mobile)', hint: 'Send OTP, verify OTP, then a protected request' },
-  { id: 'email', label: 'Email & password', hint: 'Login, then a protected request' },
+  { id: 'otp', labelKey: 'loginOtp', hintKey: 'loginOtpHint' },
+  { id: 'email', labelKey: 'loginEmail', hintKey: 'loginEmailHint' },
 ];
 
 const TOKEN_TYPES = [
-  { id: 'bearer', label: 'Bearer header', hint: 'Token from the login response, sent as Authorization: Bearer' },
-  { id: 'cookie', label: 'Cookie', hint: 'Cookies set by the login, sent back as Cookie' },
-  { id: 'session', label: 'Backend session', hint: 'Session cookie set by the backend' },
+  { id: 'bearer', labelKey: 'tokBearer', hintKey: 'tokBearerHint' },
+  { id: 'cookie', labelKey: 'tokCookie', hintKey: 'tokCookieHint' },
+  { id: 'session', labelKey: 'tokSession', hintKey: 'tokSessionHint' },
 ];
 
 // Names offered in the Create project dropdown. "Other" lets the user type any other name.
 const PROJECT_NAMES = ['Fleet Mate', 'Velaan Cargo', 'Poult Mate', 'Velaan Bay', 'Agent Portal', 'Kattuman', 'Velaan Herd'];
 const OTHER = '__other__';
 
-const TOKEN_LABEL = { bearer: 'Bearer header', cookie: 'Cookie', session: 'Backend session' };
 
 const EXAMPLE_ENDPOINTS = ['GET /api/v1/users | users', 'POST /api/v1/orders | orders', 'GET /api/v1/orders/:id | orders'].join('\n');
 
@@ -112,11 +121,11 @@ function validateEnvUrl(value) {
   try {
     u = new URL(text);
   } catch {
-    return 'Not a valid URL. Start with https:// (for example https://dev.example.com)';
+    return T('vBadUrl');
   }
-  if (u.protocol !== 'http:' && u.protocol !== 'https:') return 'The URL must start with http:// or https://';
-  if (u.username || u.password) return 'Do not put a username or password in the URL';
-  if (u.search || u.hash) return 'Use the origin only, without ? or # parts';
+  if (u.protocol !== 'http:' && u.protocol !== 'https:') return T('vProto');
+  if (u.username || u.password) return T('vCreds');
+  if (u.search || u.hash) return T('vOrigin');
   return '';
 }
 
@@ -124,9 +133,9 @@ function validateEnvUrl(value) {
 function validatePathValue(value) {
   const text = String(value || '').trim();
   if (!text) return '';
-  if (!text.startsWith('/')) return 'The path must start with /';
-  if (/\s/.test(text)) return 'The path cannot contain spaces';
-  if (/^\/https?:/i.test(text) || /^https?:/i.test(text)) return 'Enter the path only, not the full URL';
+  if (!text.startsWith('/')) return T('vPathSlash');
+  if (/\s/.test(text)) return T('vPathSpace');
+  if (/^\/https?:/i.test(text) || /^https?:/i.test(text)) return T('vPathFull');
   return '';
 }
 
@@ -143,22 +152,22 @@ function checkEndpointLines(text) {
       const first = parts[0];
       const isVerb = /^[A-Za-z]+$/.test(first) && parts.length > 1;
       if (isVerb && !/^(GET|POST|PUT|PATCH|DELETE)$/i.test(first)) {
-        problems.push({ line: i + 1, text: line, msg: `"${first}" is not supported. Use GET, POST, PUT, PATCH or DELETE` });
+        problems.push({ line: i + 1, text: line, msg: T('vVerb', { verb: first }) });
         return;
       }
       const target = isVerb ? parts[1] : first;
       const extra = isVerb ? parts.slice(2) : parts.slice(1);
       if (!target) {
-        problems.push({ line: i + 1, text: line, msg: 'No path found' });
+        problems.push({ line: i + 1, text: line, msg: T('vNoPath') });
         return;
       }
       if (extra.length) {
-        problems.push({ line: i + 1, text: line, msg: 'Extra text after the path. Put the module after a | sign' });
+        problems.push({ line: i + 1, text: line, msg: T('vExtra') });
         return;
       }
       const path = target.replace(/^https?:\/\/[^/]+/i, '');
-      if (/[<>"'`\\]/.test(path)) problems.push({ line: i + 1, text: line, msg: 'The path has characters that cannot be used' });
-      else if (path.length > 300) problems.push({ line: i + 1, text: line, msg: 'The path is too long' });
+      if (/[<>"'`\\]/.test(path)) problems.push({ line: i + 1, text: line, msg: T('vChars') });
+      else if (path.length > 300) problems.push({ line: i + 1, text: line, msg: T('vLong') });
     });
   return problems;
 }
@@ -172,16 +181,16 @@ async function readReply(res) {
     data = null;
   }
   if (res.status === 404 && (!data || /route not found/i.test(data.error || ''))) {
-    throw new Error('The backend does not know this request. It is probably an old version: stop it, run npm start again and retry');
+    throw new Error(T('eOldBackend'));
   }
-  if (!data) throw new Error(`The server sent an unexpected reply (status ${res.status})`);
+  if (!data) throw new Error(T('eUnexpected', { status: res.status }));
   return data;
 }
 
-function friendlyError(err, fallback) {
+function friendlyError(err, fallback, t) {
   const msg = (err && err.message) || '';
   if (/failed to fetch|networkerror|load failed/i.test(msg)) {
-    return 'Cannot reach the backend. Check that it is running (npm start) and try again';
+    return T('eUnreachable');
   }
   return msg || fallback;
 }
@@ -215,6 +224,7 @@ function Section({ number, icon: Icon, title, subtitle, done = false, children }
 }
 
 function ChoiceCards({ options, value, onChange }) {
+  const { t } = useTranslation();
   return (
     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
       {options.map((opt) => {
@@ -232,9 +242,9 @@ function ChoiceCards({ options, value, onChange }) {
             }`}
           >
             <div className={`text-sm font-bold ${active ? 'text-indigo-600 dark:text-indigo-300' : 'text-slate-800 dark:text-slate-100'}`}>
-              {opt.label}
+              {T(opt.labelKey)}
             </div>
-            <div className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{opt.hint}</div>
+            <div className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{T(opt.hintKey)}</div>
           </button>
         );
       })}
@@ -243,6 +253,7 @@ function ChoiceCards({ options, value, onChange }) {
 }
 
 export function ProjectsPage() {
+  const { t } = useTranslation(); // subscribes to language changes; T() reads the active language
   const [profiles, setProfiles] = useState([]);
   const [loaded, setLoaded] = useState(false);
   const [form, setForm] = useState(null); // null = table only, object = create / edit form
@@ -264,7 +275,7 @@ export function ProjectsPage() {
     try {
       const { rows, format } = importEndpoints(text);
       if (!rows.length) {
-        setImportMsg({ ok: false, text: `No APIs found in this ${format} file` });
+        setImportMsg({ ok: false, text: T('eNoApis', { format }) });
         return;
       }
       const existing = new Set(parseEndpoints(form.endpointsText).map((e) => `${e.method} ${e.path}`));
@@ -276,7 +287,7 @@ export function ProjectsPage() {
       });
       const joined = [form.endpointsText.trim(), ...rowsToLines(fresh)].filter(Boolean).join('\n');
       setForm((f) => ({ ...f, endpointsText: joined }));
-      setImportMsg({ ok: true, text: `${format}: found ${rows.length} APIs, added ${fresh.length} new` });
+      setImportMsg({ ok: true, text: T('iFound', { format, found: rows.length, added: fresh.length }) });
     } catch (err) {
       setImportMsg({ ok: false, text: err.message });
     }
@@ -287,7 +298,7 @@ export function ProjectsPage() {
     e.target.value = '';
     if (!file) return;
     if (file.size > 5 * 1024 * 1024) {
-      setImportMsg({ ok: false, text: 'The file is larger than 5 MB' });
+      setImportMsg({ ok: false, text: T('eFile5') });
       return;
     }
     applyImport(await file.text());
@@ -300,12 +311,12 @@ export function ProjectsPage() {
       const res = await fetch(`/api/auth-profiles/fetch-spec?url=${encodeURIComponent(importUrl.trim())}`);
       const data = await readReply(res);
       if (!res.ok || !data.ok) {
-        setImportMsg({ ok: false, text: data.error || 'Could not fetch the document' });
+        setImportMsg({ ok: false, text: data.error || T('eFetch') });
         return;
       }
       applyImport(data.text);
     } catch (err) {
-      setImportMsg({ ok: false, text: friendlyError(err, 'Could not fetch the document') });
+      setImportMsg({ ok: false, text: friendlyError(err, T('eFetch')) });
     } finally {
       setImporting(false);
     }
@@ -320,12 +331,12 @@ export function ProjectsPage() {
     return fetch('/api/auth-profiles')
       .then(readReply)
       .then((d) => {
-        if (!Array.isArray(d.profiles)) throw new Error('The project list came back in an unexpected form');
+        if (!Array.isArray(d.profiles)) throw new Error(T('eListForm'));
         setProfiles(d.profiles);
       })
       .catch((err) => {
         setProfiles([]);
-        setLoadError(friendlyError(err, 'Could not load the projects'));
+        setLoadError(friendlyError(err, T('eLoad')));
       })
       .finally(() => setLoaded(true));
   };
@@ -368,28 +379,28 @@ export function ProjectsPage() {
   const save = async () => {
     setError('');
     setSaveOk('');
-    if (!form.name.trim()) return setError('Select or type a project name');
-    if (!form.loginType) return setError('Choose a login type (OTP or Email & password)');
-    if (!form.tokenHandling) return setError('Choose how the token is handled (Bearer, Cookie or Backend session)');
+    if (!form.name.trim()) return setError(T('sName'));
+    if (!form.loginType) return setError(T('sLogin'));
+    if (!form.tokenHandling) return setError(T('sToken'));
     const filledEnvs = Object.values(form.environments).filter((v) => String(v || '').trim());
-    if (!filledEnvs.length) return setError('Set the URL of at least one environment');
+    if (!filledEnvs.length) return setError(T('sEnv'));
     const badEnv = ENVIRONMENTS.find((e) => validateEnvUrl(form.environments[e.id]));
-    if (badEnv) return setError(`${badEnv.label} URL: ${validateEnvUrl(form.environments[badEnv.id])}`);
+    if (badEnv) return setError(T('sUrlLabel', { label: badEnv.label, msg: validateEnvUrl(form.environments[badEnv.id]) }));
     const badPath = PATH_FIELDS.find((f) => validatePathValue(form.paths[f.key]));
-    if (badPath) return setError(`${badPath.label}: ${validatePathValue(form.paths[badPath.key])}`);
+    if (badPath) return setError(`${pathLabel(badPath)}: ${validatePathValue(form.paths[badPath.key])}`);
     for (const st of BODY_STEPS.filter((x) => !form.loginType || x.loginType === 'both' || x.loginType === form.loginType)) {
-      for (const [field, label] of [['payload', 'Request body'], ['extract', 'Values to extract']]) {
+      for (const [field, label] of [['payload', T('reqBodyShort')], ['extract', T('extractShort')]]) {
         const text = String(((form.bodies || {})[st.key] || {})[field] || '').trim();
         if (!text) continue;
         try {
           JSON.parse(text);
         } catch {
-          return setError(`${st.label} - ${label}: not valid JSON. Check the quotes and commas.`);
+          return setError(T('sNotJson', { step: bodyLabel(st), field: label }));
         }
       }
     }
     const badLines = checkEndpointLines(form.endpointsText);
-    if (badLines.length) return setError(`API endpoints, line ${badLines[0].line}: ${badLines[0].msg}${badLines.length > 1 ? ` (and ${badLines.length - 1} more)` : ''}`);
+    if (badLines.length) return setError(T('sEpLine', { line: badLines[0].line, msg: badLines[0].msg }) + (badLines.length > 1 ? T('sEpMore', { n: badLines.length - 1 }) : ''));
     setSaving(true);
     try {
       const body = {
@@ -409,39 +420,39 @@ export function ProjectsPage() {
       });
       const data = await readReply(res);
       if (!res.ok || !data.ok) {
-        setError(data.error || 'Could not save the project');
+        setError(data.error || T('eSave'));
         return;
       }
       const sent = body.endpoints.length;
       const kept = Array.isArray(data.profile && data.profile.endpoints) ? data.profile.endpoints.length : sent;
       const left = sent - kept;
       setSaveOk(
-        `Saved ${body.name}: ${kept} API endpoint${kept === 1 ? '' : 's'}` +
-          (left > 0 ? ` (${left} duplicate or invalid line${left === 1 ? '' : 's'} left out)` : '') +
+        T('savedOk', { name: body.name, kept }) +
+          (left > 0 ? T('savedLeft', { left }) : '') +
           '.'
       );
       setForm(null);
       await load();
     } catch (err) {
-      setError(friendlyError(err, 'Could not save the project'));
+      setError(friendlyError(err, T('eSave')));
     } finally {
       setSaving(false);
     }
   };
 
   const remove = async (p) => {
-    if (!window.confirm(`Delete project "${p.name}"? Its saved URLs and endpoints are removed.`)) return;
+    if (!window.confirm(T('confirmDelete', { name: p.name }))) return;
     setPageNotice('');
     try {
       const res = await fetch(`/api/auth-profiles?id=${encodeURIComponent(p.id)}`, { method: 'DELETE' });
       const data = await readReply(res);
       if (!res.ok || !data.ok) {
-        setPageNotice(data.error || 'Could not delete the project');
+        setPageNotice(data.error || T('eDelete'));
         return;
       }
       await load();
     } catch (err) {
-      setPageNotice(friendlyError(err, 'Could not delete the project'));
+      setPageNotice(friendlyError(err, T('eDelete')));
     }
   };
 
@@ -470,10 +481,9 @@ export function ProjectsPage() {
         <div className="glass-card rounded-2xl p-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="text-base font-bold text-slate-800 dark:text-slate-100">Projects</h2>
+              <h2 className="text-base font-bold text-slate-800 dark:text-slate-100">{T('projects')}</h2>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Each project has its own environment URLs (Dev, UAT, Staging, Production), login settings and API endpoints.
-                They appear in the runner's Project and Environment dropdowns.
+                {T('projectsIntro')}
               </p>
             </div>
             <button
@@ -481,7 +491,7 @@ export function ProjectsPage() {
               onClick={startCreate}
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-sm shadow-indigo-500/20 cursor-pointer"
             >
-              <FolderPlus className="w-4 h-4" /> Create project
+              <FolderPlus className="w-4 h-4" /> {T('createProject')}
             </button>
           </div>
 
@@ -489,7 +499,7 @@ export function ProjectsPage() {
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-red-50 dark:bg-red-500/10 text-red-700 dark:text-red-300 text-xs px-4 py-3">
               <span>{loadError}</span>
               <button type="button" onClick={load} className="px-3 py-1 rounded-lg border border-red-300 dark:border-red-400/40 font-bold cursor-pointer">
-                Retry
+                {T('retry')}
               </button>
             </div>
           )}
@@ -508,28 +518,32 @@ export function ProjectsPage() {
                   className={`${inputCls} pl-9 !py-2 !text-xs`}
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  placeholder="Search by project name or URL"
+                  placeholder={T('searchPh')}
                 />
               </div>
-              <select className={`${inputCls} !w-auto !py-2 !text-xs`} value={fLogin} onChange={(e) => setFLogin(e.target.value)} aria-label="Login type">
-                <option value="">All login types</option>
-                <option value="otp">OTP (mobile)</option>
-                <option value="email">Email & password</option>
+              <InfoTip id="prj_filterSearch" className="!ml-0" />
+              <select className={`${inputCls} !w-auto !py-2 !text-xs`} value={fLogin} onChange={(e) => setFLogin(e.target.value)} aria-label={T('loginType')}>
+                <option value="">{T('allLogin')}</option>
+                <option value="otp">{T('loginOtp')}</option>
+                <option value="email">{T('loginEmail')}</option>
               </select>
-              <select className={`${inputCls} !w-auto !py-2 !text-xs`} value={fToken} onChange={(e) => setFToken(e.target.value)} aria-label="Token handling">
-                <option value="">All token types</option>
-                <option value="bearer">Bearer header</option>
-                <option value="cookie">Cookie</option>
-                <option value="session">Backend session</option>
+              <InfoTip id="prj_filterLogin" className="!ml-0" />
+              <select className={`${inputCls} !w-auto !py-2 !text-xs`} value={fToken} onChange={(e) => setFToken(e.target.value)} aria-label={T('tokenHandling')}>
+                <option value="">{T('allToken')}</option>
+                <option value="bearer">{T('tokBearer')}</option>
+                <option value="cookie">{T('tokCookie')}</option>
+                <option value="session">{T('tokSession')}</option>
               </select>
-              <select className={`${inputCls} !w-auto !py-2 !text-xs`} value={fEnv} onChange={(e) => setFEnv(e.target.value)} aria-label="Environment">
-                <option value="">Any environment</option>
+              <InfoTip id="prj_filterToken" className="!ml-0" />
+              <select className={`${inputCls} !w-auto !py-2 !text-xs`} value={fEnv} onChange={(e) => setFEnv(e.target.value)} aria-label={T('environment')}>
+                <option value="">{T('anyEnv')}</option>
                 {ENVIRONMENTS.map((env) => (
                   <option key={env.id} value={env.id}>
-                    Has {env.label} URL
+                    {T('hasEnvUrl', { env: env.label })}
                   </option>
                 ))}
               </select>
+              <InfoTip id="prj_filterEnv" className="!ml-0" />
               {(search || fLogin || fToken || fEnv) && (
                 <button
                   type="button"
@@ -541,11 +555,11 @@ export function ProjectsPage() {
                   }}
                   className="px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 text-xs font-semibold cursor-pointer"
                 >
-                  Clear
+                  {T('clear')}
                 </button>
               )}
               <span className="text-[11px] text-slate-500 dark:text-slate-400 ml-auto">
-                Showing {visibleProfiles.length} of {profiles.length}
+                {T('showingOf', { shown: visibleProfiles.length, total: profiles.length })}
               </span>
             </div>
           )}
@@ -553,16 +567,16 @@ export function ProjectsPage() {
           {profiles.length > 0 && visibleProfiles.length === 0 && (
             <div className="rounded-2xl border border-dashed border-slate-300 dark:border-white/15 py-10 text-center">
               <Search className="w-7 h-7 mx-auto text-slate-400 mb-2" />
-              <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">No project matches</p>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Change the search or press Clear.</p>
+              <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">{T('noMatch')}</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">{T('noMatchHint')}</p>
             </div>
           )}
 
           {loaded && profiles.length === 0 && !loadError && (
             <div className="rounded-2xl border border-dashed border-slate-300 dark:border-white/15 py-12 text-center">
               <FolderPlus className="w-8 h-8 mx-auto text-slate-400 mb-2" />
-              <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">No projects yet</p>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Click Create project to add your first one.</p>
+              <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">{T('noProjects')}</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">{T('noProjectsHint')}</p>
             </div>
           )}
 
@@ -589,19 +603,19 @@ export function ProjectsPage() {
                         <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100 truncate">{p.name}</h3>
                         {p.id === 'fleetmate' && (
                           <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 dark:bg-white/10 px-2 py-0.5 text-[10px] font-semibold text-slate-500 dark:text-slate-300">
-                            <Lock className="w-3 h-3" /> built-in
+                            <Lock className="w-3 h-3" /> {T('builtIn')}
                           </span>
                         )}
                       </div>
                       <div className="mt-1.5 flex flex-wrap gap-1.5 text-[10px] font-semibold">
                         <span className="rounded-full bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 px-2 py-0.5">
-                          {p.loginType === 'email' ? 'Email & password' : 'OTP (mobile)'}
+                          {p.loginType === 'email' ? T('loginEmail') : T('loginOtp')}
                         </span>
                         <span className="rounded-full bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-slate-300 px-2 py-0.5">
-                          {TOKEN_LABEL[p.tokenHandling] || 'Bearer header'}
+                          {T(TOKEN_KEY[p.tokenHandling] || 'tokBearer')}
                         </span>
                         <span className="rounded-full bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-slate-300 px-2 py-0.5">
-                          {endpointCount(p)} endpoints
+                          {T('endpointsN', { count: endpointCount(p) })}
                         </span>
                       </div>
                     </div>
@@ -614,8 +628,8 @@ export function ProjectsPage() {
                         <div key={env.id} className="flex items-center gap-2 px-3 py-1.5 text-[11px]">
                           <span className={`w-2 h-2 rounded-full shrink-0 ${url ? env.dot : 'bg-slate-300 dark:bg-slate-600'}`} />
                           <span className="w-16 shrink-0 font-semibold text-slate-600 dark:text-slate-300">{env.label}</span>
-                          <span className={`truncate font-mono ${url ? 'text-slate-700 dark:text-slate-200' : 'text-slate-400'}`} title={url || 'No URL saved'}>
-                            {url ? url.replace(/^https?:\/\//, '') : 'not set'}
+                          <span className={`truncate font-mono ${url ? 'text-slate-700 dark:text-slate-200' : 'text-slate-400'}`} title={url || T('noUrlSaved')}>
+                            {url ? url.replace(/^https?:\/\//, '') : T('notSet')}
                           </span>
                         </div>
                       );
@@ -623,23 +637,23 @@ export function ProjectsPage() {
                   </div>
 
                   <div className="flex items-center justify-between">
-                    <span className="text-[11px] text-slate-500 dark:text-slate-400">{urlCount} of 4 environments set</span>
+                    <span className="text-[11px] text-slate-500 dark:text-slate-400">{T('envsSet', { n: urlCount })}</span>
                     <div className="flex gap-2">
                       <button
                         type="button"
                         onClick={() => startEdit(p)}
                         className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold cursor-pointer"
                       >
-                        <Pencil className="w-3.5 h-3.5" /> Edit
+                        <Pencil className="w-3.5 h-3.5" /> {T('edit')}
                       </button>
                       <button
                         type="button"
                         disabled={p.id === 'fleetmate'}
                         onClick={() => remove(p)}
-                        title={p.id === 'fleetmate' ? 'Built-in project cannot be deleted' : 'Delete project'}
+                        title={p.id === 'fleetmate' ? T('builtInNoDelete') : T('deleteProject')}
                         className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-red-200 dark:border-red-400/30 text-red-600 dark:text-red-300 text-xs font-semibold disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
                       >
-                        <Trash2 className="w-3.5 h-3.5" /> Delete
+                        <Trash2 className="w-3.5 h-3.5" /> {T('delete')}
                       </button>
                     </div>
                   </div>
@@ -659,21 +673,21 @@ export function ProjectsPage() {
                 onClick={() => setForm(null)}
                 className="inline-flex items-center gap-1 text-xs font-semibold text-blue-100/80 hover:text-white mb-2 cursor-pointer"
               >
-                <ArrowLeft className="w-3.5 h-3.5" /> Back to projects
+                <ArrowLeft className="w-3.5 h-3.5" /> {T('back')}
               </button>
-              <h2 className="text-xl font-bold">{form.id ? `Edit project: ${form.name}` : 'Create project'}</h2>
-              <p className="text-xs text-blue-100/80 mt-1">Fill the four steps below, then press Save project.</p>
+              <h2 className="text-xl font-bold">{form.id ? T('editProject', { name: form.name }) : T('createProject')}</h2>
+              <p className="text-xs text-blue-100/80 mt-1">{T('fillFour')}</p>
             </div>
             <div className="flex flex-wrap gap-2 text-[11px] font-semibold">
-              <span className="rounded-full bg-white/15 px-3 py-1">{filledEnvCount} of 4 environments</span>
-              <span className="rounded-full bg-white/15 px-3 py-1">{parsedEndpointCount} endpoints</span>
+              <span className="rounded-full bg-white/15 px-3 py-1">{T('envsOf', { n: filledEnvCount })}</span>
+              <span className="rounded-full bg-white/15 px-3 py-1">{T('endpointsN', { count: parsedEndpointCount })}</span>
             </div>
           </div>
 
-          <Section number={1} done={Boolean(form.name.trim() && form.loginType && form.tokenHandling)} icon={KeyRound} title="Basics" subtitle="Name the project and say how users log in.">
+          <Section number={1} done={Boolean(form.name.trim() && form.loginType && form.tokenHandling)} icon={KeyRound} title={T('basics')} subtitle={T('basicsSub')}>
             <div className="space-y-4">
               <div className="max-w-md">
-                <label className={labelCls}>Project name</label>
+                <label className={labelCls}>{T('projectName')}<InfoTip id="prj_name" /></label>
                 {form.id ? (
                   <input className={inputCls} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
                 ) : (
@@ -690,31 +704,31 @@ export function ProjectsPage() {
                         setForm({ ...form, name: v === OTHER ? '' : v, environments: known });
                       }}
                     >
-                      <option value="">Select a project</option>
+                      <option value="">{T('selectProject')}</option>
                       {PROJECT_NAMES.map((n) => {
                         const taken = profiles.some((p) => p.name.toLowerCase() === n.toLowerCase());
                         return (
                           <option key={n} value={n} disabled={taken}>
                             {n}
-                            {taken ? ' — already created' : ''}
+                            {taken ? T('alreadyCreated') : ''}
                           </option>
                         );
                       })}
-                      <option value={OTHER}>Other (type a name)</option>
+                      <option value={OTHER}>{T('otherName')}</option>
                     </select>
                     {(customName || (form.name && !PROJECT_NAMES.includes(form.name))) && (
                       <input
                         className={`${inputCls} mt-2`}
                         value={form.name}
                         onChange={(e) => setForm({ ...form, name: e.target.value })}
-                        placeholder="Project name"
+                        placeholder={T('projectName')}
                       />
                     )}
                   </>
                 )}
               </div>
               <div>
-                <label className={labelCls}>Login type</label>
+                <label className={labelCls}>{T('loginType')}<InfoTip id="prj_loginType" /></label>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {LOGIN_TYPES.map((opt) => {
                     const active = form.loginType === opt.id;
@@ -731,16 +745,16 @@ export function ProjectsPage() {
                         }`}
                       >
                         <div className={`text-sm font-bold ${active ? 'text-indigo-600 dark:text-indigo-300' : 'text-slate-800 dark:text-slate-100'}`}>
-                          {opt.label}
+                          {T(opt.labelKey)}
                         </div>
-                        <div className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{opt.hint}</div>
+                        <div className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{T(opt.hintKey)}</div>
                       </button>
                     );
                   })}
                 </div>
               </div>
               <div>
-                <label className={labelCls}>Token handling</label>
+                <label className={labelCls}>{T('tokenHandling')}<InfoTip id="prj_tokenHandling" /></label>
                 <ChoiceCards options={TOKEN_TYPES} value={form.tokenHandling} onChange={(v) => setForm({ ...form, tokenHandling: v })} />
               </div>
             </div>
@@ -750,8 +764,8 @@ export function ProjectsPage() {
             number={2}
             done={filledEnvCount > 0}
             icon={Globe}
-            title="Environment URLs"
-            subtitle="Enter the base URL for each environment this project has. Leave the others empty."
+            title={T('envUrls')}
+            subtitle={T('envUrlsSub')}
           >
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               {ENVIRONMENTS.map((env) => {
@@ -764,6 +778,7 @@ export function ProjectsPage() {
                       <div className="flex items-center gap-2">
                         <span className={`w-2.5 h-2.5 rounded-full ${env.dot}`} />
                         <span className="text-sm font-bold text-slate-800 dark:text-slate-100">{env.label}</span>
+                        <InfoTip id="prj_envUrl" className="!ml-0" />
                       </div>
                       <span
                         className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
@@ -772,7 +787,7 @@ export function ProjectsPage() {
                             : 'bg-slate-100 text-slate-400 dark:bg-white/5'
                         }`}
                       >
-                        {value.trim() ? 'configured' : 'not set'}
+                        {value.trim() ? T('configured') : T('notSet')}
                       </span>
                     </div>
                     {(() => {
@@ -804,13 +819,13 @@ export function ProjectsPage() {
                               }
                             }}
                           >
-                            <option value="">Not set</option>
+                            <option value="">{T('notSetOpt')}</option>
                             {options.map(({ url, owner }) => (
                               <option key={url} value={url}>
                                 {owner ? `${url}  (${owner})` : url}
                               </option>
                             ))}
-                            <option value={OTHER}>Type a URL yourself…</option>
+                            <option value={OTHER}>{T('typeUrl')}</option>
                           </select>
                           {typing && (
                             <input
@@ -826,7 +841,7 @@ export function ProjectsPage() {
                     {validateEnvUrl(value) ? (
                       <p className="mt-1.5 text-[11px] font-semibold text-red-600">{validateEnvUrl(value)}</p>
                     ) : (
-                      <p className="mt-1.5 text-[11px] text-slate-500 dark:text-slate-400">{env.hint}</p>
+                      <p className="mt-1.5 text-[11px] text-slate-500 dark:text-slate-400">{T(ENV_HINT[env.id])}</p>
                     )}
                     </div>
                   </div>
@@ -834,7 +849,7 @@ export function ProjectsPage() {
               })}
             </div>
             <p className="mt-3 text-[11px] text-slate-500 dark:text-slate-400">
-              Origin only, for example https://dev.example.com. Do not put a username, password or token in a URL.
+              {T('urlNote')}
             </p>
           </Section>
 
@@ -842,45 +857,45 @@ export function ProjectsPage() {
             number={3}
             done={PATH_FIELDS.some((f) => (form.paths[f.key] || '').trim())}
             icon={Route}
-            title="Login flow paths"
-            subtitle="The part after the base URL for each step of the login flow. Same path is used for every environment."
+            title={T('pathsTitle')}
+            subtitle={T('pathsSub')}
           >
             {!form.loginType && (
               <p className="mb-3 text-xs text-amber-600">
-                Choose a login type in step 1 and only its paths stay. Until then every path is shown.
+                {T('chooseLoginFirst')}
               </p>
             )}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               {PATH_FIELDS.filter((f) => !form.loginType || f.loginType === 'both' || f.loginType === form.loginType).map((f) => (
                 <div key={f.key}>
-                  <label className={labelCls}>{f.label}</label>
+                  <label className={labelCls}>{pathLabel(f)}<InfoTip id={`prj_path_${f.key}`} /></label>
                   <input
                     className={monoCls}
                     value={form.paths[f.key] || ''}
                     onChange={(e) => setPathValue(f.key, e.target.value)}
                     placeholder={f.placeholder}
                   />
-                  {validatePathValue(form.paths[f.key]) && (
-                    <p className="mt-1 text-[11px] font-semibold text-red-600">{validatePathValue(form.paths[f.key])}</p>
+                  {validatePathValue(form.paths[f.key], t) && (
+                    <p className="mt-1 text-[11px] font-semibold text-red-600">{validatePathValue(form.paths[f.key], t)}</p>
                   )}
                 </div>
               ))}
             </div>
             <details className="mt-4 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50/60 dark:bg-white/5 p-3">
               <summary className="cursor-pointer text-xs font-bold text-slate-700 dark:text-slate-200">
-                Request body and values to extract for each login step (advanced)
+                {T('bodyAdv')}
               </summary>
               <p className="mt-2 text-[11px] text-slate-500 dark:text-slate-400">
-                Every API expects its own fields. Write what this project's login calls send and which response fields hold the token.
-                Use {'{{csv.mobile}}'}, {'{{csv.otp}}'}, {'{{csv.email}}'}, {'{{csv.password}}'} for test-user data and {'{{name}}'} for a value taken from an earlier step.
+                {T('bodyHelp1')}{' '}
+                {T('bodyUse')} {'{{csv.mobile}}'}, {'{{csv.otp}}'}, {'{{csv.email}}'}, {'{{csv.password}}'} {T('bodyUseFor')} {'{{name}}'} {T('bodyUseEnd')}
               </p>
               <div className="mt-3 space-y-4">
                 {BODY_STEPS.filter((x) => !form.loginType || x.loginType === 'both' || x.loginType === form.loginType).map((st) => (
                   <div key={st.key}>
-                    <p className="text-xs font-bold text-slate-800 dark:text-slate-100 mb-1.5">{st.label}</p>
+                    <p className="text-xs font-bold text-slate-800 dark:text-slate-100 mb-1.5">{bodyLabel(st)}</p>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                       <div>
-                        <label className={labelCls}>Request body (JSON)</label>
+                        <label className={labelCls}>{T('reqBody')}<InfoTip id="prj_bodyPayload" /></label>
                         <textarea
                           rows={5}
                           className={monoCls}
@@ -889,7 +904,7 @@ export function ProjectsPage() {
                         />
                       </div>
                       <div>
-                        <label className={labelCls}>Values to extract (JSON: name to response path)</label>
+                        <label className={labelCls}>{T('extractVals')}<InfoTip id="prj_bodyExtract" /></label>
                         <textarea
                           rows={5}
                           className={monoCls}
@@ -908,14 +923,14 @@ export function ProjectsPage() {
             number={4}
             done={parsedEndpointCount > 0}
             icon={ListTree}
-            title="API endpoints"
-            subtitle={'These fill the runner\'s "Pick from project endpoints" dropdown for every environment.'}
+            title={T('endpointsTitle')}
+            subtitle={T('endpointsSub')}
           >
             <div className="inline-flex rounded-xl bg-slate-100 dark:bg-white/5 p-1 mb-4 text-xs font-bold">
               {[
-                { id: 'type', label: 'Type one per line' },
-                { id: 'file', label: 'Upload file' },
-                { id: 'url', label: 'Swagger URL' },
+                { id: 'type', label: T('modeType') },
+                { id: 'file', label: T('modeFile') },
+                { id: 'url', label: T('modeUrl') },
               ].map((tab) => (
                 <button
                   key={tab.id}
@@ -941,14 +956,15 @@ export function ProjectsPage() {
                   <>
                     <div className="flex items-center justify-between">
                       <label className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                        One API per line
+                        {T('onePerLine')}
+                        <InfoTip id="prj_endpointsText" />
                       </label>
                       <button
                         type="button"
                         onClick={() => setForm((f) => ({ ...f, endpointsText: f.endpointsText ? f.endpointsText : EXAMPLE_ENDPOINTS }))}
                         className="text-[11px] font-semibold text-indigo-600 dark:text-indigo-300 cursor-pointer"
                       >
-                        Insert example
+                        {T('insertExample')}
                       </button>
                     </div>
                     <textarea
@@ -959,19 +975,19 @@ export function ProjectsPage() {
                       spellCheck={false}
                     />
                     {(() => {
-                      const problems = checkEndpointLines(form.endpointsText);
+                      const problems = checkEndpointLines(form.endpointsText, t);
                       if (!problems.length) return null;
                       return (
                         <div className="rounded-lg bg-red-50 dark:bg-red-500/10 px-3 py-2 text-[11px] text-red-700 dark:text-red-300 space-y-1">
                           <div className="font-bold">
-                            {problems.length} line{problems.length > 1 ? 's' : ''} cannot be used. Fix them before saving:
+                            {T('linesBad', { count: problems.length })}
                           </div>
                           {problems.slice(0, 5).map((p) => (
                             <div key={p.line}>
-                              Line {p.line}: {p.msg} <span className="font-mono opacity-70">({p.text.slice(0, 50)})</span>
+                              {T('lineMsg', { line: p.line, msg: p.msg })} <span className="font-mono opacity-70">({p.text.slice(0, 50)})</span>
                             </div>
                           ))}
-                          {problems.length > 5 && <div>…and {problems.length - 5} more</div>}
+                          {problems.length > 5 && <div>{T('andMore', { n: problems.length - 5 })}</div>}
                         </div>
                       );
                     })()}
@@ -981,9 +997,9 @@ export function ProjectsPage() {
                 {epMode === 'file' && (
                   <label className="flex flex-col items-center justify-center gap-2 h-64 rounded-xl border-2 border-dashed border-slate-300 dark:border-white/15 hover:border-indigo-400 bg-slate-50/60 dark:bg-white/[0.02] text-center cursor-pointer px-4">
                     <Upload className="w-7 h-7 text-indigo-500" />
-                    <span className="text-sm font-bold text-slate-700 dark:text-slate-100">Choose a file to upload</span>
+                    <span className="text-sm font-bold text-slate-700 dark:text-slate-100">{T('chooseFile')}<InfoTip id="prj_importFile" /></span>
                     <span className="text-[11px] text-slate-500 dark:text-slate-400">
-                      OpenAPI / Swagger JSON, Postman collection or CSV (up to 5 MB)
+                      {T('fileTypes')}
                     </span>
                     <input type="file" accept=".json,.csv,text/csv,application/json" className="hidden" onChange={importFromFile} />
                   </label>
@@ -991,7 +1007,7 @@ export function ProjectsPage() {
 
                 {epMode === 'url' && (
                   <div className="h-64 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50/60 dark:bg-white/[0.02] p-4 space-y-3">
-                    <div className="text-sm font-bold text-slate-700 dark:text-slate-100">Swagger / OpenAPI JSON link</div>
+                    <div className="text-sm font-bold text-slate-700 dark:text-slate-100">{T('swaggerLink')}<InfoTip id="prj_importUrl" /></div>
                     <input
                       className={monoCls}
                       value={importUrl}
@@ -1004,10 +1020,10 @@ export function ProjectsPage() {
                       onClick={importFromUrl}
                       className="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold disabled:opacity-50 cursor-pointer"
                     >
-                      {importing ? 'Fetching…' : 'Fetch APIs'}
+                      {importing ? T('fetching') : T('fetchApis')}
                     </button>
                     <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                      The link is fetched once with a plain GET. If it needs a login, download the file and use Upload file instead.
+                      {T('fetchNote')}
                     </p>
                   </div>
                 )}
@@ -1026,28 +1042,26 @@ export function ProjectsPage() {
 
                 <details className="rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50/60 dark:bg-white/[0.02] px-4 py-2.5 text-xs text-slate-600 dark:text-slate-300">
                   <summary className="flex items-center gap-1.5 font-bold text-slate-800 dark:text-slate-100 cursor-pointer">
-                    <Info className="w-4 h-4 text-indigo-500" /> How to add your APIs
+                    <Info className="w-4 h-4 text-indigo-500" /> {T('howTo')}
                   </summary>
                   <div className="mt-2 space-y-1.5">
                     <p>
-                      Format: <code>METHOD /path | module</code>. The method and module are optional, GET is the default, lines starting
-                      with # are ignored.
+                      {T('howFormat')}
                     </p>
                     <p>
-                      Enter the path only. The base URL comes from the environment chosen in the runner. A full URL also works (only its
-                      path is kept). Use <code>:id</code> for the parts that change.
+                      {T('howPath')}
                     </p>
-                    <p className="font-semibold">Public URLs and paths only. Never put passwords, tokens or OTP values here.</p>
-                    {form.id === 'fleetmate' && <p>Fleet Mate also keeps its built-in API catalogue. Endpoints added here are shown in addition to it.</p>}
+                    <p className="font-semibold">{T('howSafe')}</p>
+                    {form.id === 'fleetmate' && <p>{T('howFleet')}</p>}
                   </div>
                 </details>
               </div>
 
               <div className="rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50/60 dark:bg-white/[0.02] flex flex-col min-h-[16rem]">
                 <div className="flex items-center justify-between px-4 py-2.5 border-b border-slate-200 dark:border-white/10">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Preview</span>
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">{T('preview')}</span>
                   <span className="rounded-full bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 px-2.5 py-0.5 text-[11px] font-bold">
-                    {parsedEndpointCount} APIs
+                    {T('apisN', { n: parsedEndpointCount })}
                   </span>
                 </div>
                 <div className="flex-1 overflow-y-auto max-h-80 divide-y divide-slate-200/70 dark:divide-white/5">
@@ -1076,11 +1090,11 @@ export function ProjectsPage() {
                     ))}
                   {parsedEndpointCount === 0 && (
                     <div className="flex h-full min-h-[10rem] items-center justify-center px-6 text-center text-xs text-slate-400">
-                      Your APIs will show here as you add them.
+                      {T('apisShownHere')}
                     </div>
                   )}
                   {parsedEndpointCount > 200 && (
-                    <div className="px-4 py-2 text-[11px] text-slate-400">Showing the first 200 of {parsedEndpointCount}.</div>
+                    <div className="px-4 py-2 text-[11px] text-slate-400">{T('firstOf', { n: parsedEndpointCount })}</div>
                   )}
                 </div>
               </div>
@@ -1094,7 +1108,7 @@ export function ProjectsPage() {
 
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="text-[11px] text-slate-500 dark:text-slate-400">
-              Production: run a load test there only with written approval.
+              {T('prodNote')}
             </p>
             <div className="flex gap-2">
               <button
@@ -1102,7 +1116,7 @@ export function ProjectsPage() {
                 onClick={() => setForm(null)}
                 className="px-5 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 text-xs font-semibold cursor-pointer"
               >
-                Cancel
+                {T('cancel')}
               </button>
               <button
                 type="button"
@@ -1110,7 +1124,7 @@ export function ProjectsPage() {
                 onClick={save}
                 className="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-sm shadow-indigo-500/20 disabled:opacity-50 cursor-pointer"
               >
-                {saving ? 'Saving…' : 'Save project'}
+                {saving ? T('saving') : T('saveProject')}
               </button>
             </div>
           </div>

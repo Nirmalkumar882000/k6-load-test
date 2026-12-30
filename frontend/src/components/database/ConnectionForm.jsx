@@ -1,5 +1,6 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
+import { InfoTip } from '../InfoTip.jsx';
 import { CheckCircle2, Save, Trash2, RefreshCw, Edit3 } from 'lucide-react';
 
 export function ConnectionForm({
@@ -26,6 +27,7 @@ export function ConnectionForm({
         <h3 className="text-base font-bold text-slate-900 dark:text-white">
           {t('multidb.connectionConfig')} ({form.type.toUpperCase()})
         </h3>
+        <span className="inline-flex items-center">
         <input
           type="text"
           value={form.name || ''}
@@ -33,12 +35,14 @@ export function ConnectionForm({
           placeholder={t('multidb.connNamePlaceholder')}
           className="rounded-lg border px-3 py-1.5 text-xs w-52"
         />
+        <InfoTip id="db_connName" />
+        </span>
       </div>
 
       {isMongo && (
         <div>
           <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">
-            {t('multidb.mongoUri')}
+            {t('multidb.mongoUri')}<InfoTip id="db_mongoUri" />
           </label>
           <input
             type="text"
@@ -52,26 +56,26 @@ export function ConnectionForm({
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
-          <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">{t('database.host')}</label>
+          <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">{t('database.host')}<InfoTip id="db_host" /></label>
           <input value={form.host || ''} onChange={(e) => setField('host', e.target.value)} className="w-full rounded-lg border px-3 py-2 text-sm" />
         </div>
         <div>
-          <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">{t('database.port')}</label>
+          <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">{t('database.port')}<InfoTip id="db_port" /></label>
           <input type="number" value={form.port || ''} onChange={(e) => setField('port', e.target.value)} className="w-full rounded-lg border px-3 py-2 text-sm" />
         </div>
         <div>
-          <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">{t('database.database')}</label>
+          <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">{t('database.database')}<InfoTip id="db_database" /></label>
           <input value={form.database || ''} onChange={(e) => setField('database', e.target.value)} className="w-full rounded-lg border px-3 py-2 text-sm" />
         </div>
         <div>
-          <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">{t('database.username')}</label>
+          <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">{t('database.username')}<InfoTip id="db_username" /></label>
           <input value={form.username || ''} onChange={(e) => setField('username', e.target.value)} className="w-full rounded-lg border px-3 py-2 text-sm" />
         </div>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
-          <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">{t('database.passwordLabel')}</label>
+          <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">{t('database.passwordLabel')}<InfoTip id="db_password" /></label>
           <input
             type="password"
             value={form.password || ''}
@@ -82,14 +86,14 @@ export function ConnectionForm({
         </div>
         {isMongo ? (
           <div>
-            <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">{t('multidb.authDb')}</label>
+            <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">{t('multidb.authDb')}<InfoTip id="db_authDb" /></label>
             <input value={form.authSource || 'admin'} onChange={(e) => setField('authSource', e.target.value)} className="w-full rounded-lg border px-3 py-2 text-sm" />
           </div>
         ) : (
           <div className="flex items-end pb-2">
             <label className="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-300 cursor-pointer">
               <input type="checkbox" checked={Boolean(form.ssl)} onChange={(e) => setField('ssl', e.target.checked)} className="rounded" />
-              {t('multidb.enableSsl')}
+              {t('multidb.enableSsl')}<InfoTip id="db_ssl" />
             </label>
           </div>
         )}
@@ -98,7 +102,7 @@ export function ConnectionForm({
       {isMongo && (
         <label className="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-300 cursor-pointer">
           <input type="checkbox" checked={Boolean(form.tls)} onChange={(e) => setField('tls', e.target.checked)} className="rounded" />
-          {t('multidb.enableTls')}
+          {t('multidb.enableTls')}<InfoTip id="db_tls" />
         </label>
       )}
 
@@ -114,7 +118,7 @@ export function ConnectionForm({
       {/* Saved Connections */}
       {savedConnections.length > 0 && (
         <div className="pt-4 border-t border-slate-200/70 dark:border-slate-800 space-y-2">
-          <div className="text-xs font-bold uppercase text-slate-500 dark:text-slate-400">{t('multidb.savedConnections')}</div>
+          <div className="text-xs font-bold uppercase text-slate-500 dark:text-slate-400">{t('multidb.savedConnections')}<InfoTip id="db_savedConnections" /></div>
           <div className="space-y-2 max-h-48 overflow-y-auto">
             {savedConnections.map((c) => (
               <div
@@ -133,13 +137,13 @@ export function ConnectionForm({
                   </div>
                 </div>
                 <div className="flex items-center gap-1 shrink-0" onClick={(e) => e.stopPropagation()}>
-                  <button type="button" onClick={() => onReconnectSaved(c.id)} title="Reconnect" className="p-1.5 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-800 text-emerald-500">
+                  <button type="button" onClick={() => onReconnectSaved(c.id)} title={t('da.reconnect', { defaultValue: 'Reconnect' })} className="p-1.5 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-800 text-emerald-500">
                     <RefreshCw className="w-3.5 h-3.5" />
                   </button>
-                  <button type="button" onClick={() => onEditSaved(c)} title="Edit" className="p-1.5 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-800 text-indigo-500">
+                  <button type="button" onClick={() => onEditSaved(c)} title={t('da.edit', { defaultValue: 'Edit' })} className="p-1.5 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-800 text-indigo-500">
                     <Edit3 className="w-3.5 h-3.5" />
                   </button>
-                  <button type="button" onClick={() => onDeleteSaved(c.id)} title="Delete" className="p-1.5 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-800 text-rose-500">
+                  <button type="button" onClick={() => onDeleteSaved(c.id)} title={t('da.delete', { defaultValue: 'Delete' })} className="p-1.5 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-800 text-rose-500">
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
                 </div>

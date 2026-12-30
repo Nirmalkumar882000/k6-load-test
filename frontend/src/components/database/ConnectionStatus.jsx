@@ -15,7 +15,7 @@ export function ConnectionStatus({ result }) {
       {result.connected ? (
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
           <div className="rounded-xl bg-slate-100/70 dark:bg-[#101f47]/70 p-3">
-            <div className="text-slate-500 dark:text-slate-400">Engine</div>
+            <div className="text-slate-500 dark:text-slate-400">{t('da.engine', { defaultValue: 'Engine' })}</div>
             <div className="font-bold text-slate-900 dark:text-white uppercase mt-0.5">{result.type}</div>
           </div>
           <div className="rounded-xl bg-slate-100/70 dark:bg-[#101f47]/70 p-3">

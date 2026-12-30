@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Lightbulb, ArrowRight, X } from 'lucide-react';
 
 /**
@@ -6,6 +7,7 @@ import { Lightbulb, ArrowRight, X } from 'lucide-react';
  * Dismissal is remembered per page in localStorage, so it never nags.
  */
 export function PageIntro({ id, text, nextLabel, onNext }) {
+  const { t } = useTranslation();
   const key = `k6-intro-dismissed-${id}`;
   const [hidden, setHidden] = useState(() => {
     try { return localStorage.getItem(key) === '1'; } catch { return false; }
@@ -33,7 +35,8 @@ export function PageIntro({ id, text, nextLabel, onNext }) {
       <button
         type="button"
         onClick={dismiss}
-        title="Hide this tip"
+        title={t('sh.hideTip')}
+        aria-label={t('sh.hideTip')}
         className="p-1 rounded-md text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-white/60 dark:hover:bg-white/10"
       >
         <X className="w-3.5 h-3.5" />

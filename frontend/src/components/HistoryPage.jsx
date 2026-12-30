@@ -1,14 +1,15 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StatusBadge } from './StatusBadge.jsx';
+import { InfoTip } from './InfoTip.jsx';
 
 // Metrics shown in the comparison. `lowerIsBetter` drives the colour of the delta.
 const COMPARE_METRICS = [
-  { key: 'avgMs', label: 'Avg latency', unit: ' ms', lowerIsBetter: true },
-  { key: 'p95Ms', label: 'P95 latency', unit: ' ms', lowerIsBetter: true },
-  { key: 'errorRatePercent', label: 'Error rate', unit: '%', lowerIsBetter: true },
-  { key: 'rps', label: 'Requests / sec', unit: '', lowerIsBetter: false },
-  { key: 'totalRequests', label: 'Total requests', unit: '', lowerIsBetter: null }, // volume, not a quality metric
+  { key: 'avgMs', label: 'avgMs', unit: ' ms', lowerIsBetter: true },
+  { key: 'p95Ms', label: 'p95Ms', unit: ' ms', lowerIsBetter: true },
+  { key: 'errorRatePercent', label: 'errorRatePercent', unit: '%', lowerIsBetter: true },
+  { key: 'rps', label: 'rps', unit: '', lowerIsBetter: false },
+  { key: 'totalRequests', label: 'totalRequests', unit: '', lowerIsBetter: null }, // volume, not a quality metric
 ];
 
 function toNumber(v) {
@@ -25,17 +26,18 @@ function judge(a, b, m) {
 }
 
 function ComparePanel({ a, b, numFmt, onClear }) {
+  const { t } = useTranslation();
   const verdicts = COMPARE_METRICS.map((m) => judge(a, b, m)).filter(Boolean);
   const betterCount = verdicts.filter((x) => x === 'better').length;
   const worseCount = verdicts.filter((x) => x === 'worse').length;
   const summary =
     worseCount === 0 && betterCount === 0
-      ? 'Run B performed the same as Run A.'
+      ? t('re.cmpSame')
       : worseCount === 0
-      ? `Run B is better than Run A on ${betterCount} of ${verdicts.length} measures, and worse on none.`
+      ? t('re.cmpBetter', { n: betterCount, total: verdicts.length })
       : betterCount === 0
-      ? `Run B is worse than Run A on ${worseCount} of ${verdicts.length} measures, and better on none.`
-      : `Run B is better on ${betterCount} and worse on ${worseCount} of ${verdicts.length} measures compared to Run A.`;
+      ? t('re.cmpWorse', { n: worseCount, total: verdicts.length })
+      : t('re.cmpMixed', { better: betterCount, worse: worseCount, total: verdicts.length });
   const summaryCls =
     worseCount === 0 && betterCount > 0
       ? 'text-emerald-600 dark:text-emerald-400'
@@ -47,9 +49,9 @@ function ComparePanel({ a, b, numFmt, onClear }) {
   return (
     <div className="rounded-xl border border-indigo-200 dark:border-indigo-900 bg-indigo-50/40 dark:bg-indigo-950/20 p-4 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-sm font-bold text-slate-900 dark:text-white">Run comparison</h3>
+        <h3 className="text-sm font-bold text-slate-900 dark:text-white">{t('re.runComparison')}</h3>
         <button onClick={onClear} className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">
-          Clear selection
+          {t('re.clearSelection')}
         </button>
       </div>
 
@@ -59,18 +61,18 @@ function ComparePanel({ a, b, numFmt, onClear }) {
         <table className="w-full text-left text-xs">
           <thead className="text-slate-600 dark:text-slate-400 uppercase">
             <tr>
-              <th className="px-3 py-2">Metric</th>
+              <th className="px-3 py-2">{t('re.metric')}</th>
               <th className="px-3 py-2">
-                <div className="font-bold">Run A</div>
+                <div className="font-bold">{t('re.runA')}</div>
                 <div className="font-mono normal-case">{a.runId}</div>
                 <div className="normal-case font-normal">{a.apiName} · {a.testType}</div>
               </th>
               <th className="px-3 py-2">
-                <div className="font-bold">Run B</div>
+                <div className="font-bold">{t('re.runB')}</div>
                 <div className="font-mono normal-case">{b.runId}</div>
                 <div className="normal-case font-normal">{b.apiName} · {b.testType}</div>
               </th>
-              <th className="px-3 py-2">What changed (B vs A)</th>
+              <th className="px-3 py-2">{t('re.whatChanged')}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-200/70 dark:divide-slate-800 text-slate-800 dark:text-slate-200">
@@ -89,24 +91,24 @@ function ComparePanel({ a, b, numFmt, onClear }) {
                   : `${delta > 0 ? '+' : ''}${numFmtDelta(delta)}${m.unit}`;
               return (
                 <tr key={m.key}>
-                  <td className="px-3 py-2 font-semibold">{m.label}</td>
+                  <td className="px-3 py-2 font-semibold">{t(`re.compareMetric.${m.label}`)}</td>
                   <td className="px-3 py-2">{formatValue(va, m.unit)}</td>
                   <td className="px-3 py-2">{formatValue(vb, m.unit)}</td>
-                  <td className={`px-3 py-2 font-semibold ${deltaCls}`}>{deltaText}{(() => { const j = judge(a, b, m); return j ? <span className="ml-1.5 text-[10px] font-bold uppercase">{j === 'better' ? '▲ Better' : j === 'worse' ? '▼ Worse' : '= Same'}</span> : null; })()}</td>
+                  <td className={`px-3 py-2 font-semibold ${deltaCls}`}>{deltaText}{(() => { const j = judge(a, b, m); return j ? <span className="ml-1.5 text-[10px] font-bold uppercase">{j === 'better' ? t('re.better') : j === 'worse' ? t('re.worse') : t('re.same')}</span> : null; })()}</td>
                 </tr>
               );
             })}
             <tr>
-              <td className="px-3 py-2 font-semibold">Final result</td>
+              <td className="px-3 py-2 font-semibold">{t('re.finalResult')}</td>
               <td className="px-3 py-2"><StatusBadge status={a.finalResult} /></td>
               <td className="px-3 py-2"><StatusBadge status={b.finalResult} /></td>
-              <td className="px-3 py-2 text-slate-500">{a.finalResult === b.finalResult ? 'Same' : 'Different'}</td>
+              <td className="px-3 py-2 text-slate-500">{a.finalResult === b.finalResult ? t('re.sameWord') : t('re.different')}</td>
             </tr>
           </tbody>
         </table>
       </div>
       <p className="text-[11px] text-slate-500">
-        Green = Run B is better, red = Run B is worse. For response time and errors, lower is better. For requests per second, higher is better.
+        {t('re.legend')}
       </p>
     </div>
   );
@@ -132,6 +134,7 @@ function pageList(current, total) {
 }
 
 function Slot({ label, run, onClear }) {
+  const { t } = useTranslation();
   return (
     <div
       className={`flex-1 min-w-[220px] flex items-center gap-3 rounded-xl border px-3 py-2.5 ${
@@ -153,13 +156,13 @@ function Slot({ label, run, onClear }) {
           <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">{run.apiName} · {run.testType}</div>
         </div>
       ) : (
-        <div className="text-xs text-slate-500 dark:text-slate-400">Pick run {label} from the table below</div>
+        <div className="text-xs text-slate-500 dark:text-slate-400">{t('re.pickRun', { label })}</div>
       )}
       {run && (
         <button
           type="button"
           onClick={onClear}
-          aria-label={`Remove run ${label}`}
+          aria-label={t('re.removeRun', { label })}
           className="text-slate-400 hover:text-rose-500 text-lg leading-none cursor-pointer"
         >
           ×
@@ -218,16 +221,16 @@ export function HistoryPage({ runs, onSelectRun }) {
             >
               {t(`history.${f}`)}
             </button>
-          ))}
+          ))}<InfoTip id="misc_historyChannel" />
         </div>
       </div>
 
       <div className="rounded-2xl border border-slate-200 dark:border-white/10 p-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h3 className="text-sm font-bold text-slate-900 dark:text-white">Compare two runs</h3>
+            <h3 className="text-sm font-bold text-slate-900 dark:text-white">{t('re.compareTwo')}<InfoTip id="misc_historyCompare" /></h3>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              Press “Compare” on any two rows (any page). B is compared against A.
+              {t('re.compareHint')}
             </p>
           </div>
           {selected.length > 0 && (
@@ -236,13 +239,13 @@ export function HistoryPage({ runs, onSelectRun }) {
               onClick={() => setSelected([])}
               className="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
             >
-              Clear selection
+              {t('re.clearSelection')}
             </button>
           )}
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <Slot label="A" run={runA} onClear={() => setSelected((p) => p.filter((id) => id !== selected[0]))} />
-          <span className="text-xs font-bold text-slate-400">vs</span>
+          <span className="text-xs font-bold text-slate-400">{t('re.vs')}</span>
           <Slot label="B" run={runB} onClear={() => setSelected((p) => p.filter((id) => id !== selected[1]))} />
         </div>
         {runA && runB && <ComparePanel a={runA} b={runB} numFmt={numFmt} onClear={() => setSelected([])} />}
@@ -263,7 +266,7 @@ export function HistoryPage({ runs, onSelectRun }) {
               <th className="px-3 py-2">{t('history.colP95')}</th>
               <th className="px-3 py-2">{t('history.colVerdict')}</th>
               <th className="px-3 py-2">{t('history.colAction')}</th>
-              <th className="px-3 py-2">Compare</th>
+              <th className="px-3 py-2">{t('re.compare')}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-200/70 dark:divide-slate-800 text-slate-800 dark:text-slate-200">
@@ -301,14 +304,14 @@ export function HistoryPage({ runs, onSelectRun }) {
                       type="button"
                       onClick={() => toggleSelected(r.runId)}
                       aria-pressed={isSelected}
-                      aria-label={`Compare run ${r.runId}`}
+                      aria-label={t('re.compareRun', { id: r.runId })}
                       className={`px-3 py-1 rounded-lg text-[11px] font-bold border transition cursor-pointer ${
                         isSelected
                           ? 'bg-blue-600 text-white border-blue-500'
                           : 'bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-white/10 hover:border-blue-400'
                       }`}
                     >
-                      {isSelected ? (idx === 0 ? 'A ✓' : 'B ✓') : 'Compare'}
+                      {isSelected ? (idx === 0 ? 'A ✓' : 'B ✓') : t('re.compare')}
                     </button>
                   </td>
                 </tr>
@@ -316,7 +319,7 @@ export function HistoryPage({ runs, onSelectRun }) {
             })}
             {pageRows.length === 0 && (
               <tr>
-                <td colSpan={12} className="px-3 py-6 text-center text-slate-500">No runs to show.</td>
+                <td colSpan={12} className="px-3 py-6 text-center text-slate-500">{t('re.noRuns')}</td>
               </tr>
             )}
           </tbody>
@@ -327,10 +330,10 @@ export function HistoryPage({ runs, onSelectRun }) {
         <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-slate-600 dark:text-slate-300">
           <div className="flex items-center gap-3">
             <span>
-              Showing {numFmt.format(start + 1)}–{numFmt.format(Math.min(start + pageSize, filtered.length))} of {numFmt.format(filtered.length)}
+              {t('re.showing', { from: numFmt.format(start + 1), to: numFmt.format(Math.min(start + pageSize, filtered.length)), total: numFmt.format(filtered.length) })}
             </span>
             <label className="flex items-center gap-1.5">
-              Rows per page
+              {t('re.rowsPerPage')}<InfoTip id="misc_historyPageSize" />
               <select
                 value={pageSize}
                 onChange={(e) => { setPageSize(Number(e.target.value)); setPage(1); }}
@@ -348,7 +351,7 @@ export function HistoryPage({ runs, onSelectRun }) {
                 onClick={() => setPage(safePage - 1)}
                 className="px-3 py-1 rounded-lg border border-slate-200 dark:border-white/10 disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
               >
-                Previous
+                {t('re.previous')}
               </button>
               {pageList(safePage, totalPages).map((n, i) =>
                 n === '…' ? (
@@ -375,7 +378,7 @@ export function HistoryPage({ runs, onSelectRun }) {
                 onClick={() => setPage(safePage + 1)}
                 className="px-3 py-1 rounded-lg border border-slate-200 dark:border-white/10 disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
               >
-                Next
+                {t('re.next')}
               </button>
             </div>
           )}

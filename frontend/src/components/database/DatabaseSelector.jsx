@@ -1,5 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 import { Database } from 'lucide-react';
 
 export const DB_ENGINES = [
@@ -10,6 +11,7 @@ export const DB_ENGINES = [
 ];
 
 export function DatabaseSelector({ selectedType, onSelect }) {
+  const { t } = useTranslation();
   return (
     <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
       {DB_ENGINES.map((db) => {
@@ -35,7 +37,7 @@ export function DatabaseSelector({ selectedType, onSelect }) {
               </span>
             </div>
             <div className="text-sm font-bold text-slate-900 dark:text-white">{db.name}</div>
-            <div className="text-[11px] font-mono text-slate-500 dark:text-slate-400">Default Port: {db.defaultPort}</div>
+            <div className="text-[11px] font-mono text-slate-500 dark:text-slate-400">{t('da.defaultPort', { defaultValue: 'Default Port: {{port}}', port: db.defaultPort })}</div>
           </motion.button>
         );
       })}
