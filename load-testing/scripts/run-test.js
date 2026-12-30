@@ -332,7 +332,7 @@ async function main() {
   ).replace(/\/+$/, '');
   const displayEndpoint = specObj
     ? (specObj.steps && specObj.steps.length > 1
-        ? `${specObj.steps.length}-Step Dynamic Flow (${specObj.steps.map((s) => s.method + ' ' + s.url).join(' -> ')})`
+        ? (specObj.independentSteps ? `${specObj.steps.length} APIs (${specObj.steps.map((s) => s.method + ' ' + s.url).join(', ')})` : `${specObj.steps.length}-Step Dynamic Flow (${specObj.steps.map((s) => s.method + ' ' + s.url).join(' -> ')})`)
         : ((specObj.steps && specObj.steps[0] && specObj.steps[0].url) || '/'))
     : (apiCfg ? apiCfg.endpoint : (args.url || '/api/*'));
   const displayUrl = /^https?:\/\//i.test(displayEndpoint) || (specObj && specObj.steps && specObj.steps.length > 1)

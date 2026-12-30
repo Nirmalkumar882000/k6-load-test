@@ -20,11 +20,13 @@ import {
   Table,
   SlidersHorizontal,
   Zap,
+  ListChecks,
   ChevronDown,
   ChevronRight,
 } from 'lucide-react';
 import { useDialog } from './DialogProvider.jsx';
 import { InfoTip } from './InfoTip.jsx';
+import { MultiApiPanel, newApi, jsonError, urlProblem } from './MultiApiPanel.jsx';
 
 // Small heading used to group the request builder into clear sections.
 function SectionLabel({ order = '', icon: Icon, title, hint }) {
@@ -263,7 +265,9 @@ export function ApiRunnerPage({ configs, running, logs, traces = [], liveStats =
   }, [running]);
   const [collapsedSteps, setCollapsedSteps] = useState({}); // step index -> true while folded in the flow builder
   const [channel, setChannel] = useState(saved.channel || 'website');
-  const [runnerMode, setRunnerMode] = useState(saved.runnerMode || 'dynamic-single'); // 'dynamic-single' | 'dynamic-flow'
+  const [runnerMode, setRunnerMode] = useState(saved.runnerMode || 'dynamic-single'); // 'dynamic-single' | 'dynamic-flow' | 'multi-api'
+  const [multiApis, setMultiApis] = useState(() => [newApi({ open: true })]);
+  const [multiGapMs, setMultiGapMs] = useState('0');
   const [scenarioName, setScenarioName] = useState(saved.scenarioName || 'Dynamic Multi-Step Flow');
   const [method, setMethod] = useState(saved.method || 'POST');
   const [url, setUrl] = useState(saved.url || '');
@@ -396,6 +400,18 @@ export function ApiRunnerPage({ configs, running, logs, traces = [], liveStats =
   const [traceFilter, setTraceFilter] = useState('ALL');
   const [expandedTraceIdx, setExpandedTraceIdx] = useState(null);
   const [lastRunPayload, setLastRunPayload] = useState(null); // used by "Run again"
+
+  // "Multiple APIs" supports Smoke tests only: keep the scenario on Smoke while that tab is open.
+  useEffect(() => {
+    if (runnerMode !== 'multi-api' || testType === 'smoke') return;
+    setTestType('smoke');
+    const def = SCENARIO_DEFAULTS.smoke;
+    if (def) {
+      setExecutionMode(def.executionMode);
+      setVus(def.vus);
+      setDuration(def.duration);
+    }
+  }, [runnerMode, testType]);
 
   useEffect(() => {
     if (!requestedScenario?.type) return;
@@ -636,7 +652,8 @@ export function ApiRunnerPage({ configs, running, logs, traces = [], liveStats =
   const headersError = runnerMode === 'dynamic-single' ? getJsonError(headersJson) : null;
   const payloadError =
     runnerMode === 'dynamic-single' && method !== 'GET' && method !== 'DELETE' ? getJsonError(payloadJson) : null;
-  const hasJsonErrors = Boolean(headersError || payloadError);
+  const multiJsonErrors = runnerMode === 'multi-api' && multiApis.some((a) => a.enabled && (jsonError(a.headersText) || ((a.method !== 'GET' && a.method !== 'DELETE') && jsonError(a.payloadText))));
+  const hasJsonErrors = Boolean(headersError || payloadError || multiJsonErrors);
 
   // Run summary computed from live [K6_STATS] (all requests) with trace-row fallback.
   const summary = (() => {
@@ -782,7 +799,31 @@ export function ApiRunnerPage({ configs, running, logs, traces = [], liveStats =
 
     try {
       let dynamicSteps = [];
-      if (runnerMode === 'dynamic-single') {
+      if (runnerMode === 'multi-api') {
+        const chosen = multiApis.filter((a) => a.enabled);
+        if (chosen.length === 0 || chosen.some((a) => !a.url.trim())) {
+          await dialog.notify({ message: t('ru.alertMultiUrl'), tone: 'warning' });
+          return;
+        }
+        if (chosen.some((a) => urlProblem(a.url))) {
+          await dialog.notify({ message: t('ru.alertMultiScheme'), tone: 'warning' });
+          return;
+        }
+        dynamicSteps = chosen.map((a, idx) => ({
+          id: `api-${idx + 1}`,
+          name: a.name.trim() || `${a.method} ${a.url.trim()}`,
+          method: a.method,
+          url: a.url.trim(),
+          headers: a.headersText.trim() ? JSON.parse(a.headersText) : {},
+          payload: a.method !== 'GET' && a.method !== 'DELETE' && a.payloadText.trim() ? JSON.parse(a.payloadText) : null,
+          authRequired: a.authMode === 'bearer' || a.authMode === 'cookie',
+          authMode: a.authMode === 'cookie' && a.cookieHeader.trim() ? 'cookie-manual' : a.authMode,
+          bearerToken: a.authMode === 'bearer' ? a.bearerToken.trim() : null,
+          cookieHeader: a.authMode === 'cookie' ? a.cookieHeader.trim() : null,
+          expectedStatus: parseStatuses(a.expectedStatus),
+          thinkTimeMs: Math.max(0, Number(multiGapMs) || 0),
+        }));
+      } else if (runnerMode === 'dynamic-single') {
         if (!url.trim()) {
           await dialog.notify({ message: t('ru.alertNoUrl'), tone: 'warning' });
           return;
@@ -879,7 +920,7 @@ export function ApiRunnerPage({ configs, running, logs, traces = [], liveStats =
         trace: true,
         dynamicSpec: {
           id: 'dynamic',
-          name: runnerMode === 'dynamic-flow' ? scenarioName : `${method} ${url}`,
+          name: runnerMode === 'dynamic-flow' ? scenarioName : runnerMode === 'multi-api' ? `Multiple APIs (${dynamicSteps.length})` : `${method} ${url}`,
           channel,
           env,
           testType,
@@ -890,6 +931,7 @@ export function ApiRunnerPage({ configs, running, logs, traces = [], liveStats =
           },
           execution: { vus: Number(vus), duration },
           loginOnce: runnerMode === 'dynamic-flow' && loginOnce,
+          independentSteps: runnerMode === 'multi-api',
           steps: dynamicSteps,
         },
       };
@@ -930,10 +972,11 @@ export function ApiRunnerPage({ configs, running, logs, traces = [], liveStats =
 
   return (
     <div className="space-y-6">
-      <div role="tablist" className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div role="tablist" className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         {[
           { id: 'dynamic-single', title: t('runner.tabSingleTitle'), desc: t('runner.tabSingleDesc'), icon: Zap },
           { id: 'dynamic-flow', title: t('runner.tabFlowTitle'), desc: t('runner.tabFlowDesc'), icon: Layers },
+          { id: 'multi-api', title: t('ru.tabMultiTitle'), desc: t('ru.tabMultiDesc'), icon: ListChecks },
         ].map((tab) => {
           const TabIcon = tab.icon;
           const on = runnerMode === tab.id;
@@ -1031,7 +1074,7 @@ export function ApiRunnerPage({ configs, running, logs, traces = [], liveStats =
             <div className="flex items-center gap-2">
               <span className="w-7 h-7 rounded-full bg-blue-600 text-white text-xs font-bold flex items-center justify-center shrink-0">1</span>
               <Layers className="w-5 h-5 text-indigo-500" />
-              <h2 className="text-lg font-bold text-slate-900 dark:text-white">{runnerMode === 'dynamic-flow' ? t('runner.flowCardTitle') : t('runner.singleCardTitle')}</h2>
+              <h2 className="text-lg font-bold text-slate-900 dark:text-white">{runnerMode === 'dynamic-flow' ? t('runner.flowCardTitle') : runnerMode === 'multi-api' ? t('ru.multiCardTitle') : t('runner.singleCardTitle')}</h2>
             </div>
             <div className="flex flex-wrap gap-2">
               <div className="flex rounded-lg bg-slate-100 dark:bg-[#18295a] p-1">
@@ -1050,7 +1093,9 @@ export function ApiRunnerPage({ configs, running, logs, traces = [], liveStats =
             </div>
           </div>
 
-          {runnerMode !== 'dynamic-flow' ? (
+          {runnerMode === 'multi-api' ? (
+            <MultiApiPanel apis={multiApis} setApis={setMultiApis} gapMs={multiGapMs} setGapMs={setMultiGapMs} />
+          ) : runnerMode !== 'dynamic-flow' ? (
             <div className="flex flex-col gap-5">
               <div className="order-3 flex flex-wrap items-center gap-1 border-b border-slate-200 dark:border-white/10 -mb-1">
                 {[
@@ -1766,7 +1811,7 @@ export function ApiRunnerPage({ configs, running, logs, traces = [], liveStats =
                 { id: 'spike', label: t('runner.typeSpike') },
                 { id: 'endurance', label: t('runner.typeEndurance') },
                 { id: 'simultaneous', label: t('runner.typeSimultaneous') },
-              ].map((opt) => {
+              ].filter((opt) => runnerMode !== 'multi-api' || opt.id === 'smoke').map((opt) => {
                 const on = testType === opt.id;
                 return (
                   <button
@@ -1792,6 +1837,9 @@ export function ApiRunnerPage({ configs, running, logs, traces = [], liveStats =
                 );
               })}
             </div>
+            {runnerMode === 'multi-api' && (
+              <p className="mt-2 text-[11px] font-semibold text-blue-700 dark:text-blue-300">{t('ru.multiSmokeOnly')}</p>
+            )}
             {SCENARIO_DEFAULTS[testType]?.desc && (
               <p className="mt-2 text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
                 {t(`ru.scn_${testType}`, { defaultValue: SCENARIO_DEFAULTS[testType].desc })}
@@ -2049,12 +2097,12 @@ export function ApiRunnerPage({ configs, running, logs, traces = [], liveStats =
           <div className="rounded-xl bg-blue-50 dark:bg-blue-500/10 border border-blue-200 dark:border-blue-400/25 px-3 py-2.5 text-xs text-slate-700 dark:text-slate-200 space-y-1">
             <div className="text-[10px] font-bold uppercase tracking-wider text-blue-700 dark:text-blue-300">{t('ru.readyToRun')}</div>
             <div className="flex flex-wrap gap-x-3 gap-y-1 font-semibold">
-              <span>{runnerMode === 'dynamic-flow' ? t('ru.stepFlow', { count: steps.length }) : method}</span>
+              <span>{runnerMode === 'dynamic-flow' ? t('ru.stepFlow', { count: steps.length }) : runnerMode === 'multi-api' ? t('ru.multiCount', { active: multiApis.filter((a) => a.enabled).length, total: multiApis.length }) : method}</span>
               <span>· {testType}</span>
               <span>· {vus} VU{Number(vus) === 1 ? '' : 's'}</span>
               <span>· {executionMode === 'per-vu' ? `${iterationsPerVu} iter/VU` : duration}</span>
             </div>
-            {runnerMode !== 'dynamic-flow' && (
+            {runnerMode === 'dynamic-single' && (
               <div className="font-mono text-[11px] text-slate-500 dark:text-slate-400 truncate" title={url}>{url || t('ru.noTargetUrl')}</div>
             )}
           </div>

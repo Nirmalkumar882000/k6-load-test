@@ -30,4 +30,20 @@ export const HELP = {
     { title: 'Pass / Fail filter', what: 'ALL shows every user, PASS only users with no failed requests, FAIL only users who had at least one failure.', when: 'Press FAIL to jump straight to the users that need investigation.' },
     { title: 'Pass / Fail வடிகட்டி', what: 'ALL = எல்லா users, PASS = தோல்வி கோரிக்கை இல்லாத users, FAIL = குறைந்தது ஒரு தோல்வி உள்ள users.', when: 'ஆராய வேண்டிய users-ஐ உடனே பார்க்க FAIL அழுத்தவும்.' }
   ),
+  multi_name: h(
+    { title: 'Name (optional)', what: 'A friendly name for this API. It is shown in the results instead of the method and URL.', when: 'Use it when URLs are long or similar, for example "Login page" or "Orders list".', example: 'Orders list' },
+    { title: 'பெயர் (விருப்பம்)', what: 'இந்த API-க்கான எளிய பெயர். முடிவுகளில் method, URL-க்கு பதிலாக இது தெரியும்.', when: 'URL நீளமாக அல்லது ஒன்றுபோல் இருந்தால் பயன்படுத்தவும்; உதா: "Orders list".', example: 'Orders list' }
+  ),
+  multi_include: h(
+    { title: 'Include in test', what: 'Tick to call this API in the test. Untick to keep it in the list but skip it.', when: 'Handy to switch an API off for one run without deleting it.' },
+    { title: 'சோதனையில் சேர்', what: 'டிக் செய்தால் இந்த API சோதனையில் அழைக்கப்படும்; டிக் நீக்கினால் பட்டியலில் இருக்கும் ஆனால் தவிர்க்கப்படும்.', when: 'ஒரு API-ஐ நீக்காமல் ஒரு ஓட்டத்துக்கு மட்டும் நிறுத்த வசதி.' }
+  ),
+  multi_gap: h(
+    { title: 'Wait between APIs', what: 'A short pause, in milliseconds, after each API call before the next one starts.', when: 'Use it to be gentle on a server, or to mimic a real user who does not click instantly. 0 means no pause.', example: '500' },
+    { title: 'APIs இடையே காத்திருப்பு', what: 'ஒவ்வொரு API அழைப்புக்கும் பிறகு அடுத்தது தொடங்கும் முன் மில்லிவினாடிகளில் ஒரு சிறு இடைவெளி.', when: 'சர்வருக்கு சுமை குறைக்க அல்லது உண்மையான பயனர் போல் காட்ட பயன்படுத்தவும். 0 என்றால் இடைவெளி இல்லை.', example: '500' }
+  ),
+  multi_applyAll: h(
+    { title: 'Apply to all', what: 'Sets the same authentication (and optionally expected status) on every API in the list in one go.', when: 'Use it when all your APIs share one token or cookie, so you paste it only once. It replaces the auth on every row.' },
+    { title: 'அனைத்துக்கும் பொருத்து', what: 'பட்டியலில் உள்ள எல்லா API-களுக்கும் ஒரே authentication (மற்றும் விருப்பமாக expected status) ஒரே முறையில் அமைக்கும்.', when: 'எல்லா APIs-உம் ஒரே token அல்லது cookie பயன்படுத்தினால், ஒருமுறை ஒட்டினால் போதும். ஒவ்வொரு வரியின் auth-ஐயும் மாற்றும்.' }
+  ),
 };

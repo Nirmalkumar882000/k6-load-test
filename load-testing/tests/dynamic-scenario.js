@@ -185,6 +185,8 @@ export default function () {
 
       // Stop this user's remaining steps if this one failed (e.g. Send OTP -> Verify -> protected).
       if (stepCfg.expectedStatus.indexOf(res.status) === -1) {
+        // Independent APIs ("Multiple APIs" tab): one failing API must not stop the others.
+        if (spec.independentSteps === true) continue;
         // A failed login-phase step means this user never got a session.
         if (!step.authRequired && !step.isRefresh) loginFailed = true;
         break;
