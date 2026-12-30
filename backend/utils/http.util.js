@@ -58,11 +58,20 @@ function safeReadJson(filePath) {
 function serveStaticFrontend(distDir, pathname, res) {
   if (!fs.existsSync(distDir)) return false;
   let filePath = path.join(distDir, pathname === '/' ? 'index.html' : pathname);
+  let status = 200;
   if (!fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
+    // A missing file (e.g. /assets/old.js) is a real 404. Any other unknown address gets the app, which shows
+    // its own "page not found" screen, but with a 404 status.
+    if (path.extname(pathname)) {
+      res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+      res.end('Not found');
+      return true;
+    }
     filePath = path.join(distDir, 'index.html');
+    status = pathname === '/' || pathname === '/index.html' ? 200 : 404;
   }
   const ext = path.extname(filePath);
-  res.writeHead(200, { 'Content-Type': MIME_TYPES[ext] || 'application/octet-stream' });
+  res.writeHead(status, { 'Content-Type': MIME_TYPES[ext] || 'application/octet-stream' });
   fs.createReadStream(filePath).pipe(res);
   return true;
 }

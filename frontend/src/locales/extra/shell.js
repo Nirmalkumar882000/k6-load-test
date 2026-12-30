@@ -2,6 +2,14 @@
 // Keep technical terms (URL, JSON, VUs, RPS, P95, HTTP, API, SLA, CSV, 429...) as-is in Tamil.
 export const en = {
   sh: {
+    nfTitle: "Page not found",
+    nfText: "The page you are looking for does not exist or has moved.",
+    goHome: "Go to home",
+    errTitle: "Something went wrong",
+    errText: "This screen ran into a problem. Your saved data is safe. Try again, or reload the app.",
+    errDetails: "Technical details",
+    tryAgain: "Try again",
+    reload: "Reload app",
     dlgConfirm: 'Please confirm',
     dlgNotice: 'Notice',
     dlgCancel: 'Cancel',
@@ -28,6 +36,14 @@ export const en = {
 
 export const ta = {
   sh: {
+    nfTitle: "பக்கம் கிடைக்கவில்லை",
+    nfText: "நீங்கள் தேடும் பக்கம் இல்லை அல்லது வேறு இடத்துக்கு மாற்றப்பட்டுள்ளது.",
+    goHome: "முகப்புக்குச் செல்",
+    errTitle: "ஏதோ தவறு நடந்துவிட்டது",
+    errText: "இந்தத் திரையில் ஒரு சிக்கல் ஏற்பட்டது. சேமித்த தரவு பாதுகாப்பாக உள்ளது. மீண்டும் முயற்சிக்கவும் அல்லது ஆப்பை மீண்டும் ஏற்றவும்.",
+    errDetails: "தொழில்நுட்ப விவரங்கள்",
+    tryAgain: "மீண்டும் முயற்சி",
+    reload: "ஆப்பை மீண்டும் ஏற்று",
     dlgConfirm: 'உறுதிப்படுத்தவும்',
     dlgNotice: 'அறிவிப்பு',
     dlgCancel: 'ரத்து',
