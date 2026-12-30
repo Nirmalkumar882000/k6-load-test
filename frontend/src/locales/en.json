@@ -305,7 +305,7 @@
     "editingConnection": "Loaded connection for editing",
     "deleteFailed": "Failed to delete connection",
     "connectionDeleted": "Saved connection deleted",
-    "seedManager": "Synthetic Test Data & Safe Cleanup",
+    "seedManager": "Synthetic Test Data",
     "seedSubtitle": "Seed isolated test records into {{db}} or export CSV",
     "recordCount": "Synthetic Record Count",
     "custom": "Custom",

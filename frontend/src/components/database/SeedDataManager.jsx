@@ -8,6 +8,7 @@ import {
 const PRESET_COUNTS = [100, 500, 1000, 5000, 10000];
 
 export default function SeedDataManager({
+  section,
   selectedDb,
   activeConnId,
   directConfig,
@@ -206,10 +207,13 @@ export default function SeedDataManager({
     }
   };
 
+  const sectionCls = (id) => (!section || section === id ? 'space-y-6' : 'hidden');
+
   return (
     <div className="space-y-6">
       {/* Synthetic Data Generator & Seeder */}
-      <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+
+        <div className={sectionCls('seed')}>
         <div className="glass-card rounded-2xl p-6 space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
@@ -355,9 +359,11 @@ export default function SeedDataManager({
               </div>
             </div>
           )}
-
-          {/* Safe Cleanup Manager */}
-          <div className="pt-4 border-t border-slate-200 dark:border-white/10 space-y-3">
+        </div>
+        </div>
+        <div className={sectionCls('cleanup')}>
+        <div className="glass-card rounded-2xl p-6 space-y-5">
+          <div className="space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <ShieldAlert className="w-4 h-4 text-rose-500" />
@@ -464,8 +470,8 @@ export default function SeedDataManager({
             )}
           </div>
         </div>
-
-        {/* Local 1000-User CSV Preview Card */}
+        </div>
+        <div className={sectionCls('csv')}>
         <div className="glass-card rounded-2xl p-6 flex flex-col">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2.5">
@@ -534,7 +540,7 @@ export default function SeedDataManager({
             </table>
           </div>
         </div>
-      </div>
+        </div>
     </div>
   );
 }

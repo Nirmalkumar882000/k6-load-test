@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { CheckCircle2, AlertCircle } from 'lucide-react';
+import { CheckCircle2, AlertCircle, Plug, Database, Users, ShieldAlert, Activity } from 'lucide-react';
 import { DatabaseSelector } from './database/DatabaseSelector.jsx';
 import { ConnectionForm } from './database/ConnectionForm.jsx';
 import { ConnectionStatus } from './database/ConnectionStatus.jsx';
@@ -25,6 +25,7 @@ const DEFAULT_FORM = {
 
 export function DatabaseSeedPage({ configs, onRefreshConfigs }) {
   const { t } = useTranslation();
+  const [dbTab, setDbTab] = useState('connection');
   const [form, setForm] = useState(DEFAULT_FORM);
   const [savedConnections, setSavedConnections] = useState([]);
   const [selectedConnectionId, setSelectedConnectionId] = useState('');
@@ -214,8 +215,41 @@ export function DatabaseSeedPage({ configs, onRefreshConfigs }) {
       {/* 1. Database Engine Selector */}
       <DatabaseSelector selectedType={form.type} onSelect={handleSelectEngine} />
 
+      <div
+        role="tablist"
+        aria-label={t('multidb.tabsLabel', { defaultValue: 'Database sections' })}
+        className="flex flex-wrap gap-1.5 p-1.5 rounded-2xl border border-slate-200 dark:border-white/10 bg-white/70 dark:bg-white/[0.03]"
+      >
+        {[
+          { id: 'connection', label: t('multidb.tabConnection', { defaultValue: 'Connection' }), hint: t('multidb.tabConnectionHint', { defaultValue: 'Connect & test' }), Icon: Plug },
+          { id: 'seed', label: t('multidb.tabSeed', { defaultValue: 'Test Data' }), hint: t('multidb.tabSeedHint', { defaultValue: 'Create records' }), Icon: Database },
+          { id: 'csv', label: t('multidb.tabCsv', { defaultValue: 'Test Users (CSV)' }), hint: t('multidb.tabCsvHint', { defaultValue: 'Users for k6' }), Icon: Users },
+          { id: 'cleanup', label: t('multidb.tabCleanup', { defaultValue: 'Cleanup' }), hint: t('multidb.tabCleanupHint', { defaultValue: 'Remove test data' }), Icon: ShieldAlert },
+          { id: 'perf', label: t('multidb.tabPerf', { defaultValue: 'DB Performance' }), hint: t('multidb.tabPerfHint', { defaultValue: 'Benchmark & compare' }), Icon: Activity },
+        ].map(({ id, label, hint, Icon }) => (
+          <button
+            key={id}
+            type="button"
+            role="tab"
+            aria-selected={dbTab === id}
+            onClick={() => setDbTab(id)}
+            className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition cursor-pointer ${
+              dbTab === id
+                ? 'bg-blue-600 text-white shadow'
+                : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5'
+            }`}
+          >
+            <Icon className="w-4 h-4" />
+            <span className="text-left leading-tight">
+              {label}
+              <span className={`block text-[10px] font-normal ${dbTab === id ? 'text-blue-100' : 'text-slate-400'}`}>{hint}</span>
+            </span>
+          </button>
+        ))}
+      </div>
+
       {/* 2. Connection Config + Status & Metrics */}
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+      <div className={`grid grid-cols-1 xl:grid-cols-12 gap-6 items-start ${dbTab === 'connection' ? '' : 'hidden'}`}>
         <div className="xl:col-span-7">
           <ConnectionForm
             form={form}
@@ -251,6 +285,7 @@ export function DatabaseSeedPage({ configs, onRefreshConfigs }) {
 
       {/* 3. Synthetic Data Generator, 1000-User CSV & Safe Cleanup */}
       <SeedDataManager
+        section={['seed', 'csv', 'cleanup'].includes(dbTab) ? dbTab : 'none'}
         selectedDb={form.type}
         activeConnId={selectedConnectionId}
         directConfig={form}
@@ -260,12 +295,14 @@ export function DatabaseSeedPage({ configs, onRefreshConfigs }) {
       />
 
       {/* 4. Multi-Database Performance Testing & Comparison */}
-      <DatabaseTestResults
-        selectedDb={form.type}
-        activeConnId={selectedConnectionId}
-        directConfig={form}
-        onToast={showToast}
-      />
+      <div className={dbTab === 'perf' ? '' : 'hidden'}>
+        <DatabaseTestResults
+          selectedDb={form.type}
+          activeConnId={selectedConnectionId}
+          directConfig={form}
+          onToast={showToast}
+        />
+      </div>
     </div>
   );
 }
