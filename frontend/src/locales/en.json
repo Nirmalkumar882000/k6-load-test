@@ -24,12 +24,15 @@
     "projects": "Projects & APIs",
     "reports": "Saved Reports",
     "runnerShort": "Test Runner",
+    "distributed": "Distributed Multi-IP",
     "ratelimitShort": "Rate Limits",
     "resultsHub": "Results"
   },
   "pages": {
     "runnerTitle": "API Builder & Scenario Runner",
     "runnerSub": "Configure single APIs, dynamic URLs, or multi-step workflows",
+    "distributedTitle": "Distributed Multi-IP Load Testing",
+    "distributedSub": "Coordinate independent worker machines with verified public egress IPs & partitioned CSV accounts",
     "testGuideTitle": "Performance Test Types & Purpose",
     "testGuideSub": "Understand Soak, Spike, Stress, Tiered, Load, and Smoke testing in English & Tamil",
     "ratelimitTitle": "Dynamic Rate Limit Detection Engine",

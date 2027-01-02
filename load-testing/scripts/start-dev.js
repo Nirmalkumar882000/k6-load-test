@@ -66,7 +66,19 @@ prefixStream(uiProc.stdout, 'FRONTEND');
 prefixStream(uiProc.stderr, 'FRONTEND');
 children.push(uiProc);
 
-// 4. Optional local mock API target (port 3000)
+// 4. Auto-start 10 local Distributed Worker Agents after backend is ready
+setTimeout(() => {
+  const workersProc = spawn(
+    process.execPath,
+    [path.join(ROOT_DIR, 'load-testing', 'distributed', 'start-local-workers.js')],
+    { cwd: ROOT_DIR, env: process.env }
+  );
+  prefixStream(workersProc.stdout, 'WORKERS');
+  prefixStream(workersProc.stderr, 'WORKERS');
+  children.push(workersProc);
+}, 2000);
+
+// 5. Optional local mock API target (port 3000)
 if (withMock) {
   const mockProc = spawn(process.execPath, [path.join(ROOT_DIR, 'load-testing', 'scripts', 'mock-server.js')], {
     cwd: ROOT_DIR,

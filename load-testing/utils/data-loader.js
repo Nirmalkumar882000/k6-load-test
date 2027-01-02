@@ -5,7 +5,7 @@
  */
 import { SharedArray } from 'k6/data';
 
-const USERS_CSV = open('../data/users.csv');
+const USERS_CSV = open(__ENV.K6_USERS_CSV || '../data/users.csv');
 
 function parseCsv(csvText) {
   const lines = csvText.trim().split(/\r?\n/);

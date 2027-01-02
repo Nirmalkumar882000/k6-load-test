@@ -24,8 +24,10 @@ import {
   BookOpen,
   FolderPlus,
   Gauge,
+  Server,
 } from 'lucide-react';
 import { ApiRunnerPage } from './components/ApiRunnerPage.jsx';
+import { DistributedTestingPage } from './components/DistributedTestingPage.jsx';
 import { TestGuidePage } from './components/TestGuidePage.jsx';
 import { ResultsDashboardPage } from './components/ResultsDashboardPage.jsx';
 import { DatabaseSeedPage } from './components/DatabaseSeedPage.jsx';
@@ -73,6 +75,7 @@ export default function App() {
       group: `2. ${t('nav.groupRun')}`,
       items: [
         { id: 'runner', label: t('nav.runnerShort'), icon: PlayCircle },
+        { id: 'distributed', label: t('nav.distributed'), icon: Server },
         { id: 'ratelimit', label: t('nav.ratelimitShort'), icon: Gauge },
       ],
     },
@@ -95,6 +98,7 @@ export default function App() {
   const PAGE_TITLES = {
     reports: { title: t('pages.reportsTitle'), subtitle: t('pages.reportsSub') },
     runner: { title: t('pages.runnerTitle'), subtitle: t('pages.runnerSub') },
+    distributed: { title: t('pages.distributedTitle'), subtitle: t('pages.distributedSub') },
     projects: { title: t('pages.projectsTitle'), subtitle: t('pages.projectsSub') },
     guide: { title: t('pages.testGuideTitle'), subtitle: t('pages.testGuideSub') },
     ratelimit: { title: t('pages.ratelimitTitle'), subtitle: t('pages.ratelimitSub') },
@@ -454,6 +458,18 @@ export default function App() {
                   onRunTest={handleRunTest}
                   onStopTest={handleStopTest}
                   onSaveApi={handleSaveApi}
+                />
+              )}
+              {tab === 'distributed' && (
+                <DistributedTestingPage
+                  onRunCompleted={async (runId) => {
+                    await loadHistory();
+                    await loadReportById(runId);
+                  }}
+                  onViewReport={async (runId) => {
+                    await loadReportById(runId);
+                    setTab('results');
+                  }}
                 />
               )}
               {tab === 'projects' && <ProjectsPage />}

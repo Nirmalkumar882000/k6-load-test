@@ -636,7 +636,117 @@ export function ResultsDashboardPage({ report, darkMode = true, onStartTest = nu
           </div>
         </div>
 
-        {k6Series.length > 0 && (
+      {(report.distributed || (report.workerBreakdown || []).length > 0) && (() => {
+        const workers = report.workerBreakdown || [];
+        const ipSummary = Array.isArray(report.ipHitSummary) && report.ipHitSummary.length > 0
+          ? report.ipHitSummary
+          : Object.values(
+              workers.reduce((acc, w) => {
+                const ip = w.verifiedEgressIp || w.publicIp || 'unknown';
+                if (!acc[ip]) {
+                  acc[ip] = { ip, workers: [], workerCount: 0, totalRequests: 0, successfulRequests: 0, failedRequests: 0, http429: 0, http5xx: 0, rps: 0, avgMs: w.avgMs || 0, p95Ms: 0 };
+                }
+                acc[ip].workers.push(w.workerName);
+                acc[ip].workerCount = acc[ip].workers.length;
+                acc[ip].totalRequests += Number(w.totalRequests || 0);
+                acc[ip].successfulRequests += Number(w.successfulRequests || 0);
+                acc[ip].failedRequests += Number(w.failedRequests || 0);
+                acc[ip].http429 += Number(w.http429 || 0);
+                acc[ip].http5xx += Number(w.http500 || 0) + Number(w.http502 || 0) + Number(w.http503 || 0) + Number(w.http504 || 0);
+                acc[ip].rps = Number((acc[ip].rps + Number(w.rps || 0)).toFixed(2));
+                acc[ip].p95Ms = Math.max(acc[ip].p95Ms, Number(w.p95Ms || 0));
+                return acc;
+              }, {})
+            );
+        return (
+          <div className="glass-card rounded-2xl p-6 space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                  Per-IP Hit Summary &amp; Distributed Worker Breakdown
+                </h3>
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  Shows every verified source IP that hit the target API, total hits per IP, and individual worker segment details.
+                </p>
+              </div>
+              <span className="rounded-full bg-indigo-500/15 px-3 py-1 text-xs font-bold text-indigo-700 dark:text-indigo-300">
+                {ipSummary.length} Source IP(s) • {workers.length} Worker(s)
+              </span>
+            </div>
+
+            <div className="overflow-x-auto rounded-xl border border-slate-200/70 dark:border-white/10">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-slate-100/80 dark:bg-slate-900/70 text-slate-600 dark:text-slate-400 uppercase">
+                  <tr>
+                    <th className="px-3 py-2.5">Source IP (Hit API)</th>
+                    <th className="px-3 py-2.5">Workers Using This IP</th>
+                    <th className="px-3 py-2.5">Total Requests</th>
+                    <th className="px-3 py-2.5">Success / Failed</th>
+                    <th className="px-3 py-2.5">HTTP 429 / 5xx</th>
+                    <th className="px-3 py-2.5">Avg / P95</th>
+                    <th className="px-3 py-2.5">RPS</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {ipSummary.map((row) => (
+                    <tr key={row.ip} className="border-t border-slate-200/70 dark:border-slate-800">
+                      <td className="px-3 py-2 font-mono font-bold text-indigo-600 dark:text-indigo-300">{row.ip}</td>
+                      <td className="px-3 py-2 text-slate-700 dark:text-slate-300">
+                        {row.workerCount} ({(row.workers || []).join(', ')})
+                      </td>
+                      <td className="px-3 py-2 font-bold text-slate-900 dark:text-white">{row.totalRequests}</td>
+                      <td className="px-3 py-2">
+                        <span className="text-emerald-600 dark:text-emerald-400 font-semibold">{row.successfulRequests}</span> /{' '}
+                        <span className="text-rose-600 dark:text-rose-400 font-semibold">{row.failedRequests}</span>
+                      </td>
+                      <td className="px-3 py-2 text-rose-600 dark:text-rose-400">{row.http429} / {row.http5xx}</td>
+                      <td className="px-3 py-2">{row.avgMs} / {row.p95Ms} ms</td>
+                      <td className="px-3 py-2 font-semibold">{row.rps}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-slate-100/80 dark:bg-slate-900/70 text-slate-600 dark:text-slate-400 uppercase">
+                  <tr>
+                    <th className="px-3 py-2.5">Worker</th>
+                    <th className="px-3 py-2.5">Verified Egress IP</th>
+                    <th className="px-3 py-2.5">Target API</th>
+                    <th className="px-3 py-2.5">VUs / Segment</th>
+                    <th className="px-3 py-2.5">CSV Slice</th>
+                    <th className="px-3 py-2.5">Requests (Pass / Fail)</th>
+                    <th className="px-3 py-2.5">429 / 5xx</th>
+                    <th className="px-3 py-2.5">Avg / P95</th>
+                    <th className="px-3 py-2.5">RPS</th>
+                    <th className="px-3 py-2.5">Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {workers.map((w) => (
+                    <tr key={w.workerId} className="border-t border-slate-200/70 dark:border-slate-800">
+                      <td className="px-3 py-2 font-semibold text-slate-900 dark:text-white">{w.workerName}</td>
+                      <td className="px-3 py-2 font-mono text-indigo-600 dark:text-indigo-300">{w.verifiedEgressIp || w.publicIp}</td>
+                      <td className="px-3 py-2 font-mono text-slate-600 dark:text-slate-300 max-w-xs truncate">{report.apiName}</td>
+                      <td className="px-3 py-2">{w.assignedVUs} <span className="text-[10px] text-slate-400">({w.segmentSpec || 'full'})</span></td>
+                      <td className="px-3 py-2 font-mono">{w.csvStartRow}–{w.csvEndRow} ({w.csvRowCount})</td>
+                      <td className="px-3 py-2">{w.totalRequests} ({w.successfulRequests}/{w.failedRequests})</td>
+                      <td className="px-3 py-2 text-rose-600 dark:text-rose-400">{w.http429 || 0} / {(w.http500 || 0) + (w.http502 || 0) + (w.http503 || 0) + (w.http504 || 0)}</td>
+                      <td className="px-3 py-2">{w.avgMs} / {w.p95Ms} ms</td>
+                      <td className="px-3 py-2 font-semibold">{w.rps}</td>
+                      <td className="px-3 py-2 font-bold">{w.status}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        );
+      })()}
+
+      {k6Series.length > 0 && (
           <div className={`glass-card rounded-2xl p-6 space-y-3 ${showChart('table')}`}>
             <h3 className="text-base font-bold text-slate-900 dark:text-white">{t('results.secondBySecondTitle')}</h3>
             <div className="print-expand overflow-x-auto max-h-72 overflow-y-auto rounded-xl border border-slate-200/70 dark:border-white/10">

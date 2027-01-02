@@ -10,6 +10,7 @@
     "ui:server": "node backend/index.js",
     "ui:dev": "npm --prefix frontend run dev",
     "ui:build": "npm --prefix frontend run build",
+    "workers:local": "node load-testing/distributed/start-local-workers.js",
     "validate:config": "node load-testing/scripts/validate-config.js",
     "data:generate": "node load-testing/scripts/generate-test-data.js",
     "data:seed": "node load-testing/scripts/seed-test-users.js",

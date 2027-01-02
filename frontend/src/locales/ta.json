@@ -24,12 +24,15 @@
     "projects": "திட்டங்கள் & API-கள்",
     "reports": "சேமித்த அறிக்கைகள்",
     "runnerShort": "சோதனை ரன்னர்",
+    "distributed": "பகிர்ந்த Multi-IP",
     "ratelimitShort": "வேக வரம்புகள்",
     "resultsHub": "முடிவுகள்"
   },
   "pages": {
     "runnerTitle": "API உருவாக்கி & காட்சி ரன்னர்",
     "runnerSub": "தனி API-கள், டைனமிக் URL-கள் அல்லது பல-படி சோதனைகளை அமைக்கவும்",
+    "distributedTitle": "பகிர்ந்த Multi-IP சுமை சோதனை",
+    "distributedSub": "தனித்தனி Public IP கொண்ட worker இயந்திரங்களை ஒருங்கிணைத்து CSV கணக்குகளைப் பகிர்ந்து சோதனை செய்க",
     "testGuideTitle": "செயல்திறன் சோதனை வகைகள் & நோக்கம்",
     "testGuideSub": "Soak, Spike, Stress, Tiered, Load மற்றும் Smoke சோதனைகளின் நோக்கத்தைத் தமிழிலும் ஆங்கிலத்திலும் அறியவும்",
     "ratelimitTitle": "டைனமிக் வேக வரம்பு கண்டறிதல் இயந்திரம்",

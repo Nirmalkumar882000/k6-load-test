@@ -31,6 +31,21 @@
       "finalResult": "FAIL",
       "htmlReport": "D:\\k6-load-test\\load-testing\\reports\\smoke\\dynamic-multi-step-flow\\local-dynamic-smoke-2026-12-29T11-01-47-670Z.html",
       "jsonReport": "D:\\k6-load-test\\load-testing\\reports\\smoke\\dynamic-multi-step-flow\\local-dynamic-smoke-2026-12-29T11-01-47-670Z.json"
+    },
+    {
+      "runId": "dist-logistic-load-2026-12-31T08-17-27-043Z",
+      "channel": "mobile",
+      "executedAt": "2026-12-31T08:18:01.751Z",
+      "environment": "logistic",
+      "apiName": "Distributed: POST https://skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/auth/otp/request",
+      "testType": "distributed-load",
+      "totalRequests": 1000,
+      "errorRatePercent": 97,
+      "rps": 31.69,
+      "avgMs": 285.49,
+      "p95Ms": 522,
+      "finalResult": "FAIL",
+      "jsonReport": "C:\\personal\\k6\\load-testing\\reports\\distributed\\dist-logistic-load-2026-12-31T08-17-27-043Z.json"
     }
   ]
 }

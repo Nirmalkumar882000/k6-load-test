@@ -10,6 +10,7 @@ const reportController = require('../controllers/report.controller');
 const fleetmateTokensController = require('../controllers/fleetmate-tokens.controller');
 const { dispatchMultiDbRoute } = require('../modules/database/routes/multi-db.routes');
 const { dispatchRateLimitRoute } = require('../modules/ratelimit/ratelimit.routes');
+const { dispatchDistributedRoute } = require('../modules/distributed/distributed.routes');
 const reportFiles = require('../services/report-files.service');
 const fs = require('fs');
 const path = require('path');
@@ -20,6 +21,9 @@ async function dispatchApiRoute(req, res, pathname) {
   }
   if (pathname.startsWith('/api/ratelimit/')) {
     return dispatchRateLimitRoute(req, res, pathname);
+  }
+  if (pathname.startsWith('/api/distributed/')) {
+    return dispatchDistributedRoute(req, res, pathname);
   }
   if (req.method === 'GET' && pathname === '/api/auth-profiles') {
     return sendJson(res, 200, { profiles: require('../services/auth-profile.service').listProfiles() });
