@@ -8,6 +8,7 @@ load-testing/data/db-connections.enc.json
 load-testing/data/db-cleanup-history.json
 load-testing/data/db-perf-history.json
 load-testing/data/rate-limits.json
+load-testing/data/distributed-state.json
 *.pem
 *.key
 
@@ -26,8 +27,17 @@ load-testing/reports/json/*.json
 load-testing/reports/csv/*.csv
 !load-testing/reports/csv/sample-demo-summary.csv
 load-testing/reports/history/*.json
-!load-testing/reports/history/history.json
 load-testing/reports/raw/
+load-testing/reports/smoke/
+load-testing/reports/load/
+load-testing/reports/tiered/
+load-testing/reports/stress/
+load-testing/reports/spike/
+load-testing/reports/endurance/
+load-testing/reports/simultaneous/
+load-testing/reports/distributed/
+load-testing/reports/api/
+load-testing/reports/ramp/
 tmp/
 *.log
 

@@ -31,6 +31,22 @@
       "finalResult": "FAIL",
       "htmlReport": "D:\\k6-load-test\\load-testing\\reports\\smoke\\dynamic-multi-step-flow\\local-dynamic-smoke-2026-12-29T11-01-47-670Z.html",
       "jsonReport": "D:\\k6-load-test\\load-testing\\reports\\smoke\\dynamic-multi-step-flow\\local-dynamic-smoke-2026-12-29T11-01-47-670Z.json"
+    },
+    {
+      "runId": "local-dynamic-smoke-2027-01-02T05-40-20-113Z",
+      "channel": "website",
+      "executedAt": "2027-01-02T05:40:38.585Z",
+      "environment": "local",
+      "apiName": "POST https://skanda-fleet-mate-dev.skandavelwebtech.com/api/v1/auth/otp/request",
+      "testType": "smoke",
+      "totalRequests": 10,
+      "errorRatePercent": 100,
+      "rps": 0.64,
+      "avgMs": 0,
+      "p95Ms": 0,
+      "finalResult": "FAIL",
+      "htmlReport": "C:\\personal\\k6\\load-testing\\reports\\smoke\\post-https-skanda-fleet-mate-dev-skandavelwebtech-com-api-v1-auth-otp-request\\local-dynamic-smoke-2027-01-02T05-40-20-113Z.html",
+      "jsonReport": "C:\\personal\\k6\\load-testing\\reports\\smoke\\post-https-skanda-fleet-mate-dev-skandavelwebtech-com-api-v1-auth-otp-request\\local-dynamic-smoke-2027-01-02T05-40-20-113Z.json"
     }
   ]
 }
