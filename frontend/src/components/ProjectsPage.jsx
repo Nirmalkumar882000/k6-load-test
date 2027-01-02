@@ -603,11 +603,6 @@ export function ProjectsPage() {
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
                         <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100 truncate">{p.name}</h3>
-                        {p.id === 'fleetmate' && (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 dark:bg-white/10 px-2 py-0.5 text-[10px] font-semibold text-slate-500 dark:text-slate-300">
-                            <Lock className="w-3 h-3" /> {T('builtIn')}
-                          </span>
-                        )}
                       </div>
                       <div className="mt-1.5 flex flex-wrap gap-1.5 text-[10px] font-semibold">
                         <span className="rounded-full bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 px-2 py-0.5">
@@ -650,10 +645,9 @@ export function ProjectsPage() {
                       </button>
                       <button
                         type="button"
-                        disabled={p.id === 'fleetmate'}
                         onClick={() => remove(p)}
-                        title={p.id === 'fleetmate' ? T('builtInNoDelete') : T('deleteProject')}
-                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-red-200 dark:border-red-400/30 text-red-600 dark:text-red-300 text-xs font-semibold disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                        title={T('deleteProject')}
+                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-red-200 dark:border-red-400/30 text-red-600 dark:text-red-300 text-xs font-semibold cursor-pointer"
                       >
                         <Trash2 className="w-3.5 h-3.5" /> {T('delete')}
                       </button>
