@@ -1593,7 +1593,7 @@ export function ApiRunnerPage({ configs, running, logs, traces = [], liveStats =
                           />
                           {t('ru.inclRefresh')}<InfoTip id="refreshStep" />
                         </label>
-                        <label className="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-300 cursor-pointer">
+                        {/* <label className="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-300 cursor-pointer">
                           <input
                             type="checkbox"
                             checked={loginOnce}
@@ -1606,7 +1606,7 @@ export function ApiRunnerPage({ configs, running, logs, traces = [], liveStats =
                           <div className="text-[11px] text-slate-500 dark:text-slate-400 max-w-xl">
                             {t('ru.loginOnceNote')}
                           </div>
-                        )}
+                        )} */}
                       </div>
                     </div>
                   )}
